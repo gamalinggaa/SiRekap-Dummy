@@ -283,7 +283,9 @@ def sync_user_enrollments_and_pending_grades(user: User) -> dict:
     classes_added: list[CourseClass] = []
     now = timezone.now()
 
-    roster_entries = ClassRoster.objects.filter(npm=npm).select_related("course_class")
+    roster_entries = ClassRoster.objects.filter(
+        npm=npm, claimed_user__isnull=True
+    ).select_related("course_class")
     for entry in roster_entries:
         cls = entry.course_class
         # Never auto-enroll an assistant into a class they themselves teach

@@ -94,15 +94,58 @@
       });
     });
 
-    // 5. Confirmation guard for destructive POST forms
-    document.querySelectorAll("form[data-confirm]").forEach(function (form) {
-      form.addEventListener("submit", function (event) {
-        const msg = form.getAttribute("data-confirm");
-        if (msg && !window.confirm(msg)) {
-          event.preventDefault();
-        }
+    // 5. Accessible Bootstrap confirmation modal for destructive / leave-class POST forms
+    const confirmModalEl = document.getElementById("srConfirmModal");
+    const confirmTitleEl = document.getElementById("srConfirmTitle");
+    const confirmMsgEl = document.getElementById("srConfirmMessage");
+    const confirmProceedBtn = document.getElementById("srConfirmProceed");
+    let pendingConfirmForm = null;
+
+    if (confirmModalEl && confirmProceedBtn && typeof bootstrap !== "undefined") {
+      const confirmModal = bootstrap.Modal.getOrCreateInstance(confirmModalEl);
+
+      confirmProceedBtn.addEventListener("click", function () {
+        if (!pendingConfirmForm) return;
+        const formToSubmit = pendingConfirmForm;
+        pendingConfirmForm = null;
+        formToSubmit.dataset.confirmed = "true";
+        confirmModal.hide();
+        formToSubmit.submit();
       });
-    });
+
+      confirmModalEl.addEventListener("hidden.bs.modal", function () {
+        pendingConfirmForm = null;
+      });
+
+      document.querySelectorAll("form[data-confirm]").forEach(function (form) {
+        form.addEventListener("submit", function (event) {
+          if (form.dataset.confirmed === "true") {
+            return;
+          }
+          const msg = form.getAttribute("data-confirm");
+          if (!msg) return;
+          event.preventDefault();
+          pendingConfirmForm = form;
+          if (confirmTitleEl) {
+            confirmTitleEl.textContent = form.getAttribute("data-confirm-title") || "Konfirmasi tindakan";
+          }
+          if (confirmMsgEl) {
+            confirmMsgEl.textContent = msg;
+          }
+          confirmProceedBtn.textContent = form.getAttribute("data-confirm-btn") || "Ya, Lanjutkan";
+          confirmModal.show();
+        });
+      });
+    } else {
+      document.querySelectorAll("form[data-confirm]").forEach(function (form) {
+        form.addEventListener("submit", function (event) {
+          const msg = form.getAttribute("data-confirm");
+          if (msg && !window.confirm(msg)) {
+            event.preventDefault();
+          }
+        });
+      });
+    }
 
     // 6. Live 0-100 visual validation on batch grade inputs
     document.querySelectorAll("input[data-score-input]").forEach(function (input) {

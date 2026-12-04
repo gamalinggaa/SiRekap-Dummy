@@ -44,7 +44,12 @@
         </div>
 
         <div class="mb-4">
-          <label for="{{ form.password.id_for_label }}" class="form-label">{{ form.password.label }}</label>
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label for="{{ form.password.id_for_label }}" class="form-label mb-0">{{ form.password.label }}</label>
+            <a href="{% url 'accounts:password_reset' %}" class="small text-decoration-none fw-medium" style="color: var(--csui-blue); font-size: 0.78rem;">
+              Lupa kata sandi?
+            </a>
+          </div>
           {{ form.password }}
           {% if form.password.errors %}
             <div class="text-danger small mt-1">{{ form.password.errors|join:", " }}</div>

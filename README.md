@@ -21,9 +21,9 @@ Mahasiswa sering kali harus mengambil lembar kuis secara fisik di sekretariat ha
 ## Fitur yang Diimplementasikan
 
 ### Fitur Utama
-1. **Login (NPM / Username / Email) & Registrasi Terverifikasi Peran**
-   - Login langsung menggunakan **NPM, Username, atau Email + Kata Sandi** (100% mandiri tanpa ketergantungan SSO/Google OAuth eksternal).
-   - **Registrasi Mahasiswa** (`/accounts/register/`): Wajib mengisi NPM agar otomatis terdeteksi **Angkatan** (`26...` → `2026`, `24...` → `2024`, dst.) dan langsung dicocokkan dengan seluruh **Roster SATU UI / SLCM** di Fasilkom UI. Opsional memasukkan **Kode Kelas** (mis. `DDP1A-2026`) atau bergabung kapan saja lewat menu khusus **Gabung Kelas**.
+1. **Login (NPM / Username / Email), Lupa Kata Sandi, & Registrasi Terverifikasi Peran**
+   - Login langsung menggunakan **NPM, Username, atau Email + Kata Sandi**, lengkap dengan alur **Lupa Kata Sandi** (*cryptographic reset token* dengan simulasi lokal di mode `DEBUG` maupun SMTP di production) serta fitur **Ubah Kata Sandi** di halaman Profil.
+   - **Registrasi Mahasiswa** (`/accounts/register/`): Wajib mengisi NPM agar otomatis terdeteksi **Angkatan** (`26...` → `2026`, `24...` → `2024`, dst.) dan langsung dicocokkan dengan seluruh **Roster SATU UI / SLCM** di Fasilkom UI. Opsional memasukkan **Kode Kelas** (mis. `DDP1A-2026`) atau bergabung & keluar kelas (dengan modal konfirmasi aman) kapan saja lewat menu khusus **Gabung Kelas**.
    - **Registrasi Asisten Dosen**: Dilindungi dengan **Kode Verifikasi Asisten** unik per kelas (mis. `ASDOS-DDP1A-2026`) yang dikelola di Panel Admin — mencegah mahasiswa mendaftar sendiri sebagai asisten dosen tanpa izin.
 2. **Auto-Catch Roster SATU UI / SLCM & Nilai Pra-Registrasi (Skala 1 Fasilkom + Kating)**
    - Admin atau Asisten Dosen cukup mengunggah daftar peserta kelas dari SATU UI / SLCM (`.xlsx` berisi `NPM` & `Nama`) atau menambah NPM satuan di halaman **Roster SATU UI / SLCM** per kelas.

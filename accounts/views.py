@@ -4,10 +4,18 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.tokens import default_token_generator
+from django.contrib.auth.views import (
+    PasswordResetCompleteView,
+    PasswordResetConfirmView,
+    PasswordResetDoneView,
+    PasswordResetView,
+)
 from django.db.models import Count, Q
-from django.shortcuts import redirect, render
-from django.urls import reverse
-from django.utils.http import url_has_allowed_host_and_scheme
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse, reverse_lazy
+from django.utils.encoding import force_bytes
+from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_encode
 from django.views.decorators.http import require_POST
 
 from grades.models import ClassRoster, CourseClass
@@ -19,6 +27,8 @@ from .forms import (
     ProfileUpdateForm,
     RegisterForm,
     StyledPasswordChangeForm,
+    StyledPasswordResetForm,
+    StyledSetPasswordForm,
 )
 from .models import User
 
@@ -270,6 +280,30 @@ def join_class_view(request):
 
 
 @login_required
+@require_POST
+def leave_class_view(request, class_id: int):
+    """Allow an enrolled student (or dual-role kating) to leave a class safely via confirmed POST."""
+    course_class = get_object_or_404(CourseClass, pk=class_id)
+    next_target = request.POST.get("next", "join_class")
+    redirect_name = "accounts:profile" if next_target == "profile" else "accounts:join_class"
+
+    if not course_class.students.filter(pk=request.user.pk).exists():
+        messages.warning(request, f"Anda tidak terdaftar sebagai peserta pada kelas {course_class.class_name}.")
+        return redirect(redirect_name)
+
+    course_class.students.remove(request.user)
+    if request.user.is_asisten_dosen and not request.user.has_student_access:
+        request.session["active_mode"] = "assistant"
+
+    messages.info(
+        request,
+        f"Anda telah keluar dari kelas {course_class.class_name} ({course_class.name}). "
+        "Anda dapat bergabung kembali kapan saja menggunakan kode kelas.",
+    )
+    return redirect(redirect_name)
+
+
+@login_required
 def switch_mode_view(request, mode: str):
     """Switch active workspace view for dual-role kating (Asisten Dosen who also take courses)."""
     if mode == "student" and request.user.has_student_access:
@@ -326,3 +360,51 @@ def profile_view(request):
             "join_class_form": JoinClassForm(),
         },
     )
+
+
+class SiRekapPasswordResetView(PasswordResetView):
+    """Cryptographic forgot-password request view with optional local DEBUG preview link."""
+
+    template_name = "accounts/password_reset.html"
+    email_template_name = "accounts/password_reset_email.txt"
+    subject_template_name = "accounts/password_reset_subject.txt"
+    form_class = StyledPasswordResetForm
+    success_url = reverse_lazy("accounts:password_reset_done")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        # In local DEBUG mode without SMTP, expose the generated reset URL via session for demo convenience
+        if settings.DEBUG and settings.EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend":
+            email = (form.cleaned_data.get("email") or "").strip()
+            matched_user = User.objects.filter(email__iexact=email, is_active=True).first()
+            if matched_user is not None:
+                uid = urlsafe_base64_encode(force_bytes(matched_user.pk))
+                token = default_token_generator.make_token(matched_user)
+                self.request.session["dev_password_reset_url"] = reverse(
+                    "accounts:password_reset_confirm",
+                    kwargs={"uidb64": uid, "token": token},
+                )
+            else:
+                self.request.session.pop("dev_password_reset_url", None)
+        return response
+
+
+class SiRekapPasswordResetDoneView(PasswordResetDoneView):
+    template_name = "accounts/password_reset_done.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["dev_reset_url"] = (
+            self.request.session.pop("dev_password_reset_url", None) if settings.DEBUG else None
+        )
+        return ctx
+
+
+class SiRekapPasswordResetConfirmView(PasswordResetConfirmView):
+    template_name = "accounts/password_reset_confirm.html"
+    form_class = StyledSetPasswordForm
+    success_url = reverse_lazy("accounts:password_reset_complete")
+
+
+class SiRekapPasswordResetCompleteView(PasswordResetCompleteView):
+    template_name = "accounts/password_reset_complete.html"

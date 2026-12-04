@@ -77,7 +77,23 @@
                       <div class="fw-medium small">{{ cls.class_name }} — {{ cls.name }}</div>
                       <div class="small text-muted sr-mono" translate="no">{{ cls.code }} · {{ cls.semester }}</div>
                     </div>
-                    <a href="{% url 'grades:student_grades' %}?course_class={{ cls.id }}" class="btn btn-sr-secondary btn-sm">Nilai</a>
+                    <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                      <a href="{% url 'grades:student_grades' %}?course_class={{ cls.id }}" class="btn btn-sr-secondary btn-sm">Nilai</a>
+                      <form
+                        method="post"
+                        action="{% url 'accounts:leave_class' cls.id %}"
+                        class="d-inline m-0"
+                        data-confirm="Yakin ingin keluar dari kelas {{ cls.class_name }} ({{ cls.name }})? Nilai yang sudah tercatat tetap aman dan Anda dapat bergabung kembali kapan saja dengan kode kelas."
+                        data-confirm-title="Keluar dari kelas {{ cls.class_name }}?"
+                        data-confirm-btn="Ya, Keluar Kelas"
+                      >
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="profile">
+                        <button type="submit" class="btn btn-sr-ghost-danger btn-sm" aria-label="Keluar dari kelas {{ cls.class_name }}" title="Keluar dari kelas">
+                          <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                        </button>
+                      </form>
+                    </div>
                   </div>
                 {% endfor %}
               </div>

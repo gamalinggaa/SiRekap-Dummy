@@ -2,13 +2,15 @@
 
 from datetime import date
 from decimal import Decimal
+import re
 
+from django.core import mail
 from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import User
 from grades.models import Assessment, ClassRoster, CourseClass, Grade, GradeHistory, PendingGrade
-from grades.services import add_roster_entry, upsert_pending_grade
+from grades.services import add_roster_entry, upsert_grade, upsert_pending_grade
 
 
 class AccountsAuthAndSecurityTests(TestCase):
@@ -340,3 +342,80 @@ class AccountsAuthAndSecurityTests(TestCase):
         self.assertTrue(ok_resp.wsgi_request.user.is_authenticated)
         self.student.refresh_from_db()
         self.assertTrue(self.student.check_password("BrandNewPass2026!"))
+
+    def test_leave_class_requires_post_preserves_grades_and_does_not_auto_reenroll(self):
+        # Enroll via SATU UI / SLCM roster + record a grade
+        add_roster_entry(course_class=self.course, raw_npm=self.student.npm, student_name="Gama")
+        quiz = Assessment.objects.create(
+            course_class=self.course,
+            title="Kuis 1",
+            assessment_type=Assessment.AssessmentType.KUIS,
+            date=date(2026, 9, 10),
+            weight=Decimal("10.00"),
+            created_by=self.assistant,
+        )
+        upsert_grade(assessment=quiz, student=self.student, raw_score="90.00", actor=self.assistant)
+
+        self.client.force_login(self.student)
+        leave_url = reverse("accounts:leave_class", args=[self.course.id])
+
+        # GET must be rejected with 405
+        self.assertEqual(self.client.get(leave_url).status_code, 405)
+
+        # POST removes enrollment while preserving Grade record
+        resp = self.client.post(leave_url, {"next": "join_class"})
+        self.assertRedirects(resp, reverse("accounts:join_class"))
+        self.assertFalse(self.course.students.filter(pk=self.student.pk).exists())
+        self.assertTrue(Grade.objects.filter(student=self.student, assessment=quiz).exists())
+
+        # Logging out and back in must NOT force-re-enroll a claimed roster entry
+        self.client.post(reverse("accounts:logout"))
+        self.client.post(
+            reverse("accounts:login"),
+            {"identifier": "gamalinggaa", "password": "Password123!"},
+        )
+        self.assertFalse(self.course.students.filter(pk=self.student.pk).exists())
+
+        # Rejoining via join_code restores access to class and preserved grade
+        self.client.post(reverse("accounts:join_class"), {"code": "DDP1A-2026"})
+        self.assertTrue(self.course.students.filter(pk=self.student.pk).exists())
+
+    def test_forgot_password_reset_flow_end_to_end(self):
+        resp_get = self.client.get(reverse("accounts:password_reset"))
+        self.assertEqual(resp_get.status_code, 200)
+
+        # Submit registered email
+        resp_post = self.client.post(
+            reverse("accounts:password_reset"),
+            {"email": self.student.email},
+        )
+        self.assertRedirects(resp_post, reverse("accounts:password_reset_done"))
+        self.assertEqual(len(mail.outbox), 1)
+
+        # Extract cryptographic reset link from email body
+        match = re.search(r"(/accounts/password-reset/[^\s]+/)", mail.outbox[0].body)
+        self.assertIsNotNone(match)
+        reset_path = match.group(1)
+
+        # Open reset link (Django redirects to set-password token view)
+        confirm_get = self.client.get(reset_path, follow=True)
+        self.assertEqual(confirm_get.status_code, 200)
+        self.assertTrue(confirm_get.context["validlink"])
+
+        # Set new password
+        confirm_post = self.client.post(
+            confirm_get.redirect_chain[-1][0],
+            {
+                "new_password1": "ResetSuccess2026!",
+                "new_password2": "ResetSuccess2026!",
+            },
+        )
+        self.assertRedirects(confirm_post, reverse("accounts:password_reset_complete"))
+
+        self.student.refresh_from_db()
+        self.assertFalse(self.student.check_password("Password123!"))
+        self.assertTrue(self.student.check_password("ResetSuccess2026!"))
+
+        # Reusing the same reset link must fail (single-use token)
+        reused = self.client.get(reset_path, follow=True)
+        self.assertFalse(reused.context["validlink"])

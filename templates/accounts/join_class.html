@@ -99,9 +99,25 @@
                     Anda Pengampu →
                   </a>
                 {% elif row.relation == 'student' %}
-                  <a href="{% url 'grades:student_grades' %}?course_class={{ row.course_class.id }}" class="sr-tag sr-tag-green text-decoration-none">
-                    Sudah Terdaftar →
-                  </a>
+                  <div class="d-inline-flex align-items-center gap-2">
+                    <a href="{% url 'grades:student_grades' %}?course_class={{ row.course_class.id }}" class="sr-tag sr-tag-green text-decoration-none">
+                      Sudah Terdaftar →
+                    </a>
+                    <form
+                      method="post"
+                      action="{% url 'accounts:leave_class' row.course_class.id %}"
+                      class="d-inline m-0"
+                      data-confirm="Yakin ingin keluar dari kelas {{ row.course_class.class_name }} ({{ row.course_class.name }})? Nilai yang sudah tercatat tetap aman dan Anda dapat bergabung kembali kapan saja dengan kode kelas."
+                      data-confirm-title="Keluar dari kelas {{ row.course_class.class_name }}?"
+                      data-confirm-btn="Ya, Keluar Kelas"
+                    >
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="join_class">
+                      <button type="submit" class="btn btn-sr-ghost-danger btn-sm" title="Keluar dari kelas {{ row.course_class.class_name }}">
+                        Keluar
+                      </button>
+                    </form>
+                  </div>
                 {% else %}
                   <span class="sr-tag sr-tag-neutral">Perlu kode kelas</span>
                 {% endif %}

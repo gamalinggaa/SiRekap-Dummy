@@ -2,7 +2,7 @@
 
 from django import forms
 from django.contrib.auth import authenticate
-from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth.forms import PasswordChangeForm, PasswordResetForm, SetPasswordForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.validators import RegexValidator
 from django.db import transaction
@@ -365,6 +365,50 @@ class StyledPasswordChangeForm(PasswordChangeForm):
             }
         ),
     )
+    new_password1 = forms.CharField(
+        label="Kata Sandi Baru",
+        strip=False,
+        widget=forms.PasswordInput(
+            attrs={
+                "class": "form-control",
+                "autocomplete": "new-password",
+                "placeholder": "Minimal 8 karakter…",
+            }
+        ),
+    )
+    new_password2 = forms.CharField(
+        label="Konfirmasi Kata Sandi Baru",
+        strip=False,
+        widget=forms.PasswordInput(
+            attrs={
+                "class": "form-control",
+                "autocomplete": "new-password",
+                "placeholder": "Ulangi kata sandi baru…",
+            }
+        ),
+    )
+
+
+class StyledPasswordResetForm(PasswordResetForm):
+    """Forgot-password email request form with CS UI styling."""
+
+    email = forms.EmailField(
+        label="Alamat Email Terdaftar",
+        max_length=254,
+        widget=forms.EmailInput(
+            attrs={
+                "class": "form-control",
+                "autocomplete": "email",
+                "placeholder": "Contoh: gama.lingga@ui.ac.id…",
+                "spellcheck": "false",
+            }
+        ),
+    )
+
+
+class StyledSetPasswordForm(SetPasswordForm):
+    """New password confirmation form after clicking a valid reset link."""
+
     new_password1 = forms.CharField(
         label="Kata Sandi Baru",
         strip=False,
