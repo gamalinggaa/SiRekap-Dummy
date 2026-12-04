@@ -43,6 +43,18 @@ def _letter_from_score(score: float | None) -> str:
     return "E"
 
 
+def _score_tag_class(score: float | None) -> str:
+    if score is None:
+        return "sr-tag-neutral"
+    if score >= 85:
+        return "sr-tag-green"
+    if score >= 75:
+        return "sr-tag-blue"
+    if score >= 60:
+        return "sr-tag-amber"
+    return "sr-tag-red"
+
+
 def _score_bucket_counts(scores: list[float]) -> list[int]:
     """Return distribution counts across 5 academic score intervals."""
     buckets = [0, 0, 0, 0, 0]  # <55, 55-64.99, 65-74.99, 75-84.99, 85-100
@@ -134,11 +146,14 @@ def compute_student_dashboard_data(
     for c in enrolled_classes:
         c_scores = by_class.get(c.id, [])
         c_avg = round(sum(c_scores) / len(c_scores), 2) if c_scores else 0.0
+        c_avg_or_none = c_avg if c_scores else None
         course_summaries.append(
             {
                 "course_class": c,
                 "count": len(c_scores),
-                "avg": c_avg if c_scores else None,
+                "avg": c_avg_or_none,
+                "letter_grade": _letter_from_score(c_avg_or_none),
+                "badge_class": _score_tag_class(c_avg_or_none),
                 "highest": max(c_scores) if c_scores else None,
                 "lowest": min(c_scores) if c_scores else None,
             }
@@ -233,6 +248,10 @@ def compute_assistant_dashboard_data(
         )
         .order_by("code", "class_name")
     )
+    for cls in all_assigned_classes:
+        avg_float = round(float(cls.avg_score), 2) if cls.avg_score is not None else None
+        cls.letter_grade = _letter_from_score(avg_float)
+        cls.score_badge_class = _score_tag_class(avg_float)
     available_semesters = sorted(
         {c.semester for c in all_assigned_classes if c.semester},
         key=_semester_sort_key,
@@ -427,7 +446,10 @@ def calculate_target_grade_plan(
         "course_class": course_class,
         "grades": grades,
         "current_count": current_count,
+        "current_sum": round(current_sum, 2),
         "current_avg": current_avg,
+        "current_letter": _letter_from_score(current_avg if current_count else None),
+        "target_letter": _letter_from_score(target_val),
         "used_weight": used_weight,
         "weighted_earned": weighted_earned,
         "remaining_weight": remaining_weight,

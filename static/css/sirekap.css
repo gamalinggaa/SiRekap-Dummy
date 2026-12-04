@@ -506,11 +506,11 @@ h4,
 
 /* Light Fasilkom Highlight Card (Replaces heavy black box!) */
 .csui-highlight-card {
-  background: linear-gradient(135deg, #ffffff 0%, #f4f7fd 100%);
+  background: linear-gradient(155deg, #ffffff 0%, #f6f9fe 62%, #eef3fc 100%);
   border: 1px solid #d8e2f3;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-  padding: 1.5rem 1.65rem;
+  padding: 1.45rem 1.55rem;
   position: relative;
   overflow: hidden;
 }
@@ -523,6 +523,100 @@ h4,
   right: 0;
   height: 3px;
   background: linear-gradient(90deg, var(--csui-blue) 0%, var(--csui-blue) 70%, var(--csui-red) 70%, var(--csui-red) 100%);
+  z-index: 2;
+}
+
+.csui-highlight-card::after {
+  content: "";
+  position: absolute;
+  top: -48px;
+  right: -48px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(22, 50, 105, 0.065) 0%, rgba(22, 50, 105, 0) 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.csui-highlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.csui-hero-footer {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.15rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid rgba(205, 215, 231, 0.7);
+}
+
+.csui-hero-stat-label {
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  line-height: 1.25;
+}
+
+.csui-hero-stat-val {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  margin-top: 0.15rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.csui-delta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.csui-delta-pos {
+  background-color: var(--status-green-bg);
+  color: var(--status-green-fg);
+  border: 1px solid var(--status-green-bd);
+}
+
+.csui-delta-neg {
+  background-color: var(--status-red-bg);
+  color: var(--status-red-fg);
+  border: 1px solid var(--status-red-bd);
+}
+
+.sr-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+}
+
+.sr-meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.62rem;
+  border-radius: 999px;
+  background-color: #ffffff;
+  border: 1px solid var(--line-hairline);
+  font-size: 0.77rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  line-height: 1.35;
+}
+
+.sr-meta-chip i {
+  font-size: 0.74rem;
+  color: var(--csui-blue);
 }
 
 /* Calm Divided Stat Panel */
@@ -563,6 +657,39 @@ h4,
   }
 }
 
+.sr-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sr-kpi-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  flex-shrink: 0;
+}
+
+.sr-kpi-icon-blue {
+  background-color: var(--csui-blue-soft);
+  color: var(--csui-blue);
+}
+
+.sr-kpi-icon-green {
+  background-color: var(--status-green-bg);
+  color: var(--status-green-fg);
+}
+
+.sr-kpi-icon-amber {
+  background-color: var(--status-amber-bg);
+  color: var(--status-amber-fg);
+}
+
 .sr-kpi-label {
   font-size: 0.78rem;
   font-weight: 600;
@@ -588,19 +715,19 @@ h4,
 /* Light-Theme SVG Radial Score Ring */
 .sr-ring-box {
   position: relative;
-  width: 112px;
-  height: 112px;
+  width: 118px;
+  height: 118px;
   flex-shrink: 0;
 }
 
 .sr-ring-svg {
-  width: 112px;
-  height: 112px;
+  width: 118px;
+  height: 118px;
   transform: rotate(-90deg);
 }
 
 .sr-ring-track {
-  fill: none;
+  fill: rgba(255, 255, 255, 0.72);
   stroke: #e2e8f5;
   stroke-width: 8.5;
 }
@@ -610,7 +737,23 @@ h4,
   stroke: var(--csui-blue);
   stroke-width: 8.5;
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.85s var(--ease-out);
+  transition: stroke-dashoffset 0.55s var(--ease-out), stroke 0.25s ease;
+}
+
+.sr-ring-progress.sr-ring-green {
+  stroke: var(--status-green-fg);
+}
+
+.sr-ring-progress.sr-ring-blue {
+  stroke: var(--csui-blue);
+}
+
+.sr-ring-progress.sr-ring-amber {
+  stroke: var(--status-amber-fg);
+}
+
+.sr-ring-progress.sr-ring-red {
+  stroke: var(--csui-red);
 }
 
 .sr-ring-center {
@@ -1186,8 +1329,359 @@ h4,
 }
 
 /* ==========================================================================
-   Print / Save as PDF Academic Transcript Layout (Fasilkom UI)
+   Beranda Interactive Course List & Target Nilai Simulator Components
    ========================================================================== */
+.csui-course-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.csui-course-item {
+  display: block;
+  padding: 0.82rem 0.95rem;
+  border-radius: 11px;
+  border: 1px solid var(--line-hairline);
+  background-color: var(--bg-subtle);
+  text-decoration: none;
+  color: inherit;
+  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.csui-course-item:hover {
+  background-color: #ffffff;
+  border-color: #bfd0ec;
+  box-shadow: 0 4px 14px -8px rgba(22, 50, 105, 0.18);
+  color: inherit;
+}
+
+.csui-panel-footer-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.82rem 1.4rem;
+  border-top: 1px solid var(--line-hairline);
+  background-color: var(--bg-subtle);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--csui-blue);
+  transition: background-color 0.14s ease;
+}
+
+.csui-panel-footer-link:hover {
+  background-color: var(--bg-hover);
+  color: var(--csui-blue-hover);
+}
+
+/* Target Planner: Segmented Mode Control */
+.csui-seg-control {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--line-hairline);
+}
+
+.csui-seg-btn {
+  border: none;
+  background: transparent;
+  padding: 0.48rem 0.65rem;
+  border-radius: 7px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.csui-seg-btn:hover {
+  color: var(--csui-blue);
+}
+
+.csui-seg-btn.active {
+  background-color: #ffffff;
+  color: var(--csui-blue);
+  box-shadow: 0 1px 4px rgba(22, 50, 105, 0.12);
+}
+
+/* Target Planner: Huruf Mutu Preset Pills */
+.csui-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.csui-preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.48rem 0.35rem;
+  border-radius: 9px;
+  border: 1px solid var(--line-strong);
+  background-color: #ffffff;
+  color: var(--ink-primary);
+  cursor: pointer;
+  line-height: 1.15;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.csui-preset-btn:hover {
+  background-color: var(--bg-hover);
+  border-color: #9cb3d9;
+  color: var(--csui-blue);
+}
+
+.csui-preset-btn.active {
+  background-color: var(--csui-blue);
+  border-color: var(--csui-blue);
+  color: #ffffff;
+  box-shadow: 0 6px 14px -8px rgba(22, 50, 105, 0.55);
+}
+
+.csui-preset-letter {
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.csui-preset-score {
+  font-size: 0.71rem;
+  font-family: var(--font-mono);
+  opacity: 0.78;
+  margin-top: 2px;
+}
+
+/* Target Planner: Custom Gradient Range Slider */
+.csui-range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--csui-blue) 0%,
+    var(--csui-blue) var(--range-pct, 75%),
+    #e2e8f5 var(--range-pct, 75%),
+    #e2e8f5 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.csui-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--csui-blue);
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(22, 50, 105, 0.35);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.csui-range-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+.csui-range-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--csui-blue);
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(22, 50, 105, 0.35);
+  cursor: pointer;
+}
+
+/* Target Planner: Stepper Group */
+.csui-stepper {
+  display: inline-flex;
+  align-items: stretch;
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.csui-stepper .form-control {
+  border: none;
+  border-radius: 0;
+  box-shadow: none !important;
+  padding-left: 0.4rem;
+  padding-right: 0.4rem;
+}
+
+.csui-stepper-btn {
+  width: 40px;
+  border: none;
+  background-color: var(--bg-subtle);
+  color: var(--ink-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.csui-stepper-btn:hover {
+  background-color: var(--bg-hover);
+  color: var(--csui-blue);
+}
+
+.csui-stepper-btn:first-child {
+  border-right: 1px solid var(--line-hairline);
+}
+
+.csui-stepper-btn:last-child {
+  border-left: 1px solid var(--line-hairline);
+}
+
+/* Target Planner: 0-100 Visual Academic Scale Bar */
+.csui-scale-wrap {
+  margin-top: 1.15rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid rgba(205, 215, 231, 0.7);
+}
+
+.csui-scale-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background-color: #e4ebf7;
+  margin: 0.5rem 0 0.55rem;
+}
+
+.csui-scale-current {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 999px;
+  background-color: #94a9cf;
+  transition: width 0.35s var(--ease-out);
+}
+
+.csui-scale-target-pin {
+  position: absolute;
+  top: -4px;
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background-color: var(--csui-blue);
+  transform: translateX(-50%);
+  transition: left 0.25s var(--ease-out);
+}
+
+.csui-scale-req-pin {
+  position: absolute;
+  top: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 3px solid var(--csui-red);
+  box-shadow: 0 2px 6px rgba(17, 27, 46, 0.18);
+  transform: translateX(-50%);
+  transition: left 0.25s var(--ease-out), border-color 0.2s ease;
+}
+
+.csui-scale-req-pin.pin-green {
+  border-color: var(--status-green-fg);
+}
+
+.csui-scale-req-pin.pin-blue {
+  border-color: var(--csui-blue);
+}
+
+.csui-scale-req-pin.pin-amber {
+  border-color: var(--status-amber-fg);
+}
+
+.csui-scale-req-pin.pin-red {
+  border-color: var(--csui-red);
+}
+
+.csui-scale-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.csui-legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 0.32rem;
+  vertical-align: middle;
+}
+
+/* Target Planner: 2x2 Interactive Huruf Mutu Milestone Cards */
+.csui-milestone-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+@media (max-width: 575.98px) {
+  .csui-milestone-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.csui-milestone-card {
+  width: 100%;
+  text-align: left;
+  background-color: #ffffff;
+  border: 1px solid var(--line-hairline);
+  border-radius: 12px;
+  padding: 0.95rem 1.05rem;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.csui-milestone-card:hover {
+  border-color: #b5c7e6;
+  background-color: var(--bg-subtle);
+}
+
+.csui-milestone-card.is-selected {
+  border-color: var(--csui-blue);
+  background-color: #f4f7fe;
+  box-shadow: 0 0 0 2px rgba(22, 50, 105, 0.1);
+}
+
+.csui-milestone-grade {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--csui-blue);
+}
+
+.csui-milestone-req {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Print / Save as PDF Academic Transcript Layout (Fasilkom UI) */
 .csui-print-header {
   display: none;
 }

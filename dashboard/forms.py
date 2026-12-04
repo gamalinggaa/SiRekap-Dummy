@@ -20,19 +20,19 @@ class TargetPlannerForm(forms.Form):
     ]
 
     course_class = forms.ModelChoiceField(
-        label="Pilih Kelas Mata Kuliah",
+        label="Mata Kuliah & Kelas",
         queryset=CourseClass.objects.none(),
-        widget=forms.Select(attrs={"class": "form-select"}),
+        widget=forms.Select(attrs={"class": "form-select", "data-auto-submit": "true"}),
     )
     target_score = forms.DecimalField(
-        label="Target Nilai yang Diinginkan (0–100)",
+        label="Target Nilai Akhir (0–100)",
         initial=Decimal("85.00"),
         min_value=Decimal("0.00"),
         max_value=Decimal("100.00"),
         decimal_places=2,
         widget=forms.NumberInput(
             attrs={
-                "class": "form-control",
+                "class": "form-control sr-num fw-semibold",
                 "min": "0",
                 "max": "100",
                 "step": "0.5",
@@ -40,13 +40,13 @@ class TargetPlannerForm(forms.Form):
         ),
     )
     upcoming_count = forms.IntegerField(
-        label="Perkiraan Jumlah Kuis/Komponen Tersisa",
+        label="Komponen Tersisa",
         initial=2,
         min_value=1,
         max_value=20,
         widget=forms.NumberInput(
             attrs={
-                "class": "form-control",
+                "class": "form-control sr-num text-center fw-semibold",
                 "min": "1",
                 "max": "20",
             }
@@ -62,7 +62,7 @@ class TargetPlannerForm(forms.Form):
         label="Cakupan Nilai",
         choices=SCOPE_CHOICES,
         initial="ALL",
-        widget=forms.Select(attrs={"class": "form-select"}),
+        widget=forms.Select(attrs={"class": "form-select", "data-auto-submit": "true"}),
     )
 
     def __init__(self, *args, student=None, **kwargs):

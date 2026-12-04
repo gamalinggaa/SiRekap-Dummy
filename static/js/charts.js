@@ -35,6 +35,11 @@
     Chart.defaults.plugins.tooltip.boxPadding = 4;
   }
 
+  function fmtIdScore(val) {
+    if (typeof val !== "number" || Number.isNaN(val)) return "—";
+    return val.toFixed(2).replace(".", ",");
+  }
+
   function renderStudentCharts() {
     const payload = readJsonScript("student-chart-data");
     if (!payload || typeof Chart === "undefined") return;
@@ -43,7 +48,7 @@
     if (trendCanvas && payload.trend && payload.trend.labels.length > 0) {
       const ctx = trendCanvas.getContext("2d");
       const gradient = ctx.createLinearGradient(0, 0, 0, 260);
-      gradient.addColorStop(0, "rgba(22, 50, 105, 0.16)");
+      gradient.addColorStop(0, "rgba(22, 50, 105, 0.18)");
       gradient.addColorStop(1, "rgba(22, 50, 105, 0.0)");
 
       new Chart(trendCanvas, {
@@ -52,25 +57,28 @@
           labels: payload.trend.labels,
           datasets: [
             {
-              label: "Nilai saya",
+              label: "Nilai Anda",
               data: payload.trend.studentScores,
               borderColor: "#163269",
               backgroundColor: gradient,
               pointBackgroundColor: "#ffffff",
               pointBorderColor: "#163269",
-              pointBorderWidth: 2.25,
-              pointRadius: 4.5,
-              pointHoverRadius: 6.5,
-              borderWidth: 2.5,
+              pointBorderWidth: 2.5,
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              pointHoverBackgroundColor: "#163269",
+              pointHoverBorderColor: "#ffffff",
+              borderWidth: 2.6,
               fill: true,
-              tension: 0.28,
+              tension: 0.3,
             },
             {
-              label: "Rata-rata kelas",
+              label: "Rata-Rata Kelas",
               data: payload.trend.classAverages,
               borderColor: "#94a3b8",
               borderDash: [5, 5],
-              pointRadius: 3,
+              pointRadius: 3.5,
+              pointHoverRadius: 5,
               pointBackgroundColor: "#94a3b8",
               borderWidth: 1.8,
               fill: false,
@@ -93,6 +101,7 @@
             x: {
               border: { display: false },
               grid: { display: false },
+              ticks: { maxRotation: 0, autoSkipPadding: 14 },
             },
           },
           plugins: {
@@ -100,6 +109,13 @@
               position: "top",
               align: "end",
               labels: { boxWidth: 10, usePointStyle: true, padding: 14 },
+            },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  return " " + context.dataset.label + ": " + fmtIdScore(context.parsed.y);
+                },
+              },
             },
           },
         },
@@ -113,18 +129,20 @@
 
     const avgCanvas = document.getElementById("assistantAssessmentChart");
     if (avgCanvas && payload.assessments && payload.assessments.labels.length > 0) {
+      const gradedCounts = payload.assessments.gradedCounts || [];
       new Chart(avgCanvas, {
         type: "bar",
         data: {
           labels: payload.assessments.labels,
           datasets: [
             {
-              label: "Rata-rata kelas",
+              label: "Rata-Rata Kelas",
               data: payload.assessments.averages,
               backgroundColor: "#163269",
               hoverBackgroundColor: "#274c94",
-              borderRadius: 7,
-              maxBarThickness: 38,
+              borderRadius: 8,
+              borderSkipped: false,
+              maxBarThickness: 40,
             },
           ],
         },
@@ -142,10 +160,20 @@
             x: {
               border: { display: false },
               grid: { display: false },
+              ticks: { maxRotation: 0, autoSkipPadding: 14 },
             },
           },
           plugins: {
             legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function (context) {
+                  const count = gradedCounts[context.dataIndex];
+                  const suffix = typeof count === "number" ? " (" + count + " mahasiswa)" : "";
+                  return " Rata-Rata: " + fmtIdScore(context.parsed.y) + suffix;
+                },
+              },
+            },
           },
         },
       });
