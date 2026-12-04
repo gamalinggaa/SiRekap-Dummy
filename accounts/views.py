@@ -59,10 +59,8 @@ def login_view(request):
         if added_n or claimed_n:
             messages.success(
                 request,
-                f"Selamat datang, {user.display_name}! {added_n} kelas baru dan {claimed_n} nilai pra-registrasi untuk NPM Anda otomatis terhubung.",
+                f"{added_n} kelas baru dan {claimed_n} nilai pra-registrasi untuk NPM Anda otomatis terhubung.",
             )
-        else:
-            messages.success(request, f"Selamat datang kembali, {user.display_name}.")
         return redirect(_get_safe_redirect_url(request))
 
     demo_accounts = []
