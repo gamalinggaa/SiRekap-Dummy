@@ -19,6 +19,10 @@ SECRET_KEY = os.getenv(
 
 DEBUG = os.getenv("DJANGO_DEBUG", "True").lower() in {"1", "true", "yes", "on"}
 
+# Demo mode: show demo account buttons & demo class codes (handy for public showcase deployments).
+# Defaults to DEBUG; set SIREKAP_DEMO_MODE=True in production .env to keep the helpers visible.
+DEMO_MODE = os.getenv("SIREKAP_DEMO_MODE", str(DEBUG)).lower() in {"1", "true", "yes", "on"}
+
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost,testserver").split(",")
@@ -163,6 +167,8 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 SESSION_COOKIE_AGE = 60 * 60 * 8  # 8 hours
 
 if not DEBUG:
+    # PythonAnywhere (and most PaaS) terminate HTTPS at a proxy and forward X-Forwarded-Proto
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_SSL_REDIRECT = True

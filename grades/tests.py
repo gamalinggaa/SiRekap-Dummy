@@ -42,11 +42,11 @@ class GradesManagementAndAccessControlTests(TestCase):
             role=User.Role.ASISTEN_DOSEN,
         )
         self.student_a = User.objects.create_user(
-            username="rafi",
+            username="sekar",
             password="Password123!",
-            first_name="Rafi Kusuma",
-            last_name="Purwanto",
-            npm="2606748843",
+            first_name="Sekar Ayu",
+            last_name="Larasati",
+            npm="2606100002",
             role=User.Role.MAHASISWA,
         )
         self.student_b = User.objects.create_user(
@@ -203,7 +203,7 @@ class GradesManagementAndAccessControlTests(TestCase):
 
         # Grade search list must never leak class_b grades
         list_resp = self.client.get(reverse("grades:grade_list"))
-        self.assertContains(list_resp, "Rafi Kusuma")
+        self.assertContains(list_resp, "Sekar Ayu")
         self.assertNotContains(list_resp, "Citra")
 
     def test_assistant_batch_input_validation_and_history_logging(self):
@@ -273,7 +273,7 @@ class GradesManagementAndAccessControlTests(TestCase):
         # Assistant history shows class_a only, never class_b
         hist_asdos = self.client.get(reverse("grades:grade_history"))
         self.assertEqual(hist_asdos.status_code, 200)
-        self.assertContains(hist_asdos, "Rafi Kusuma")
+        self.assertContains(hist_asdos, "Sekar Ayu")
         self.assertNotContains(hist_asdos, "Citra")
 
         # Student history shows own records only and supports revision filter
@@ -307,7 +307,7 @@ class GradesManagementAndAccessControlTests(TestCase):
         ws = wb.active
         ws.append(["NPM", "Nama Mahasiswa"])
         ws.append(["2406556677", "Salsabila Kating"])
-        ws.append([self.student_a.npm, "Rafi Sudah Aktif"])
+        ws.append([self.student_a.npm, "Sekar Sudah Aktif"])
         ws.append(["BAD-NPM", "Invalid Row"])
         buf = BytesIO()
         wb.save(buf)
@@ -413,7 +413,7 @@ class GradesManagementAndAccessControlTests(TestCase):
         self.client.get(reverse("accounts:switch_mode", args=["student"]))
         hist_std = self.client.get(reverse("grades:grade_history"))
         self.assertContains(hist_std, "Kuis 1 Kelas B")
-        self.assertNotContains(hist_std, "Rafi Kusuma")
+        self.assertNotContains(hist_std, "Sekar Ayu")
 
     def test_grade_notifications_created_opened_and_idor_blocked(self):
         # Clear setup notifications

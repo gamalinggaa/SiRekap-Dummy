@@ -105,9 +105,9 @@ Buka browser dan kunjungi `http://127.0.0.1:8000/`.
 
 | Peran | Username | NPM | Password | Kelas & Skenario |
 |---|---|---|---|---|
-| **Mahasiswa (2026)** | `gamalinggaa` | `2606887784` | `sirekap123` | DDP1 A, PSD A |
-| **Mahasiswa (2026)** | `fikusuma` | `2606748843` | `sirekap123` | DDP1 A, PSD A |
-| **Mahasiswa (2026)** | `rheisyaand` | `2606806875` | `sirekap123` | DDP1 A, PSD A |
+| **Mahasiswa (2026)** | `dimas.wicaksono` | `2606100001` | `sirekap123` | DDP1 A, PSD A |
+| **Mahasiswa (2026)** | `sekar.ayu` | `2606100002` | `sirekap123` | DDP1 A, PSD A |
+| **Mahasiswa (2026)** | `rizky.firmansyah` | `2606100003` | `sirekap123` | DDP1 A, PSD A |
 | **Mahasiswa (2026)** | `budi.santoso` | `2606701122` | `sirekap123` | DDP1 A |
 | **Mahasiswa (2026)** | `citra.dewi` | `2606703344` | `sirekap123` | DDP1 B |
 | **Dual-Mode Kating (2023)** | `asdos_ddp1a` | `2306123456` | `sirekap123` | **Asisten** DDP1 A & PSD A **+** **Mahasiswa** Basdat A (`Gasal 2026/2027`) & Matdis1 A (`Genap 2025/2026`) |

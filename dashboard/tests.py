@@ -26,11 +26,11 @@ class DashboardPlannerAndExcelTests(TestCase):
             role=User.Role.ASISTEN_DOSEN,
         )
         self.student = User.objects.create_user(
-            username="rheisyaand",
+            username="rizky.firmansyah",
             password="Password123!",
-            first_name="Rheisya Andhini",
-            last_name="Saswanto",
-            npm="2606806875",
+            first_name="Rizky",
+            last_name="Firmansyah",
+            npm="2606100003",
             role=User.Role.MAHASISWA,
         )
         self.other_student = User.objects.create_user(

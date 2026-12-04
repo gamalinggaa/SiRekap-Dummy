@@ -410,7 +410,7 @@ def generate_roster_template_xlsx(course_class: CourseClass) -> BytesIO:
     ws.row_dimensions[1].height = 24
 
     sample_rows = [
-        ("2606887784", "Gama Lingga Mahardhika"),
+        ("2606100001", "Dimas Wicaksono"),
         ("2406331122", "Contoh Kating Angkatan 2024"),
     ]
     for r_idx, (npm, nama) in enumerate(sample_rows, start=2):
@@ -595,7 +595,7 @@ def import_grades_from_xlsx(
             )
             continue
 
-        # Normalize numeric Excel NPM cells (e.g., 2606887784.0 -> "2606887784")
+        # Normalize numeric Excel NPM cells (e.g., 2606100001.0 -> "2606100001")
         if isinstance(raw_npm, float) and raw_npm.is_integer():
             npm_str = str(int(raw_npm))
         else:

@@ -66,36 +66,36 @@ class Command(BaseCommand):
             bio="Asisten Dosen Basis Data A & Matematika Diskret 1.",
         )
 
-        # 3. Mahasiswa (Anggota OKTO_Kelompok5 sesuai dokumen PDF + mahasiswa tambahan)
-        gama = self._upsert_user(
-            username="gamalinggaa",
-            first_name="Gama Lingga",
-            last_name="Mahardhika",
-            npm="2606887784",
-            email="gama.lingga@ui.ac.id",
+        # 3. Mahasiswa (data fiktif untuk demo)
+        dimas = self._upsert_user(
+            username="dimas.wicaksono",
+            first_name="Dimas",
+            last_name="Wicaksono",
+            npm="2606100001",
+            email="dimas.wicaksono@ui.ac.id",
             role=User.Role.MAHASISWA,
             angkatan=2026,
-            bio="Anggota OKTO_Kelompok5 (Authentication & User Management).",
+            bio="Mahasiswa DDP1 A & PSD A.",
         )
-        rafi = self._upsert_user(
-            username="fikusuma",
-            first_name="Rafi Kusuma",
-            last_name="Purwanto",
-            npm="2606748843",
-            email="rafi.kusuma@ui.ac.id",
+        sekar = self._upsert_user(
+            username="sekar.ayu",
+            first_name="Sekar Ayu",
+            last_name="Larasati",
+            npm="2606100002",
+            email="sekar.ayu@ui.ac.id",
             role=User.Role.MAHASISWA,
             angkatan=2026,
-            bio="Anggota OKTO_Kelompok5 (Quiz & Grade Management).",
+            bio="Mahasiswa DDP1 A & PSD A.",
         )
-        rheisya = self._upsert_user(
-            username="rheisyaand",
-            first_name="Rheisya Andhini",
-            last_name="Saswanto",
-            npm="2606806875",
-            email="rheisya.andhini@ui.ac.id",
+        rizky = self._upsert_user(
+            username="rizky.firmansyah",
+            first_name="Rizky",
+            last_name="Firmansyah",
+            npm="2606100003",
+            email="rizky.firmansyah@ui.ac.id",
             role=User.Role.MAHASISWA,
             angkatan=2026,
-            bio="Anggota OKTO_Kelompok5 (Dashboard & Data Management).",
+            bio="Mahasiswa DDP1 A & PSD A.",
         )
         budi = self._upsert_user(
             username="budi.santoso",
@@ -136,7 +136,7 @@ class Command(BaseCommand):
             ddp1_a.assistant_invite_code = "ASDOS-DDP1A-2026"
             ddp1_a.save(update_fields=["join_code", "assistant_invite_code"])
         ddp1_a.assistants.set([asdos_a])
-        ddp1_a.students.set([gama, rafi, rheisya, budi])
+        ddp1_a.students.set([dimas, sekar, rizky, budi])
 
         ddp1_b, _ = CourseClass.objects.get_or_create(
             code="CSGE601020",
@@ -174,7 +174,7 @@ class Command(BaseCommand):
             psd_a.assistant_invite_code = "ASDOS-PSDA-2026"
             psd_a.save(update_fields=["join_code", "assistant_invite_code"])
         psd_a.assistants.set([asdos_a])
-        psd_a.students.set([gama, rafi, rheisya])
+        psd_a.students.set([dimas, sekar, rizky])
 
         # Upper-level course (demonstrates cross-angkatan + dual-role kating asdos_a as a student)
         basdat_a, _ = CourseClass.objects.get_or_create(
@@ -183,7 +183,7 @@ class Command(BaseCommand):
             semester="Gasal 2026/2027",
             defaults={
                 "name": "Basis Data",
-                "lecturer": "Dr. Indra Budi, M.Kom.",
+                "lecturer": "Dr. Arief Nugroho, M.Kom.",
                 "join_code": "BASDATA-2026",
                 "assistant_invite_code": "ASDOS-BASDATA-2026",
                 "description": "Pemodelan ERD, aljabar relasional, normalisasi, SQL lanjutan, dan transaksi basis data.",
@@ -203,7 +203,7 @@ class Command(BaseCommand):
             semester="Genap 2025/2026",
             defaults={
                 "name": "Matematika Diskret 1",
-                "lecturer": "Prof. Dr. Aniati Murni",
+                "lecturer": "Prof. Dr. Ratna Wulandari",
                 "join_code": "MATDIS1A-2025",
                 "assistant_invite_code": "ASDOS-MATDIS1A-2025",
                 "description": "Logika proposisional, induksi matematika, relasi, fungsi, dan kombinatorika.",
@@ -228,33 +228,33 @@ class Command(BaseCommand):
 
         ddp1a_scores = {
             "Kuis 1: Variabel & Tipe Data": [
-                (gama, "88.00", "Sangat rapi dan tepat."),
-                (rafi, "84.50", "Bagus, perhatikan edge case input."),
-                (rheisya, "92.00", "Sempurna pada bagian ekspresi."),
+                (dimas, "88.00", "Sangat rapi dan tepat."),
+                (sekar, "84.50", "Bagus, perhatikan edge case input."),
+                (rizky, "92.00", "Sempurna pada bagian ekspresi."),
                 (budi, "72.00", "Perlu latihan konversi tipe data."),
             ],
             "Kuis 2: Percabangan & Perulangan": [
-                (gama, "82.00", "Logika loop sudah baik."),
-                (rafi, "90.00", "Implementasi bersih dan efisien."),
-                (rheisya, "87.50", "Sangat baik."),
+                (dimas, "82.00", "Logika loop sudah baik."),
+                (sekar, "90.00", "Implementasi bersih dan efisien."),
+                (rizky, "87.50", "Sangat baik."),
                 (budi, "68.50", "Masih ada off-by-one pada perulangan."),
             ],
             "Kuis 3: Fungsi & Rekursi": [
-                (gama, "91.00", "Base case rekursi sangat jelas."),
-                (rafi, "86.00", "Modularisasi fungsi baik."),
-                (rheisya, "94.00", "Nilai tertinggi di kelas!"),
+                (dimas, "91.00", "Base case rekursi sangat jelas."),
+                (sekar, "86.00", "Modularisasi fungsi baik."),
+                (rizky, "94.00", "Nilai tertinggi di kelas!"),
                 (budi, "76.00", "Peningkatan signifikan dari kuis 2."),
             ],
             "Ujian Tengah Semester (UTS)": [
-                (gama, "85.00", "Konsisten di semua soal."),
-                (rafi, "88.00", "Penyelesaian soal studi kasus sangat baik."),
-                (rheisya, "90.50", "Sangat memuaskan."),
+                (dimas, "85.00", "Konsisten di semua soal."),
+                (sekar, "88.00", "Penyelesaian soal studi kasus sangat baik."),
+                (rizky, "90.50", "Sangat memuaskan."),
                 (budi, "74.00", "Cukup baik, perkuat analisis tracing."),
             ],
             "Kuis 4: List, Dict & File I/O": [
-                (gama, "93.00", "Penggunaan dictionary sangat efektif."),
-                (rafi, "89.00", "Penanganan file sudah aman."),
-                (rheisya, "91.00", "Sangat rapi."),
+                (dimas, "93.00", "Penggunaan dictionary sangat efektif."),
+                (sekar, "89.00", "Penanganan file sudah aman."),
+                (rizky, "91.00", "Sangat rapi."),
                 (budi, "80.00", "Kemajuan bagus!"),
             ],
         }
@@ -292,19 +292,19 @@ class Command(BaseCommand):
         ]
         psd_scores = {
             "Kuis 1: Konversi Bilangan": [
-                (gama, "86.00", "Tepat dalam konversi signed binary."),
-                (rafi, "80.00", "Baik."),
-                (rheisya, "89.00", "Sangat teliti."),
+                (dimas, "86.00", "Tepat dalam konversi signed binary."),
+                (sekar, "80.00", "Baik."),
+                (rizky, "89.00", "Sangat teliti."),
             ],
             "Kuis 2: Peta Karnaugh": [
-                (gama, "84.00", "Grouping K-Map rapi."),
-                (rafi, "88.00", "Sangat baik."),
-                (rheisya, "85.00", "Konsisten."),
+                (dimas, "84.00", "Grouping K-Map rapi."),
+                (sekar, "88.00", "Sangat baik."),
+                (rizky, "85.00", "Konsisten."),
             ],
             "UTS Sistem Digital": [
-                (gama, "87.00", "Desain rangkaian bersih."),
-                (rafi, "83.50", "Bagus."),
-                (rheisya, "91.00", "Sangat baik."),
+                (dimas, "87.00", "Desain rangkaian bersih."),
+                (sekar, "83.50", "Bagus."),
+                (rizky, "91.00", "Sangat baik."),
             ],
         }
         for title, a_type, a_date, weight, desc in psd_assessments:
@@ -483,14 +483,14 @@ class Command(BaseCommand):
             hist.source = GradeHistory.Source.BATCH
             hist.save(update_fields=["reason", "source"])
 
-        gama_k2 = Grade.objects.filter(
-            student=gama,
+        dimas_k2 = Grade.objects.filter(
+            student=dimas,
             assessment__course_class=ddp1_a,
             assessment__title="Kuis 2: Percabangan & Perulangan",
         ).first()
-        if gama_k2 and gama_k2.history.count() == 1:
+        if dimas_k2 and dimas_k2.history.count() == 1:
             GradeHistory.objects.create(
-                grade=gama_k2,
+                grade=dimas_k2,
                 previous_score=Decimal("79.00"),
                 new_score=Decimal("82.00"),
                 changed_by=asdos_a,
@@ -499,16 +499,16 @@ class Command(BaseCommand):
             )
 
         # 10. Seed sample unread grade notifications (idempotent: only if user has none yet)
-        if not Notification.objects.filter(recipient=gama).exists():
+        if not Notification.objects.filter(recipient=dimas).exists():
             Notification.objects.create(
-                recipient=gama,
+                recipient=dimas,
                 category=Notification.Category.GRADE_NEW,
                 title="Nilai baru: Kuis 4: List, Dict & File I/O",
                 message="DDP1 A · Nilai 93.00 (A)",
                 target_url=f"/grades/my-grades/?course_class={ddp1_a.id}",
             )
             Notification.objects.create(
-                recipient=gama,
+                recipient=dimas,
                 category=Notification.Category.GRADE_NEW,
                 title="Nilai baru: UTS Sistem Digital",
                 message="PSD A · Nilai 87.00 (A)",
@@ -525,7 +525,7 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS("Seed data SiRekap berhasil dibuat!"))
         self.stdout.write("Akun demo (password: sirekap123):")
-        self.stdout.write("  - Mahasiswa : gamalinggaa, fikusuma, rheisyaand, budi.santoso, citra.dewi")
+        self.stdout.write("  - Mahasiswa : dimas.wicaksono, sekar.ayu, rizky.firmansyah, budi.santoso, citra.dewi")
         self.stdout.write("  - Asisten   : asdos_ddp1a (Dual-Mode Kating: Asdos DDP1 A/PSD A + Mhs Basdat A/Matdis1 A)")
         self.stdout.write("                asdos_ddp1b (DDP1 B), asdos_basdat (Basdat A, Matdis1 A)")
         self.stdout.write("  - Admin     : admin (password: admin123)")

@@ -16,12 +16,12 @@ from grades.services import add_roster_entry, upsert_grade, upsert_pending_grade
 class AccountsAuthAndSecurityTests(TestCase):
     def setUp(self):
         self.student = User.objects.create_user(
-            username="gamalinggaa",
-            email="gama.lingga@ui.ac.id",
+            username="dimas.wicaksono",
+            email="dimas.wicaksono@ui.ac.id",
             password="Password123!",
-            first_name="Gama Lingga",
-            last_name="Mahardhika",
-            npm="2606887784",
+            first_name="Dimas",
+            last_name="Wicaksono",
+            npm="2606100001",
             role=User.Role.MAHASISWA,
         )
         self.assistant = User.objects.create_user(
@@ -47,7 +47,7 @@ class AccountsAuthAndSecurityTests(TestCase):
         # Login by NPM
         resp_npm = self.client.post(
             reverse("accounts:login"),
-            {"identifier": "2606887784", "password": "Password123!"},
+            {"identifier": "2606100001", "password": "Password123!"},
             follow=True,
         )
         self.assertRedirects(resp_npm, reverse("dashboard:student"))
@@ -56,7 +56,7 @@ class AccountsAuthAndSecurityTests(TestCase):
         # Login by email
         resp_email = self.client.post(
             reverse("accounts:login"),
-            {"identifier": "gama.lingga@ui.ac.id", "password": "Password123!"},
+            {"identifier": "dimas.wicaksono@ui.ac.id", "password": "Password123!"},
             follow=True,
         )
         self.assertRedirects(resp_email, reverse("dashboard:student"))
@@ -164,7 +164,7 @@ class AccountsAuthAndSecurityTests(TestCase):
         resp = self.client.post(
             reverse("accounts:login"),
             {
-                "identifier": "gamalinggaa",
+                "identifier": "dimas.wicaksono",
                 "password": "Password123!",
                 "next": "https://evil.example.com/phish",
             },
@@ -176,9 +176,9 @@ class AccountsAuthAndSecurityTests(TestCase):
         resp = self.client.post(
             reverse("accounts:profile"),
             {
-                "first_name": "Gama",
-                "last_name": "Mahardhika",
-                "email": "gama.lingga@ui.ac.id",
+                "first_name": "Dimas",
+                "last_name": "Wicaksono",
+                "email": "dimas.wicaksono@ui.ac.id",
                 "program_studi": "Ilmu Komputer",
                 "bio": "Updated safely",
                 "role": User.Role.ASISTEN_DOSEN,
@@ -192,7 +192,7 @@ class AccountsAuthAndSecurityTests(TestCase):
         self.assertEqual(self.student.role, User.Role.MAHASISWA)
         self.assertFalse(self.student.is_staff)
         self.assertFalse(self.student.is_superuser)
-        self.assertEqual(self.student.npm, "2606887784")
+        self.assertEqual(self.student.npm, "2606100001")
         self.assertEqual(self.student.bio, "Updated safely")
 
     def test_security_headers_present_on_responses(self):
@@ -345,7 +345,7 @@ class AccountsAuthAndSecurityTests(TestCase):
 
     def test_leave_class_requires_post_preserves_grades_and_does_not_auto_reenroll(self):
         # Enroll via SATU UI / SLCM roster + record a grade
-        add_roster_entry(course_class=self.course, raw_npm=self.student.npm, student_name="Gama")
+        add_roster_entry(course_class=self.course, raw_npm=self.student.npm, student_name="Dimas")
         quiz = Assessment.objects.create(
             course_class=self.course,
             title="Kuis 1",
@@ -372,7 +372,7 @@ class AccountsAuthAndSecurityTests(TestCase):
         self.client.post(reverse("accounts:logout"))
         self.client.post(
             reverse("accounts:login"),
-            {"identifier": "gamalinggaa", "password": "Password123!"},
+            {"identifier": "dimas.wicaksono", "password": "Password123!"},
         )
         self.assertFalse(self.course.students.filter(pk=self.student.pk).exists())
 

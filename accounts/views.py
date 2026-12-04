@@ -64,11 +64,12 @@ def login_view(request):
         return redirect(_get_safe_redirect_url(request))
 
     demo_accounts = []
-    if settings.DEBUG:
-        demo_accounts = list(
-            User.objects.filter(is_active=True)
-            .order_by("-is_superuser", "role", "first_name")[:6]
-        )
+    if settings.DEMO_MODE:
+        demo_qs = User.objects.filter(is_active=True)
+        if not settings.DEBUG:
+            # Never advertise administrator credentials on a public deployment
+            demo_qs = demo_qs.filter(is_superuser=False, is_staff=False)
+        demo_accounts = list(demo_qs.order_by("-is_superuser", "role", "first_name")[:6])
 
     return render(
         request,
@@ -130,7 +131,7 @@ def register_view(request):
 
     demo_codes = []
     demo_roster_npm = None
-    if settings.DEBUG:
+    if settings.DEMO_MODE:
         demo_codes = list(
             CourseClass.objects.all().order_by("code", "class_name").values(
                 "class_name", "join_code", "assistant_invite_code"
@@ -257,7 +258,7 @@ def join_class_view(request):
         catalog_rows.append({"course_class": cls, "relation": relation})
 
     demo_codes = []
-    if settings.DEBUG:
+    if settings.DEMO_MODE:
         demo_codes = list(
             CourseClass.objects.all()
             .order_by("code", "class_name")
