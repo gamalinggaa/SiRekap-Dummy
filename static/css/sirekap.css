@@ -2040,7 +2040,19 @@ code {
 
 @media (max-width: 575.98px) {
   .csui-milestone-grid {
-    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+  .csui-milestone-card {
+    padding: 0.8rem 0.85rem;
+  }
+  .csui-milestone-card .sr-tag {
+    display: none;
+  }
+  .csui-milestone-card .small {
+    font-size: 0.72rem;
+  }
+  .csui-milestone-req {
+    font-size: 1rem;
   }
 }
 
@@ -2521,6 +2533,689 @@ a.asd-ledger-alert:hover {
   color: var(--ink-muted);
 }
 
+/* ==========================================================================
+   v2 Minimal CS UI layer: navbar, mobile tab bar, flat hero, simple cards & lists
+   (declared late so it refines the earlier component styles)
+   ========================================================================== */
+:root {
+  --shadow-card: 0 1px 2px rgba(17, 27, 46, 0.04);
+  --tabbar-h: 62px;
+}
+
+/* Navbar */
+.csui-navbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.csui-nav-list {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  gap: 0.15rem;
+  align-items: stretch;
+  align-self: stretch;
+}
+
+.csui-nav-list li {
+  display: flex;
+}
+
+.csui-nav-list .csui-nav-link {
+  position: relative;
+  border-radius: 0;
+  padding: 0 0.85rem;
+  background: none;
+}
+
+.csui-nav-list .csui-nav-link:hover {
+  background: none;
+  color: var(--csui-blue);
+}
+
+.csui-nav-list .csui-nav-link.active {
+  background: none;
+  color: var(--csui-blue);
+  font-weight: 700;
+}
+
+.csui-nav-list .csui-nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 0.85rem;
+  right: 0.85rem;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background-color: var(--csui-red);
+}
+
+.csui-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.csui-user-name {
+  max-width: 120px;
+}
+
+.csui-user-caret {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.dropdown-menu.csui-user-menu {
+  min-width: 235px;
+  border-radius: 12px;
+}
+
+@media (max-width: 991.98px) {
+  .csui-navbar-inner {
+    min-height: 58px;
+    padding: 0 1rem;
+  }
+  .csui-logo-nav {
+    height: 28px;
+  }
+  .csui-user-trigger {
+    padding: 0.2rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .csui-brand-divider,
+  .csui-app-title {
+    display: none;
+  }
+}
+
+/* Mobile bottom tab bar */
+.cs-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1035;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background-color: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line-hairline);
+}
+
+.cs-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.18rem;
+  text-decoration: none;
+  color: var(--ink-faint);
+  font-size: 0.68rem;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cs-tab i {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.cs-tab.is-active {
+  color: var(--csui-blue);
+}
+
+.cs-tab.is-active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 28px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background-color: var(--csui-red);
+}
+
+.cs-tab:active {
+  background-color: var(--bg-hover);
+}
+
+@media (max-width: 991.98px) {
+  body.has-tabbar {
+    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  }
+  .csui-main {
+    padding: 1.25rem 1rem 2rem;
+  }
+  .sr-page-header {
+    margin-bottom: 1.15rem;
+    align-items: flex-start;
+  }
+  .sr-page-title {
+    font-size: 1.3rem;
+  }
+  .sr-page-subtitle {
+    font-size: 0.82rem;
+  }
+  .csui-footer {
+    padding: 0.85rem 1rem;
+    font-size: 0.74rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .sr-page-header > div:last-child:not(:first-child) {
+    width: 100%;
+  }
+  .sr-toolbar {
+    padding: 0.85rem;
+  }
+  .table-ledger {
+    font-size: 0.82rem;
+  }
+  .table-ledger thead th,
+  .table-ledger tbody td {
+    padding: 0.65rem 0.8rem;
+  }
+  .sr-panel-header,
+  .sr-panel-body {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .btn,
+  .form-control,
+  .form-select {
+    min-height: 40px;
+  }
+  .btn-sm,
+  .form-control-sm,
+  .form-select-sm {
+    min-height: 36px;
+  }
+}
+
+/* Flat CS UI hero */
+.cs-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2rem;
+  padding: 1.9rem 2.1rem;
+  margin-bottom: 1.25rem;
+  border-radius: 16px;
+  background-color: var(--csui-blue);
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+
+.cs-hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background-color: var(--csui-red);
+}
+
+.cs-hero-title {
+  font-size: clamp(1.45rem, 1.2rem + 1vw, 1.95rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin: 0;
+  color: #ffffff;
+}
+
+.cs-hero-sub {
+  margin: 0.35rem 0 0;
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.cs-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.cs-hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  margin-top: 1.35rem;
+}
+
+.cs-hero-stat-label {
+  display: block;
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.cs-hero-stat-val {
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-score {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  padding: 1.1rem 1.35rem;
+  border-radius: 14px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.cs-ring {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  flex-shrink: 0;
+}
+
+.cs-ring svg {
+  width: 92px;
+  height: 92px;
+  transform: rotate(-90deg);
+}
+
+.cs-ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 9;
+}
+
+.cs-ring-progress {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 9;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.85s var(--ease-out);
+}
+
+.cs-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.cs-score-num {
+  font-size: 2.35rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-score-label {
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.cs-score-delta {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767.98px) {
+  .cs-hero {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding: 1.35rem 1.25rem;
+    border-radius: 14px;
+  }
+  .cs-hero-actions .btn {
+    flex: 1 1 0;
+  }
+  .cs-score {
+    padding: 0.95rem 1rem;
+  }
+  .cs-ring,
+  .cs-ring svg {
+    width: 76px;
+    height: 76px;
+  }
+  .cs-ring-center {
+    font-size: 1.35rem;
+  }
+  .cs-score-num {
+    font-size: 2rem;
+  }
+}
+
+/* Compact filter bar */
+.cs-filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.cs-filterbar form {
+  display: contents;
+}
+
+.cs-filterbar .form-select {
+  width: auto;
+  min-width: 170px;
+  background-color: #ffffff;
+}
+
+.cs-filterbar-end {
+  margin-left: auto;
+}
+
+@media (max-width: 575.98px) {
+  .cs-filterbar .form-select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .cs-filterbar-end {
+    margin-left: 0;
+  }
+}
+
+/* Simple cards & lists */
+.cs-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--line-hairline);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.cs-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.05rem 1.25rem 0.85rem;
+}
+
+.cs-card-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.cs-card-link {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--csui-blue);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cs-card-link:hover {
+  color: var(--csui-blue-hover);
+  text-decoration: underline;
+}
+
+.cs-card-body {
+  padding: 0.25rem 1.25rem 1.25rem;
+}
+
+.cs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cs-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1.25rem;
+  border-top: 1px solid var(--line-hairline);
+  text-decoration: none;
+  color: var(--ink-primary);
+  transition: background-color 0.12s ease;
+}
+
+a.cs-list-item:hover {
+  background-color: var(--bg-subtle);
+  color: var(--ink-primary);
+}
+
+.cs-list-main {
+  min-width: 0;
+}
+
+.cs-list-title {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-list-meta {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-list-side {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.cs-list-num {
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-letter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 1.65rem;
+  padding: 0 0.4rem;
+  border-radius: 7px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  background-color: var(--csui-blue-soft);
+  color: var(--csui-blue);
+}
+
+.cs-letter.is-a {
+  background-color: var(--status-green-bg);
+  color: var(--status-green-fg);
+}
+
+.cs-letter.is-low {
+  background-color: var(--status-amber-bg);
+  color: var(--status-amber-fg);
+}
+
+.cs-empty {
+  padding: 2.25rem 1.25rem;
+  text-align: center;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.asd-ledger.asd-ledger-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  box-shadow: none;
+}
+
+/* Simplified range plot inside cs-card: title | track | average */
+.cs-card .asd-spread {
+  padding: 0 0 0.75rem;
+}
+
+.cs-card .asd-row {
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) 3.2rem;
+  padding: 0 1.25rem;
+}
+
+.cs-card .asd-item {
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
+.cs-card .asd-group-head {
+  padding: 0.8rem 1.25rem 0.2rem;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.asd-missing {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  background-color: var(--status-red-bg);
+  color: var(--status-red-fg);
+}
+
+@media (max-width: 767.98px) {
+  .cs-card .asd-row {
+    grid-template-columns: minmax(0, 1fr) 2.8rem;
+    row-gap: 0.4rem;
+    padding: 0 1rem;
+  }
+  .cs-card .asd-item-title {
+    grid-column: 1 / -1;
+  }
+  .cs-card .asd-axis > span:first-child,
+  .cs-card .asd-axis > span:last-child {
+    display: none;
+  }
+  .cs-card .asd-axis {
+    grid-template-columns: minmax(0, 1fr) 2.8rem;
+  }
+}
+
+.asd-chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.asd-chips li {
+  display: inline-flex;
+  align-items: center;
+}
+
+.asd-chips strong {
+  margin-left: 0.3rem;
+}
+
+.csui-code-chip-red {
+  background-color: var(--csui-red-soft);
+  color: var(--csui-red);
+  border-color: #fecaca;
+}
+
+.cs-summary-line {
+  margin: 0 0 0.85rem;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.cs-summary-line strong {
+  color: var(--ink-primary);
+}
+
+.cs-details > summary {
+  cursor: pointer;
+  list-style: none;
+  border-bottom: none;
+}
+
+.cs-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cs-details[open] > summary {
+  border-bottom: 1px solid var(--line-hairline);
+}
+
+.cs-details-caret {
+  color: var(--ink-muted);
+  transition: transform 0.18s ease;
+}
+
+.cs-details[open] .cs-details-caret {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 575.98px) {
+  .sr-chart-wrap {
+    height: 220px;
+  }
+  .cs-card-head {
+    padding: 0.95rem 1rem 0.7rem;
+  }
+  .cs-card-body {
+    padding: 0.25rem 1rem 1rem;
+  }
+  .cs-list-item {
+    padding: 0.75rem 1rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .asd-ledger.asd-ledger-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .asd-ledger.asd-ledger-3 .asd-ledger-cell {
+    border-bottom: none;
+    border-right: 1px solid var(--line-hairline);
+    padding: 0.9rem 0.85rem;
+  }
+  .asd-ledger.asd-ledger-3 .asd-ledger-cell:last-child {
+    border-right: none;
+  }
+  .asd-ledger.asd-ledger-3 .asd-ledger-num {
+    font-size: 1.5rem;
+  }
+  .asd-ledger.asd-ledger-3 .asd-ledger-label {
+    font-size: 0.74rem;
+  }
+}
+
 /* Print / Save as PDF Academic Transcript Layout (Fasilkom UI) */
 .csui-print-header {
   display: none;
@@ -2536,9 +3231,11 @@ a.asd-ledger-alert:hover {
     background-color: #ffffff !important;
     color: #000000 !important;
     font-size: 11pt;
+    padding-bottom: 0 !important;
   }
 
   .csui-navbar,
+  .cs-tabbar,
   .csui-footer,
   .sr-toolbar,
   .sr-alert,

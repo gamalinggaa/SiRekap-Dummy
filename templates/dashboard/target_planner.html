@@ -201,30 +201,6 @@
             </div>
           </div>
 
-          <!-- 0-100 Visual Academic Scale -->
-          <div class="csui-scale-wrap">
-            <div class="d-flex justify-content-between align-items-center small">
-              <span class="fw-semibold text-muted">Posisi pada Skala 0–100</span>
-              <span class="sr-mono text-muted" id="tpRequiredExact">
-                Dibutuhkan: {% if plan.required_score <= 0 %}0,00 (terpenuhi){% else %}{{ plan.display_required|floatformat:2 }}{% endif %}
-              </span>
-            </div>
-            <div class="csui-scale-track" aria-hidden="true">
-              <div class="csui-scale-current" id="tpScaleCurrent" style="width: {{ plan.current_avg|stringformat:'0.1f' }}%;"></div>
-              <span class="csui-scale-target-pin" id="tpScaleTargetPin" style="left: {{ plan.target_score|stringformat:'0.1f' }}%;" title="Target Nilai"></span>
-              <span
-                class="csui-scale-req-pin {% if plan.status == 'already_achieved' or plan.status == 'achievable' %}pin-green{% elif plan.status == 'moderate' %}pin-blue{% elif plan.status == 'challenging' %}pin-amber{% else %}pin-red{% endif %}"
-                id="tpScaleReqPin"
-                style="left: {% if plan.display_required > 100 %}100{% else %}{{ plan.display_required|stringformat:'0.1f' }}{% endif %}%;"
-                title="Nilai Minimal Dibutuhkan"
-              ></span>
-            </div>
-            <div class="csui-scale-legend">
-              <span><span class="csui-legend-dot" style="background-color: #94a9cf;"></span>Saat Ini ({{ plan.current_avg|floatformat:1 }})</span>
-              <span><span class="csui-legend-dot" style="background-color: var(--csui-blue);"></span>Target (<span id="tpLegendTarget">{{ plan.target_score|floatformat:1 }}</span>)</span>
-              <span><span class="csui-legend-dot" style="background-color: var(--csui-red);"></span>Minimal Berikutnya (<span id="tpLegendReq">{{ plan.display_required|floatformat:1 }}</span>)</span>
-            </div>
-          </div>
         </section>
 
         <!-- Interactive 2x2 UI Letter Grade Milestone Cards -->
@@ -283,16 +259,14 @@
         </section>
 
         <!-- Grades Included in Calculation -->
-        <section class="sr-panel">
-          <div class="sr-panel-header">
+        <details class="sr-panel cs-details">
+          <summary class="sr-panel-header">
             <div>
               <h2 class="sr-section-title">Nilai yang Dihitung ({{ plan.course_class.class_name }})</h2>
-              <p class="sr-section-sub">Komponen bernilai yang menjadi dasar simulasi target.</p>
+              <p class="sr-section-sub">{{ plan.grades|length }} komponen · bobot terisi {{ plan.used_weight|floatformat:0 }}%</p>
             </div>
-            <span class="sr-tag sr-tag-neutral sr-num">
-              {{ plan.grades|length }} Komponen · Bobot {{ plan.used_weight|floatformat:0 }}%
-            </span>
-          </div>
+            <i class="bi bi-chevron-down cs-details-caret" aria-hidden="true"></i>
+          </summary>
           {% if plan.grades %}
             <div class="table-responsive">
               <table class="table table-ledger">
@@ -321,7 +295,7 @@
           {% else %}
             <div class="sr-panel-body small text-muted">Belum ada nilai pada cakupan ini; simulasi dihitung dari nol.</div>
           {% endif %}
-        </section>
+        </details>
       {% endif %}
     </div>
   </div>

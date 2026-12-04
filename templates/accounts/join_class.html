@@ -77,9 +77,9 @@
         <thead>
           <tr>
             <th>Kelas &amp; Mata Kuliah</th>
-            <th>Semester</th>
-            <th>Dosen Pengampu</th>
-            <th class="text-end sr-num">Peserta</th>
+            <th class="d-none d-md-table-cell">Semester</th>
+            <th class="d-none d-lg-table-cell">Dosen Pengampu</th>
+            <th class="text-end sr-num d-none d-md-table-cell">Peserta</th>
             <th class="text-end">Status Anda</th>
           </tr>
         </thead>
@@ -90,9 +90,9 @@
                 <div class="fw-semibold">{{ row.course_class.class_name }} — {{ row.course_class.name }}</div>
                 <div class="sr-mono text-muted" translate="no">{{ row.course_class.code }}</div>
               </td>
-              <td class="small text-muted">{{ row.course_class.semester }}</td>
-              <td class="small text-muted">{{ row.course_class.lecturer|default:"—" }}</td>
-              <td class="text-end sr-num text-muted">{{ row.course_class.student_count }}</td>
+              <td class="small text-muted d-none d-md-table-cell">{{ row.course_class.semester }}</td>
+              <td class="small text-muted d-none d-lg-table-cell">{{ row.course_class.lecturer|default:"—" }}</td>
+              <td class="text-end sr-num text-muted d-none d-md-table-cell">{{ row.course_class.student_count }}</td>
               <td class="text-end text-nowrap">
                 {% if row.relation == 'assistant' %}
                   <a href="{% url 'grades:class_detail' row.course_class.id %}" class="sr-tag sr-tag-blue text-decoration-none">

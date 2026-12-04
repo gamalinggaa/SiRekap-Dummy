@@ -27,13 +27,10 @@
   </div>
   <div class="d-flex flex-wrap gap-2">
     <button type="button" class="btn btn-sr-secondary btn-sm" data-print-page>
-      <i class="bi bi-printer me-1" aria-hidden="true"></i>Cetak / PDF
+      <i class="bi bi-printer me-1" aria-hidden="true"></i>Cetak
     </button>
     <a href="{% url 'dashboard:export_student_excel' %}{% if selected_semester or selected_class_id %}?{% if selected_semester %}semester={{ selected_semester|urlencode }}{% endif %}{% if selected_semester and selected_class_id %}&amp;{% endif %}{% if selected_class_id %}course_class={{ selected_class_id }}{% endif %}{% endif %}" class="btn btn-sr-secondary btn-sm">
       <i class="bi bi-download me-1" aria-hidden="true"></i>Ekspor Excel
-    </a>
-    <a href="{% url 'dashboard:target_planner' %}" class="btn btn-sr-primary btn-sm">
-      Target Nilai
     </a>
   </div>
 </div>
@@ -55,7 +52,7 @@
         </select>
       </div>
     {% endif %}
-    <div class="col-md-3">
+    <div class="col-6 col-md-3">
       <label class="form-label" for="studentClass">Kelas</label>
       <select id="studentClass" name="course_class" class="form-select">
         <option value="">Semua kelas</option>
@@ -66,7 +63,7 @@
         {% endfor %}
       </select>
     </div>
-    <div class="{% if available_semesters|length > 1 %}col-md-2{% else %}col-md-3{% endif %}">
+    <div class="col-6 {% if available_semesters|length > 1 %}col-md-2{% else %}col-md-3{% endif %}">
       <label class="form-label" for="studentType">Jenis</label>
       <select id="studentType" name="type" class="form-select">
         <option value="">Semua jenis</option>
@@ -84,24 +81,11 @@
   </form>
 </div>
 
-<section class="sr-metric-strip" aria-label="Ringkasan filter nilai">
-  <div class="sr-metric-cell">
-    <div class="sr-metric-label">Total Komponen</div>
-    <div class="sr-metric-value">{{ summary.total_count|default:0 }}</div>
-  </div>
-  <div class="sr-metric-cell">
-    <div class="sr-metric-label">Rata-Rata</div>
-    <div class="sr-metric-value">{% if summary.avg_score is not None %}{{ summary.avg_score|floatformat:2 }}{% else %}—{% endif %}</div>
-  </div>
-  <div class="sr-metric-cell">
-    <div class="sr-metric-label">Tertinggi</div>
-    <div class="sr-metric-value" style="color: var(--status-green-fg);">{% if summary.max_score is not None %}{{ summary.max_score|floatformat:2 }}{% else %}—{% endif %}</div>
-  </div>
-  <div class="sr-metric-cell">
-    <div class="sr-metric-label">Terendah</div>
-    <div class="sr-metric-value">{% if summary.min_score is not None %}{{ summary.min_score|floatformat:2 }}{% else %}—{% endif %}</div>
-  </div>
-</section>
+<p class="cs-summary-line">
+  <strong class="sr-num">{{ summary.total_count|default:0 }}</strong> komponen
+  <span aria-hidden="true">·</span> rata-rata <strong class="sr-num">{% if summary.avg_score is not None %}{{ summary.avg_score|floatformat:2 }}{% else %}—{% endif %}</strong>
+  {% if summary.max_score is not None %}<span aria-hidden="true">·</span> rentang <strong class="sr-num">{{ summary.min_score|floatformat:1 }}–{{ summary.max_score|floatformat:1 }}</strong>{% endif %}
+</p>
 
 <section class="sr-panel">
   {% if grades %}
@@ -109,38 +93,30 @@
       <table class="table table-ledger">
         <thead>
           <tr>
-            <th>Kelas</th>
             <th>Komponen</th>
-            <th>Jenis</th>
-            <th>Tanggal</th>
-            <th class="text-end sr-num">Bobot</th>
+            <th class="d-none d-md-table-cell">Tanggal</th>
+            <th class="text-end sr-num d-none d-md-table-cell">Bobot</th>
             <th class="text-end sr-num">Nilai</th>
             <th class="text-center">Huruf</th>
-            <th>Catatan &amp; Pembaruan</th>
+            <th class="d-none d-xl-table-cell">Catatan</th>
           </tr>
         </thead>
         <tbody>
           {% for g in grades %}
             <tr>
               <td>
-                <div class="fw-medium">{{ g.assessment.course_class.class_name }}</div>
-                <div class="sr-mono text-muted" translate="no">{{ g.assessment.course_class.code }}</div>
+                <div class="fw-semibold">{{ g.assessment.title }}</div>
+                <div class="small text-muted d-flex align-items-center gap-2 mt-1">
+                  <span>{{ g.assessment.course_class.class_name }}</span>
+                  <span class="sr-tag {{ g.assessment.type_badge_class }}">{{ g.assessment.short_type_label }}</span>
+                  <span class="d-md-none sr-num">{{ g.assessment.date|date:"d M" }}</span>
+                </div>
               </td>
-              <td>
-                <div class="fw-medium">{{ g.assessment.title }}</div>
-                {% if g.assessment.description %}
-                  <div class="small text-muted">{{ g.assessment.description|truncatechars:65 }}</div>
-                {% endif %}
-              </td>
-              <td><span class="sr-tag {{ g.assessment.type_badge_class }}">{{ g.assessment.short_type_label }}</span></td>
-              <td class="sr-num text-muted text-nowrap">{{ g.assessment.date|date:"d M Y" }}</td>
-              <td class="text-end sr-num text-muted">{{ g.assessment.weight|floatformat:0 }}%</td>
+              <td class="sr-num text-muted text-nowrap d-none d-md-table-cell">{{ g.assessment.date|date:"d M Y" }}</td>
+              <td class="text-end sr-num text-muted d-none d-md-table-cell">{{ g.assessment.weight|floatformat:0 }}%</td>
               <td class="text-end sr-num"><span class="sr-score {{ g.score_badge_class }}">{{ g.score|floatformat:2 }}</span></td>
               <td class="text-center fw-semibold">{{ g.letter_grade }}</td>
-              <td class="small">
-                <div>{{ g.notes|default:"—" }}</div>
-                <div class="text-muted sr-num">Diperbarui {{ g.updated_at|date:"d M Y H:i" }}</div>
-              </td>
+              <td class="small text-muted d-none d-xl-table-cell">{{ g.notes|default:"—" }}</td>
             </tr>
           {% endfor %}
         </tbody>

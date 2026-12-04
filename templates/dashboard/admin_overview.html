@@ -3,207 +3,99 @@
 {% block title %}Beranda Admin — SiRekap{% endblock %}
 
 {% block content %}
-<!-- Flagship Fasilkom UI Hero Banner (Panel Admin) -->
-<section class="csui-hero-banner" aria-label="Ringkasan sistem SiRekap">
-  <div class="csui-hero-glow" aria-hidden="true"></div>
-  <div class="csui-hero-inner">
-    <div class="csui-hero-topbar">
-      <div class="csui-hero-kicker">
-        <span class="csui-hero-dot" aria-hidden="true"></span>
-        <span>Panel Admin Terintegrasi</span>
-      </div>
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <a href="{% url 'dashboard:admin_user_create' %}" class="btn btn-hero-ghost btn-sm">
-          <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Tambah Pengguna
-        </a>
-        <a href="{% url 'dashboard:admin_class_create' %}" class="btn btn-hero-light btn-sm">
-          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Buat Kelas Baru
-        </a>
-      </div>
+<section class="cs-hero" aria-label="Ringkasan sistem">
+  <div>
+    <h1 class="cs-hero-title">Panel Admin</h1>
+    <p class="cs-hero-sub">Kelola pengguna, kelas, dan kode akses SiRekap.</p>
+    <div class="cs-hero-actions">
+      <a href="{% url 'dashboard:admin_class_create' %}" class="btn btn-hero-light btn-sm">Buat Kelas</a>
+      <a href="{% url 'dashboard:admin_user_create' %}" class="btn btn-hero-ghost btn-sm">Tambah Pengguna</a>
     </div>
+  </div>
 
-    <div class="row g-4 align-items-center">
-      <div class="col-lg-7">
-        <h1 class="csui-hero-title">Beranda Administrator</h1>
-        <p class="csui-hero-sub">Kelola akun mahasiswa dan asisten dosen, kode verifikasi kelas, serta audit nilai Fasilkom UI dari satu pusat kendali.</p>
-      </div>
-
-      <div class="col-lg-5">
-        <div class="csui-hero-score-box d-block">
-          <div class="d-flex justify-content-between align-items-baseline">
-            <span class="small" style="color: rgba(255, 255, 255, 0.76);">Total Pengguna Terdaftar</span>
-            <span class="csui-hero-score-num" style="font-size: 2rem;">{{ metrics.total_users }}</span>
-          </div>
-          <div class="csui-hero-mini-grid mt-3">
-            <div class="csui-hero-mini-tile">
-              <div class="csui-hero-mini-label">Mahasiswa</div>
-              <div class="csui-hero-mini-val">{{ metrics.total_students }}</div>
-            </div>
-            <div class="csui-hero-mini-tile">
-              <div class="csui-hero-mini-label">Asisten</div>
-              <div class="csui-hero-mini-val" style="color: var(--csui-gold);">{{ metrics.total_assistants }}</div>
-            </div>
-            <div class="csui-hero-mini-tile">
-              <div class="csui-hero-mini-label">Admin</div>
-              <div class="csui-hero-mini-val">{{ metrics.total_admins }}</div>
-            </div>
-          </div>
-        </div>
-      </div>
+  <div class="cs-score">
+    <div>
+      <div class="cs-score-num">{{ metrics.total_users }}</div>
+      <div class="cs-score-label">Pengguna terdaftar</div>
+      <span class="cs-score-delta">{{ metrics.total_students }} mahasiswa · {{ metrics.total_assistants }} asisten</span>
     </div>
   </div>
 </section>
 
-<!-- Row 1: Elevated Bento System KPI Cards -->
-<div class="row g-3 mb-4">
-  <div class="col-md-4">
-    <section class="csui-bento-card">
-      <div class="sr-kpi-head">
-        <span class="sr-kpi-label">Kelas Aktif</span>
-        <span class="sr-kpi-icon sr-kpi-icon-blue" aria-hidden="true"><i class="bi bi-collection"></i></span>
-      </div>
-      <div class="sr-kpi-num my-2">{{ metrics.total_classes }}</div>
-      <div class="d-flex justify-content-between align-items-center">
-        <span class="sr-kpi-sub mt-0">Mata kuliah terdaftar</span>
-        <a href="{% url 'dashboard:admin_classes' %}" class="csui-bento-link mt-0">Kelola Kelas <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
-      </div>
-    </section>
+<section class="asd-ledger asd-ledger-3 mb-3 mb-lg-4" aria-label="Ringkasan data">
+  <a href="{% url 'dashboard:admin_classes' %}" class="asd-ledger-cell">
+    <span class="asd-ledger-num">{{ metrics.total_classes }}</span>
+    <span class="asd-ledger-label">Kelas</span>
+  </a>
+  <div class="asd-ledger-cell">
+    <span class="asd-ledger-num">{{ metrics.total_assessments }}</span>
+    <span class="asd-ledger-label">Komponen</span>
   </div>
+  <a href="{% url 'dashboard:admin_grades' %}" class="asd-ledger-cell">
+    <span class="asd-ledger-num">{{ metrics.total_grades }}</span>
+    <span class="asd-ledger-label">Entri nilai</span>
+  </a>
+</section>
 
-  <div class="col-md-4">
-    <section class="csui-bento-card">
-      <div class="sr-kpi-head">
-        <span class="sr-kpi-label">Komponen Nilai</span>
-        <span class="sr-kpi-icon sr-kpi-icon-amber" aria-hidden="true"><i class="bi bi-clipboard2-data"></i></span>
+<div class="row g-3 g-lg-4">
+  <div class="col-lg-7">
+    <section class="cs-card h-100">
+      <div class="cs-card-head">
+        <h2 class="cs-card-title">Kelas &amp; Kode Akses</h2>
+        <a href="{% url 'dashboard:admin_classes' %}" class="cs-card-link">Kelola</a>
       </div>
-      <div class="sr-kpi-num my-2">{{ metrics.total_assessments }}</div>
-      <div class="sr-kpi-sub mt-0">Kuis, UTS, UAS, Tugas</div>
-    </section>
-  </div>
-
-  <div class="col-md-4">
-    <section class="csui-bento-card">
-      <div class="sr-kpi-head">
-        <span class="sr-kpi-label">Entri Nilai</span>
-        <span class="sr-kpi-icon sr-kpi-icon-green" aria-hidden="true"><i class="bi bi-check2-square"></i></span>
-      </div>
-      <div class="sr-kpi-num my-2">{{ metrics.total_grades }}</div>
-      <div class="d-flex justify-content-between align-items-center">
-        <span class="sr-kpi-sub mt-0">Total skor tersimpan</span>
-        <a href="{% url 'dashboard:admin_grades' %}" class="csui-bento-link mt-0">Pantau Nilai <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
-      </div>
-    </section>
-  </div>
-</div>
-
-<!-- Row 2: Active Classes with Student Join Codes & Assistant Invite Codes -->
-<section class="sr-panel mb-4">
-  <div class="sr-panel-header">
-    <div>
-      <h2 class="sr-section-title">Kelas Aktif &amp; Kode Akses</h2>
-      <p class="sr-section-sub">Bagikan Kode Mahasiswa ke peserta kelas dan Kode Verifikasi Asisten khusus ke Asisten Dosen.</p>
-    </div>
-    <a href="{% url 'dashboard:admin_classes' %}" class="btn btn-sr-secondary btn-sm">Kelola Semua Kelas</a>
-  </div>
-  {% if classes %}
-    <div class="table-responsive">
-      <table class="table table-ledger">
-        <thead>
-          <tr>
-            <th>Kelas</th>
-            <th>Kode Mahasiswa</th>
-            <th>Kode Verifikasi Asisten</th>
-            <th class="text-end sr-num">Peserta</th>
-            <th class="text-end">Aksi</th>
-          </tr>
-        </thead>
-        <tbody>
+      {% if classes %}
+        <ul class="cs-list">
           {% for cls in classes %}
-            <tr>
-              <td>
-                <div class="fw-semibold">{{ cls.class_name }} — {{ cls.name }}</div>
-                <div class="small text-muted"><span class="sr-mono" translate="no">{{ cls.code }}</span> · {{ cls.semester }}</div>
-              </td>
-              <td>
+            <li class="cs-list-item">
+              <a href="{% url 'dashboard:admin_class_edit' cls.id %}" class="cs-list-main text-decoration-none text-reset">
+                <span class="cs-list-title">{{ cls.class_name }} — {{ cls.name }}</span>
+                <span class="cs-list-meta">{{ cls.semester }} · {{ cls.student_count }} mahasiswa · {{ cls.assistant_count }} asisten</span>
+              </a>
+              <span class="cs-list-side">
                 <button type="button" class="csui-code-chip" data-copy-code="{{ cls.join_code }}" title="Salin kode mahasiswa">
                   <span>{{ cls.join_code }}</span>
                   <i class="bi bi-copy" aria-hidden="true"></i>
                 </button>
-              </td>
-              <td>
-                <button type="button" class="csui-code-chip" style="background-color: var(--csui-red-soft); color: var(--csui-red); border-color: #fecaca;" data-copy-code="{{ cls.assistant_invite_code }}" title="Salin kode verifikasi asisten">
+                <button type="button" class="csui-code-chip csui-code-chip-red d-none d-md-inline-flex" data-copy-code="{{ cls.assistant_invite_code }}" title="Salin kode verifikasi asisten">
                   <span>{{ cls.assistant_invite_code }}</span>
                   <i class="bi bi-copy" aria-hidden="true"></i>
                 </button>
-              </td>
-              <td class="text-end sr-num small text-muted">
-                {{ cls.student_count }} mhs · {{ cls.assistant_count }} asdos
-              </td>
-              <td class="text-end text-nowrap">
-                <a href="{% url 'grades:class_roster' cls.id %}" class="btn btn-sr-secondary btn-sm" title="Kelola Roster SATU UI / SLCM">Roster</a>
-                <a href="{% url 'dashboard:admin_class_edit' cls.id %}" class="btn btn-sr-secondary btn-sm">Atur</a>
-                <a href="{% url 'dashboard:admin_export_class_excel' cls.id %}" class="btn btn-sr-secondary btn-sm" aria-label="Ekspor Excel {{ cls.class_name }}" title="Ekspor Rekap Excel">
-                  <i class="bi bi-download" aria-hidden="true"></i>
-                </a>
-              </td>
-            </tr>
+              </span>
+            </li>
           {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <div class="sr-panel-body small text-muted">Belum ada kelas terdaftar.</div>
-  {% endif %}
-</section>
-
-<!-- Row 3: Recent Audit Activity -->
-<section class="sr-panel">
-  <div class="sr-panel-header">
-    <div>
-      <h2 class="sr-section-title">Aktivitas Perubahan Nilai Terbaru</h2>
-      <p class="sr-section-sub">Ringkasan audit perubahan nilai lintas kelas.</p>
-    </div>
-    <a href="{% url 'grades:grade_history' %}" class="btn btn-sr-secondary btn-sm">Lihat Semua Log Audit</a>
+        </ul>
+      {% else %}
+        <div class="cs-empty">Belum ada kelas terdaftar.</div>
+      {% endif %}
+    </section>
   </div>
-  {% if recent_history %}
-    <div class="table-responsive">
-      <table class="table table-ledger">
-        <thead>
-          <tr>
-            <th>Waktu</th>
-            <th>Mahasiswa</th>
-            <th>Komponen</th>
-            <th class="text-end sr-num">Perubahan</th>
-            <th>Oleh</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for h in recent_history|slice:":6" %}
-            <tr>
-              <td class="sr-num small text-muted text-nowrap">{{ h.changed_at|date:"d M Y, H:i" }}</td>
-              <td>
-                <div class="fw-medium">{{ h.grade.student.display_name }}</div>
-                <div class="small text-muted sr-mono" translate="no">{{ h.grade.student.npm|default:h.grade.student.username }}</div>
-              </td>
-              <td>
-                <div class="fw-medium">{{ h.grade.assessment.title }}</div>
-                <div class="small text-muted">{{ h.grade.assessment.course_class.class_name }}</div>
-              </td>
-              <td class="text-end sr-num text-nowrap">
-                {% if h.old_score is not None %}
-                  <span class="text-muted">{{ h.old_score|floatformat:2 }}</span>
-                  <i class="bi bi-arrow-right mx-1 text-muted" aria-hidden="true"></i>
-                {% endif %}
-                <span class="fw-semibold" style="color: var(--csui-blue);">{{ h.new_score|floatformat:2 }}</span>
-              </td>
-              <td class="small text-muted">{{ h.changed_by.display_name|default:"Sistem" }}</td>
-            </tr>
+
+  <div class="col-lg-5">
+    <section class="cs-card h-100">
+      <div class="cs-card-head">
+        <h2 class="cs-card-title">Perubahan Nilai Terbaru</h2>
+        <a href="{% url 'grades:grade_history' %}" class="cs-card-link">Log audit</a>
+      </div>
+      {% if recent_history %}
+        <ul class="cs-list">
+          {% for h in recent_history|slice:":5" %}
+            <li class="cs-list-item">
+              <span class="cs-list-main">
+                <span class="cs-list-title">{{ h.grade.student.display_name }}</span>
+                <span class="cs-list-meta">{{ h.grade.assessment.title }} · {{ h.changed_at|date:"d M, H:i" }}</span>
+              </span>
+              <span class="cs-list-side sr-num">
+                {% if h.previous_score is not None %}<span class="text-muted small">{{ h.previous_score|floatformat:1 }} →</span>{% endif %}
+                <span class="cs-list-num">{{ h.new_score|floatformat:1 }}</span>
+              </span>
+            </li>
           {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <div class="sr-panel-body small text-muted">Belum ada aktivitas perubahan nilai.</div>
-  {% endif %}
-</section>
+        </ul>
+      {% else %}
+        <div class="cs-empty">Belum ada aktivitas perubahan nilai.</div>
+      {% endif %}
+    </section>
+  </div>
+</div>
 {% endblock %}

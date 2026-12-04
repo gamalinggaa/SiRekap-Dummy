@@ -4,161 +4,84 @@
 {% block title %}Beranda Asisten — SiRekap{% endblock %}
 
 {% block content %}
-<!-- Flagship Fasilkom UI Hero Banner (Asisten Dosen) -->
-<section class="csui-hero-banner" aria-label="Ringkasan pengajaran asisten dosen">
-  <div class="csui-hero-glow" aria-hidden="true"></div>
-  <div class="csui-hero-inner">
-    <div class="csui-hero-topbar">
-      <div class="csui-hero-kicker">
-        <span class="csui-hero-dot" aria-hidden="true"></span>
-        <span>Beranda Asisten Dosen</span>
-        {% if selected_semester %}
-          <span class="opacity-50">/</span>
-          <span>{{ selected_semester }}</span>
-        {% endif %}
-      </div>
+<section class="cs-hero" aria-label="Ringkasan pengajaran">
+  <div>
+    <h1 class="cs-hero-title">Halo, {{ user.first_name|default:user.display_name }}</h1>
+    <p class="cs-hero-sub">Asisten Dosen · {{ assigned_classes|length }} kelas diampu{% if selected_semester %} · {{ selected_semester }}{% endif %}</p>
 
-      <div class="d-flex flex-wrap align-items-center gap-2">
-        <form method="get" class="d-flex flex-wrap align-items-center gap-2">
-          {% if available_semesters|length > 1 %}
-            <label for="assistantSemesterFilter" class="visually-hidden">Filter semester</label>
-            <select id="assistantSemesterFilter" name="semester" class="form-select form-select-sm csui-hero-select" style="min-width: 150px;" data-auto-submit>
-              <option value="">Semua Semester</option>
-              {% for sem in available_semesters %}
-                <option value="{{ sem }}" {% if selected_semester == sem %}selected{% endif %}>{{ sem }}</option>
-              {% endfor %}
-            </select>
-          {% endif %}
-          <label for="assistantClassFilter" class="visually-hidden">Filter kelas</label>
-          <select id="assistantClassFilter" name="course_class" class="form-select form-select-sm csui-hero-select" style="min-width: 185px;" data-auto-submit>
-            <option value="">Semua Kelas ({{ assigned_classes|length }})</option>
-            {% for cls in assigned_classes %}
-              <option value="{{ cls.id }}" {% if selected_class_id == cls.id %}selected{% endif %}>
-                {{ cls.class_name }} — {{ cls.name }}
-              </option>
-            {% endfor %}
-          </select>
-        </form>
-
-        <a href="{% url 'dashboard:import_grades_excel' %}" class="btn btn-hero-ghost btn-sm">
-          <i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i>Impor Nilai
-        </a>
-        <a href="{% url 'grades:assistant_classes' %}" class="btn btn-hero-light btn-sm">
-          <i class="bi bi-sliders2 me-1" aria-hidden="true"></i>Kelola Kuis &amp; Nilai
-        </a>
-      </div>
+    <div class="cs-hero-actions">
+      <a href="{% url 'grades:assistant_classes' %}" class="btn btn-hero-light btn-sm">Kelola Kuis &amp; Nilai</a>
+      <a href="{% url 'dashboard:import_grades_excel' %}" class="btn btn-hero-ghost btn-sm">Impor Nilai</a>
     </div>
+  </div>
 
-    <div class="row g-4 align-items-center">
-      <div class="col-lg-7">
-        <h1 class="csui-hero-title">Halo, {{ user.first_name|default:user.display_name }}</h1>
-        <div class="csui-hero-chips">
-          <span class="csui-hero-chip"><i class="bi bi-easel2" aria-hidden="true"></i>Asisten Dosen</span>
-          {% if user.npm %}
-            <span class="csui-hero-chip"><i class="bi bi-person-badge" aria-hidden="true"></i><span class="sr-mono" translate="no">{{ user.npm }}</span></span>
-          {% endif %}
-          <span class="csui-hero-chip"><i class="bi bi-collection" aria-hidden="true"></i>{{ assigned_classes|length }} Kelas Diampu</span>
-        </div>
-
-        <div class="csui-hero-mini-grid">
-          <div class="csui-hero-mini-tile">
-            <div class="csui-hero-mini-label">Median Kelas</div>
-            <div class="csui-hero-mini-val">{% if stats.median_score is not None %}{{ stats.median_score|floatformat:2 }}{% else %}—{% endif %}</div>
-          </div>
-          <div class="csui-hero-mini-tile">
-            <div class="csui-hero-mini-label">Rentang Skor</div>
-            <div class="csui-hero-mini-val">{% if stats.min_score is not None %}{{ stats.min_score|floatformat:0 }}–{{ stats.max_score|floatformat:0 }}{% else %}—{% endif %}</div>
-          </div>
-          <div class="csui-hero-mini-tile">
-            <div class="csui-hero-mini-label">Entri Nilai</div>
-            <div class="csui-hero-mini-val">{{ stats.total_grades }}</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-lg-5">
-        <div class="csui-hero-score-box">
-          <div class="sr-ring-box">
-            <svg class="sr-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
-              <defs>
-                <linearGradient id="csuiAsstGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#fde047"></stop>
-                  <stop offset="100%" stop-color="#f5b700"></stop>
-                </linearGradient>
-              </defs>
-              <circle class="csui-hero-ring-track" cx="60" cy="60" r="50"></circle>
-              <circle
-                class="csui-hero-ring-progress"
-                cx="60"
-                cy="60"
-                r="50"
-                stroke="url(#csuiAsstGoldGrad)"
-                data-ring-score="{% if stats.avg_score is not None %}{{ stats.avg_score|stringformat:'0.2f' }}{% else %}0{% endif %}"
-              ></circle>
-            </svg>
-            <div class="sr-ring-center">
-              <span class="csui-hero-ring-grade">{{ stats.letter_grade }}</span>
-              <span class="csui-hero-ring-caption">Rata Kelas</span>
-            </div>
-          </div>
-
-          <div class="min-w-0">
-            <div class="small" style="color: rgba(255, 255, 255, 0.74);">Rata-Rata Kelas Diampu</div>
-            <div class="csui-hero-score-num mt-1">
-              {% if stats.avg_score is not None %}{{ stats.avg_score|floatformat:2 }}{% else %}—{% endif %}
-            </div>
-            <div class="small mt-2" style="color: rgba(255, 255, 255, 0.72);">
-              Skala 0–100 · {{ stats.total_assessments }} komponen penilaian
-            </div>
-          </div>
-        </div>
-      </div>
+  <div class="cs-score">
+    <div class="cs-ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="cs-ring-track" cx="50" cy="50" r="42"></circle>
+        <circle class="cs-ring-progress" cx="50" cy="50" r="42"
+          data-ring-score="{% if stats.avg_score is not None %}{{ stats.avg_score|stringformat:'0.2f' }}{% else %}0{% endif %}"></circle>
+      </svg>
+      <span class="cs-ring-center">{{ stats.letter_grade }}</span>
+    </div>
+    <div>
+      <div class="cs-score-num">{% if stats.avg_score is not None %}{{ stats.avg_score|floatformat:2 }}{% else %}—{% endif %}</div>
+      <div class="cs-score-label">Rata-rata kelas diampu</div>
     </div>
   </div>
 </section>
 
-<!-- Row 1: Teaching ledger strip -->
-<section class="asd-ledger mb-4" aria-label="Ringkasan pengajaran">
-  <a href="{% url 'grades:assistant_classes' %}" class="asd-ledger-cell">
-    <span class="asd-ledger-num">{{ stats.total_classes }}</span>
-    <span class="asd-ledger-label">Kelas diampu</span>
-  </a>
-  <a href="{% url 'grades:grade_list' %}" class="asd-ledger-cell">
+{% if assigned_classes|length > 1 or available_semesters|length > 1 %}
+  <div class="cs-filterbar">
+    <form method="get">
+      {% if available_semesters|length > 1 %}
+        <label for="assistantSemesterFilter" class="visually-hidden">Filter semester</label>
+        <select id="assistantSemesterFilter" name="semester" class="form-select form-select-sm" data-auto-submit>
+          <option value="">Semua semester</option>
+          {% for sem in available_semesters %}
+            <option value="{{ sem }}" {% if selected_semester == sem %}selected{% endif %}>{{ sem }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
+      <label for="assistantClassFilter" class="visually-hidden">Filter kelas</label>
+      <select id="assistantClassFilter" name="course_class" class="form-select form-select-sm" data-auto-submit>
+        <option value="">Semua kelas</option>
+        {% for cls in assigned_classes %}
+          <option value="{{ cls.id }}" {% if selected_class_id == cls.id %}selected{% endif %}>{{ cls.class_name }} — {{ cls.name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+{% endif %}
+
+<section class="asd-ledger asd-ledger-3 mb-3 mb-lg-4" aria-label="Ringkasan pengajaran">
+  <div class="asd-ledger-cell">
     <span class="asd-ledger-num">{{ stats.total_students }}</span>
-    <span class="asd-ledger-label">Mahasiswa terdaftar</span>
-  </a>
-  <a href="{% url 'grades:assistant_classes' %}" class="asd-ledger-cell">
+    <span class="asd-ledger-label">Mahasiswa</span>
+  </div>
+  <div class="asd-ledger-cell">
     <span class="asd-ledger-num">{{ stats.total_assessments }}</span>
-    <span class="asd-ledger-label">Komponen penilaian</span>
-  </a>
+    <span class="asd-ledger-label">Komponen</span>
+  </div>
   {% if stats.pending_total %}
-    <a href="{% url 'grades:grade_batch_input' most_pending.assessment.id %}" class="asd-ledger-cell asd-ledger-alert">
+    <a href="{% url 'grades:grade_batch_input' most_pending.assessment.id %}" class="asd-ledger-cell asd-ledger-alert" title="Mulai dari {{ most_pending.assessment.title }} ({{ most_pending.assessment.course_class.class_name }})">
       <span class="asd-ledger-num">{{ stats.pending_total }}</span>
-      <span class="asd-ledger-label">Nilai belum diinput</span>
-      <span class="asd-ledger-hint">Mulai dari {{ most_pending.assessment.title }} ({{ most_pending.assessment.course_class.class_name }})</span>
+      <span class="asd-ledger-label">Belum dinilai</span>
     </a>
   {% else %}
     <div class="asd-ledger-cell asd-ledger-ok">
       <span class="asd-ledger-num"><i class="bi bi-check2" aria-hidden="true"></i></span>
-      <span class="asd-ledger-label">Semua nilai sudah masuk</span>
+      <span class="asd-ledger-label">Nilai lengkap</span>
     </div>
   {% endif %}
 </section>
 
-<!-- Row 2: Component spread (range plot) + letter-grade distribution -->
-<div class="row g-4 mb-4">
+<div class="row g-3 g-lg-4 mb-3 mb-lg-4">
   <div class="col-lg-8">
-    <section class="sr-panel h-100">
-      <div class="sr-panel-header">
-        <div>
-          <h2 class="sr-section-title">Sebaran Nilai per Komponen</h2>
-          <p class="sr-section-sub">Batang menunjukkan nilai terendah sampai tertinggi, titik adalah rata-rata kelas.</p>
-        </div>
-        <div class="asd-legend" aria-hidden="true">
-          <span><i class="asd-legend-range"></i>Rentang</span>
-          <span><i class="asd-legend-dot"></i>Rata-rata</span>
-          <span><i class="asd-legend-line"></i>Batas A</span>
-        </div>
+    <section class="cs-card h-100">
+      <div class="cs-card-head">
+        <h2 class="cs-card-title">Sebaran Nilai per Komponen</h2>
+        <span class="small text-muted d-none d-sm-inline">Titik = rata-rata · garis merah = batas A</span>
       </div>
 
       {% if spread_groups %}
@@ -167,28 +90,24 @@
             <span></span>
             <div class="asd-axis-ticks">
               <span style="left: 0%;">40</span>
-              <span style="left: 25%;">55</span>
               <span style="left: 50%;">70</span>
               <span style="left: 75%;">85</span>
               <span style="left: 100%;">100</span>
             </div>
-            <span class="asd-col-head">Rata-rata</span>
-            <span class="asd-col-head">Dinilai</span>
+            <span></span>
           </div>
 
           {% for group in spread_groups %}
             <div class="asd-group-head">
               <span class="fw-semibold">{{ group.course_class.class_name }}</span>
-              <span class="text-muted">{{ group.course_class.name }}</span>
             </div>
             {% for row in group.rows %}
               <a href="{% url 'grades:grade_batch_input' row.assessment.id %}" class="asd-row asd-item">
                 <span class="asd-item-title">
                   <span class="text-truncate">{{ row.assessment.title }}</span>
-                  <span class="sr-tag {{ row.assessment.type_badge_class }}">{{ row.assessment.short_type_label }}</span>
+                  {% if row.missing %}<span class="asd-missing">{{ row.missing }} belum</span>{% endif %}
                 </span>
-
-                <span class="asd-track" role="img" aria-label="{{ row.assessment.title }}: rentang {% if row.min is not None %}{{ row.min|floatformat:1 }} sampai {{ row.max|floatformat:1 }}, rata-rata {{ row.avg|floatformat:2 }}{% else %}belum ada nilai{% endif %}">
+                <span class="asd-track" role="img" aria-label="{{ row.assessment.title }}: {% if row.min is not None %}rentang {{ row.min|floatformat:1 }} sampai {{ row.max|floatformat:1 }}, rata-rata {{ row.avg|floatformat:2 }}{% else %}belum ada nilai{% endif %}">
                   <span class="asd-track-band" aria-hidden="true"></span>
                   <span class="asd-track-a" aria-hidden="true"></span>
                   {% if row.avg is not None %}
@@ -196,20 +115,14 @@
                     <span class="asd-track-dot {% if row.above_a %}is-a{% endif %}" style="left: {{ row.avg_pct|stringformat:'0.1f' }}%;" aria-hidden="true"></span>
                   {% endif %}
                 </span>
-
-                <span class="asd-item-avg sr-num">
-                  {% if row.avg is not None %}{{ row.avg|floatformat:2 }} <span class="asd-item-letter">{{ row.letter }}</span>{% else %}<span class="text-muted">—</span>{% endif %}
-                </span>
-                <span class="asd-item-graded sr-num {% if row.missing %}is-missing{% endif %}" title="{% if row.missing %}{{ row.missing }} mahasiswa belum dinilai{% else %}Lengkap{% endif %}">
-                  {{ row.graded }}/{{ row.expected }}
-                </span>
+                <span class="asd-item-avg sr-num">{% if row.avg is not None %}{{ row.avg|floatformat:1 }}{% else %}<span class="text-muted">—</span>{% endif %}</span>
               </a>
             {% endfor %}
           {% endfor %}
         </div>
       {% else %}
-        <div class="sr-panel-body py-5 text-center">
-          <p class="text-muted small mb-3">Belum ada komponen penilaian pada kelas Anda.</p>
+        <div class="cs-empty">
+          <p class="mb-3">Belum ada komponen penilaian.</p>
           <a href="{% url 'grades:assistant_classes' %}" class="btn btn-sr-primary btn-sm">Tambah Komponen</a>
         </div>
       {% endif %}
@@ -217,20 +130,17 @@
   </div>
 
   <div class="col-lg-4">
-    <section class="sr-panel h-100" id="assistantDistributionChart">
-      <div class="sr-panel-header">
-        <div>
-          <h2 class="sr-section-title">Distribusi Huruf Mutu</h2>
-          <p class="sr-section-sub">Dari {{ grade_bands.total }} entri nilai pada kelas Anda.</p>
-        </div>
+    <section class="cs-card" id="assistantDistributionChart">
+      <div class="cs-card-head">
+        <h2 class="cs-card-title">Huruf Mutu</h2>
+        <span class="small text-muted sr-num">{{ grade_bands.total }} nilai</span>
       </div>
-      <div class="sr-panel-body">
+      <div class="cs-card-body">
         {% if grade_bands.total %}
           <p class="asd-dist-headline">
             <span class="sr-num">{{ grade_bands.a_share|floatformat:0 }}%</span>
             nilai mencapai huruf A
           </p>
-
           <div class="asd-stack" role="img" aria-label="{% for b in grade_bands.bands %}{{ b.label }} {{ b.pct|floatformat:0 }} persen{% if not forloop.last %}, {% endif %}{% endfor %}">
             {% for b in grade_bands.bands %}
               {% if b.count %}
@@ -238,105 +148,48 @@
               {% endif %}
             {% endfor %}
           </div>
-
-          <table class="asd-dist-table">
-            <tbody>
-              {% for b in grade_bands.bands %}
-                <tr class="{% if not b.count %}is-empty{% endif %}">
-                  <td><span class="asd-swatch {{ b.css }}" aria-hidden="true"></span>{{ b.label }}</td>
-                  <td class="text-muted sr-num">{{ b.range }}</td>
-                  <td class="text-end sr-num fw-semibold">{{ b.count }}</td>
-                  <td class="text-end sr-num text-muted">{{ b.pct|floatformat:0 }}%</td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-
-          {% if component_extremes %}
-            <div class="asd-extremes">
-              <a href="{% url 'grades:grade_batch_input' component_extremes.best.assessment.id %}" class="asd-extreme">
-                <span class="asd-extreme-label">Rata-rata tertinggi</span>
-                <span class="asd-extreme-title">{{ component_extremes.best.assessment.title }}</span>
-                <span class="asd-extreme-meta">{{ component_extremes.best.assessment.course_class.class_name }} · <strong class="sr-num">{{ component_extremes.best.avg|floatformat:2 }}</strong></span>
-              </a>
-              <a href="{% url 'grades:grade_batch_input' component_extremes.worst.assessment.id %}" class="asd-extreme">
-                <span class="asd-extreme-label">Perlu perhatian</span>
-                <span class="asd-extreme-title">{{ component_extremes.worst.assessment.title }}</span>
-                <span class="asd-extreme-meta">{{ component_extremes.worst.assessment.course_class.class_name }} · <strong class="sr-num">{{ component_extremes.worst.avg|floatformat:2 }}</strong></span>
-              </a>
-            </div>
-          {% endif %}
+          <ul class="asd-chips">
+            {% for b in grade_bands.bands %}
+              {% if b.count %}
+                <li><span class="asd-swatch {{ b.css }}" aria-hidden="true"></span>{{ b.label }} <strong class="sr-num">{{ b.count }}</strong></li>
+              {% endif %}
+            {% endfor %}
+          </ul>
         {% else %}
-          <div class="py-5 text-center text-muted small">Belum ada data nilai.</div>
+          <div class="cs-empty px-0">Belum ada data nilai.</div>
         {% endif %}
       </div>
     </section>
   </div>
 </div>
 
-<!-- Row 3: Assigned Classes -->
-<section class="sr-panel">
-  <div class="sr-panel-header">
-    <div>
-      <h2 class="sr-section-title">Kelas yang Anda Ampu</h2>
-      <p class="sr-section-sub">Kelola komponen penilaian, roster SATU UI / SLCM, dan ekspor rekap Excel kelas.</p>
-    </div>
-    <a href="{% url 'grades:grade_list' %}" class="btn btn-sr-secondary btn-sm">Cari Nilai Mahasiswa</a>
+<section class="cs-card">
+  <div class="cs-card-head">
+    <h2 class="cs-card-title">Kelas yang Anda Ampu</h2>
+    <a href="{% url 'grades:assistant_classes' %}" class="cs-card-link">Semua kelas</a>
   </div>
   {% if assigned_classes %}
-    <div class="table-responsive">
-      <table class="table table-ledger">
-        <thead>
-          <tr>
-            <th>Kelas</th>
-            <th>Kode Gabung</th>
-            <th class="text-end sr-num">Peserta</th>
-            <th class="text-end sr-num">Komponen</th>
-            <th class="text-end sr-num">Rata-Rata</th>
-            <th class="text-end">Aksi</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for cls in assigned_classes %}
-            <tr>
-              <td>
-                <div class="fw-semibold">{{ cls.class_name }} — {{ cls.name }}</div>
-                <div class="small text-muted"><span class="sr-mono" translate="no">{{ cls.code }}</span> · {{ cls.semester }}</div>
-              </td>
-              <td>
-                <button type="button" class="csui-code-chip" data-copy-code="{{ cls.join_code }}" title="Salin kode gabung mahasiswa">
-                  <span>{{ cls.join_code }}</span>
-                  <i class="bi bi-copy" aria-hidden="true"></i>
-                </button>
-              </td>
-              <td class="text-end sr-num">{{ cls.student_count }}</td>
-              <td class="text-end sr-num text-muted">{{ cls.assessment_count }}</td>
-              <td class="text-end sr-num">
-                {% if cls.avg_score is not None %}
-                  <span class="fw-semibold">{{ cls.avg_score|floatformat:2 }}</span>
-                  <span class="sr-tag {{ cls.score_badge_class }} ms-1">{{ cls.letter_grade }}</span>
-                {% else %}
-                  <span class="text-muted">—</span>
-                {% endif %}
-              </td>
-              <td class="text-end text-nowrap">
-                <a href="{% url 'grades:class_detail' cls.id %}" class="btn btn-sr-primary btn-sm">Buka Kelas</a>
-                <a href="{% url 'grades:class_roster' cls.id %}" class="btn btn-sr-secondary btn-sm" title="Kelola Roster NPM">Roster</a>
-                <a href="{% url 'dashboard:export_class_excel' cls.id %}" class="btn btn-sr-secondary btn-sm" aria-label="Ekspor Excel {{ cls.class_name }}" title="Ekspor Rekap Excel">
-                  <i class="bi bi-download" aria-hidden="true"></i>
-                </a>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+    <ul class="cs-list">
+      {% for cls in assigned_classes %}
+        <li class="cs-list-item">
+          <a href="{% url 'grades:class_detail' cls.id %}" class="cs-list-main text-decoration-none text-reset">
+            <span class="cs-list-title">{{ cls.class_name }} — {{ cls.name }}</span>
+            <span class="cs-list-meta">{{ cls.student_count }} mahasiswa · {{ cls.assessment_count }} komponen · rata-rata {% if cls.avg_score is not None %}{{ cls.avg_score|floatformat:2 }}{% else %}—{% endif %}</span>
+          </a>
+          <span class="cs-list-side">
+            <button type="button" class="csui-code-chip d-none d-sm-inline-flex" data-copy-code="{{ cls.join_code }}" title="Salin kode gabung mahasiswa">
+              <span>{{ cls.join_code }}</span>
+              <i class="bi bi-copy" aria-hidden="true"></i>
+            </button>
+            <a href="{% url 'grades:class_detail' cls.id %}" class="btn btn-sr-secondary btn-sm">Buka</a>
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
   {% else %}
-    <div class="sr-panel-body text-muted small">Belum ada kelas yang ditugaskan kepada akun Anda.</div>
+    <div class="cs-empty">Belum ada kelas yang ditugaskan kepada akun Anda.</div>
   {% endif %}
 </section>
 
 {{ chart_payload|json_script:"assistant-chart-data" }}
 {% endblock %}
-
-

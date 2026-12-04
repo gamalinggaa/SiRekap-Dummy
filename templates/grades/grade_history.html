@@ -38,7 +38,7 @@
         placeholder="Contoh: Kuis 2, koreksi, DDP1…"
       >
     </div>
-    <div class="col-md-2">
+    <div class="col-6 col-md-2">
       <label for="historyClass" class="form-label">Kelas</label>
       <select id="historyClass" name="course_class" class="form-select">
         <option value="">Semua kelas</option>
@@ -49,7 +49,7 @@
         {% endfor %}
       </select>
     </div>
-    <div class="col-md-2">
+    <div class="col-6 col-md-2">
       <label for="historyType" class="form-label">Jenis Aktivitas</label>
       <select id="historyType" name="change_type" class="form-select">
         <option value="">Semua</option>
@@ -57,7 +57,7 @@
         <option value="initial" {% if selected_change_type == 'initial' %}selected{% endif %}>Input Awal</option>
       </select>
     </div>
-    <div class="col-md-2">
+    <div class="col-12 col-md-2 d-none d-md-block">
       <label for="historySource" class="form-label">Sumber</label>
       <select id="historySource" name="source" class="form-select">
         <option value="">Semua sumber</option>
@@ -75,21 +75,11 @@
   </form>
 </div>
 
-<!-- Summary Strip -->
-<section class="sr-metric-strip" style="grid-template-columns: repeat(3, minmax(0, 1fr));" aria-label="Ringkasan riwayat">
-  <div class="sr-metric-cell">
-    <div class="sr-metric-label">Total Catatan</div>
-    <div class="sr-metric-value">{{ summary.total_count }}</div>
-  </div>
-  <div class="sr-metric-cell">
-    <div class="sr-metric-label">Input Nilai Awal</div>
-    <div class="sr-metric-value" style="color: var(--csui-blue);">{{ summary.initial_count }}</div>
-  </div>
-  <div class="sr-metric-cell">
-    <div class="sr-metric-label">Revisi / Koreksi Nilai</div>
-    <div class="sr-metric-value" style="color: var(--status-amber-fg);">{{ summary.revision_count }}</div>
-  </div>
-</section>
+<p class="cs-summary-line">
+  <strong class="sr-num">{{ summary.total_count }}</strong> catatan
+  <span aria-hidden="true">·</span> <strong class="sr-num">{{ summary.initial_count }}</strong> input awal
+  <span aria-hidden="true">·</span> <strong class="sr-num">{{ summary.revision_count }}</strong> revisi
+</p>
 
 <!-- Airy 5-Column Audit Ledger -->
 <section class="sr-panel">
@@ -98,19 +88,19 @@
       <table class="table table-ledger">
         <thead>
           <tr>
-            <th style="width: 120px;">Waktu</th>
+            <th class="d-none d-sm-table-cell" style="width: 120px;">Waktu</th>
             {% if ACTIVE_MODE == 'assistant' or ACTIVE_MODE == 'admin' %}
               <th>Mahasiswa</th>
             {% endif %}
             <th>Komponen &amp; Kelas</th>
             <th>Perubahan Nilai</th>
-            <th>Keterangan &amp; Sumber</th>
+            <th class="d-none d-lg-table-cell">Keterangan &amp; Sumber</th>
           </tr>
         </thead>
         <tbody>
           {% for h in history_records %}
             <tr>
-              <td class="sr-num text-nowrap">
+              <td class="sr-num text-nowrap d-none d-sm-table-cell">
                 <div class="fw-medium small">{{ h.changed_at|date:"d M Y" }}</div>
                 <div class="text-muted" style="font-size: 0.76rem;">{{ h.changed_at|date:"H:i" }} WIB</div>
               </td>
@@ -126,6 +116,7 @@
                   <span class="sr-mono text-muted" style="font-size: 0.75rem;">{{ h.grade.assessment.course_class.class_name }}</span>
                   <span class="text-muted" aria-hidden="true">·</span>
                   <span class="small text-muted">{{ h.grade.assessment.short_type_label }}</span>
+                  <span class="small text-muted d-sm-none">· {{ h.changed_at|date:"d M" }}</span>
                 </div>
               </td>
               <td class="sr-num text-nowrap">
@@ -149,7 +140,7 @@
                   </div>
                 {% endif %}
               </td>
-              <td>
+              <td class="d-none d-lg-table-cell">
                 <div class="small fw-medium">{{ h.reason|default:"Pencatatan nilai" }}</div>
                 <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
                   <span class="sr-tag {{ h.source_badge_class }}" style="font-size: 0.7rem;">{{ h.get_source_display }}</span>
