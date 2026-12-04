@@ -10,7 +10,16 @@
     <p class="sr-page-subtitle">Pantau rata-rata nilai dan kelola komponen penilaian kelas yang Anda ampu.</p>
   </div>
   <div class="d-flex flex-wrap align-items-center gap-2">
-    <form method="get" class="d-flex align-items-center">
+    <form method="get" class="d-flex flex-wrap align-items-center gap-2">
+      {% if available_semesters|length > 1 %}
+        <label for="assistantSemesterFilter" class="visually-hidden">Filter semester</label>
+        <select id="assistantSemesterFilter" name="semester" class="form-select form-select-sm" style="min-width: 155px;" data-auto-submit>
+          <option value="">Semua semester</option>
+          {% for sem in available_semesters %}
+            <option value="{{ sem }}" {% if selected_semester == sem %}selected{% endif %}>{{ sem }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
       <label for="assistantClassFilter" class="visually-hidden">Filter kelas</label>
       <select id="assistantClassFilter" name="course_class" class="form-select form-select-sm" style="min-width: 195px;" data-auto-submit>
         <option value="">Semua kelas ({{ assigned_classes|length }})</option>

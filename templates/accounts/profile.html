@@ -38,30 +38,54 @@
 
           <dt class="col-5 text-muted fw-medium py-1">Program Studi</dt>
           <dd class="col-7 py-1 mb-0">{{ user.program_studi|default:"—" }}</dd>
+
+          <dt class="col-5 text-muted fw-medium py-1">Angkatan</dt>
+          <dd class="col-7 sr-num py-1 mb-0">{% if user.angkatan %}{{ user.angkatan }}{% else %}—{% endif %}</dd>
         </dl>
 
-        <div class="border-top pt-3">
-          <h3 class="sr-section-title mb-2">
-            {% if user.is_asisten_dosen %}Kelas yang diampu{% else %}Kelas diikuti{% endif %}
-          </h3>
-          {% if related_classes %}
-            <div class="d-flex flex-column gap-2">
-              {% for cls in related_classes %}
-                <div class="d-flex justify-content-between align-items-center py-2 {% if not forloop.last %}border-bottom{% endif %}">
-                  <div>
-                    <div class="fw-medium small">{{ cls.class_name }} — {{ cls.name }}</div>
-                    <div class="small text-muted sr-mono" translate="no">{{ cls.code }} · {{ cls.semester }}</div>
-                  </div>
-                  {% if user.is_asisten_dosen %}
+        {% if user.has_assistant_access %}
+          <div class="border-top pt-3 {% if enrolled_classes %}mb-3{% endif %}">
+            <h3 class="sr-section-title mb-2">Kelas yang diampu (Asisten)</h3>
+            {% if assisted_classes %}
+              <div class="d-flex flex-column gap-2">
+                {% for cls in assisted_classes %}
+                  <div class="d-flex justify-content-between align-items-center py-2 {% if not forloop.last %}border-bottom{% endif %}">
+                    <div>
+                      <div class="fw-medium small">{{ cls.class_name }} — {{ cls.name }}</div>
+                      <div class="small text-muted sr-mono" translate="no">{{ cls.code }} · {{ cls.semester }}</div>
+                    </div>
                     <a href="{% url 'grades:class_detail' cls.id %}" class="btn btn-sr-secondary btn-sm">Buka</a>
-                  {% endif %}
-                </div>
-              {% endfor %}
-            </div>
-          {% else %}
-            <p class="small text-muted mb-0">Belum terdaftar pada kelas mana pun.</p>
-          {% endif %}
-        </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="small text-muted mb-0">Belum mengampu kelas mana pun.</p>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        {% if user.has_student_access %}
+          <div class="border-top pt-3">
+            <h3 class="sr-section-title mb-2">
+              {% if user.is_dual_role %}Kelas diikuti (Mahasiswa){% else %}Kelas diikuti{% endif %}
+            </h3>
+            {% if enrolled_classes %}
+              <div class="d-flex flex-column gap-2">
+                {% for cls in enrolled_classes %}
+                  <div class="d-flex justify-content-between align-items-center py-2 {% if not forloop.last %}border-bottom{% endif %}">
+                    <div>
+                      <div class="fw-medium small">{{ cls.class_name }} — {{ cls.name }}</div>
+                      <div class="small text-muted sr-mono" translate="no">{{ cls.code }} · {{ cls.semester }}</div>
+                    </div>
+                    <a href="{% url 'grades:student_grades' %}?course_class={{ cls.id }}" class="btn btn-sr-secondary btn-sm">Nilai</a>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="small text-muted mb-0">Belum terdaftar pada kelas mana pun.</p>
+            {% endif %}
+          </div>
+        {% endif %}
       </div>
     </section>
 
@@ -70,14 +94,12 @@
       <section class="sr-panel">
         <div class="sr-panel-header">
           <div>
-            <h2 class="sr-section-title">
-              {% if user.is_asisten_dosen %}Gabung mengampu kelas{% else %}Gabung kelas baru{% endif %}
-            </h2>
+            <h2 class="sr-section-title">Gabung kelas baru</h2>
             <p class="sr-section-sub">
               {% if user.is_asisten_dosen %}
-                Masukkan kode undangan asisten dari Admin atau Dosen pengampu.
+                Masukkan <strong>kode asisten</strong> untuk mengampu kelas baru, atau <strong>kode kelas mahasiswa</strong> untuk mengambil mata kuliah lain sebagai mahasiswa.
               {% else %}
-                Masukkan kode kelas yang dibagikan asisten dosen Anda.
+                Masukkan kode kelas yang dibagikan asisten dosen Anda (jika belum otomatis masuk lewat Roster SIAK NG).
               {% endif %}
             </p>
           </div>

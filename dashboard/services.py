@@ -3,12 +3,22 @@
 from __future__ import annotations
 
 from decimal import Decimal
+import re
 from statistics import median
 
 from django.db.models import Avg, Count
 
 from accounts.models import User
 from grades.models import Assessment, CourseClass, Grade
+
+
+def _semester_sort_key(semester_label: str) -> tuple[int, int, str]:
+    """Sort academic semesters newest-first (e.g. Gasal 2026/2027 > Genap 2025/2026 > Gasal 2025/2026)."""
+    match = re.search(r"(20\d{2})", semester_label or "")
+    start_year = int(match.group(1)) if match else 0
+    lower = (semester_label or "").lower()
+    term_rank = 2 if "pendek" in lower else (1 if "genap" in lower else 0)
+    return (start_year, term_rank, lower)
 
 
 def _letter_from_score(score: float | None) -> str:
@@ -50,9 +60,28 @@ def _score_bucket_counts(scores: list[float]) -> list[int]:
     return buckets
 
 
-def compute_student_dashboard_data(student: User, selected_class_id: int | None = None) -> dict:
+def compute_student_dashboard_data(
+    student: User,
+    selected_class_id: int | None = None,
+    selected_semester: str | None = None,
+) -> dict:
     """Compute personal grade KPIs and Chart.js datasets strictly for one student."""
-    enrolled_classes = list(student.enrolled_classes.all().order_by("code", "class_name"))
+    all_enrolled_classes = list(student.enrolled_classes.all().order_by("code", "class_name"))
+    available_semesters = sorted(
+        {c.semester for c in all_enrolled_classes if c.semester},
+        key=_semester_sort_key,
+        reverse=True,
+    )
+    if selected_semester and selected_semester not in available_semesters:
+        selected_semester = None
+
+    enrolled_classes = (
+        [c for c in all_enrolled_classes if c.semester == selected_semester]
+        if selected_semester
+        else all_enrolled_classes
+    )
+    if selected_class_id and not any(c.id == selected_class_id for c in enrolled_classes):
+        selected_class_id = None
 
     grades_qs = (
         Grade.objects.filter(
@@ -166,6 +195,9 @@ def compute_student_dashboard_data(student: User, selected_class_id: int | None 
 
     return {
         "enrolled_classes": enrolled_classes,
+        "available_semesters": available_semesters,
+        "selected_semester": selected_semester or "",
+        "selected_class_id": selected_class_id,
         "grades": grades,
         "recent_grades": recent_grades,
         "course_summaries": course_summaries,
@@ -186,9 +218,13 @@ def compute_student_dashboard_data(student: User, selected_class_id: int | None 
     }
 
 
-def compute_assistant_dashboard_data(assistant: User, selected_class_id: int | None = None) -> dict:
+def compute_assistant_dashboard_data(
+    assistant: User,
+    selected_class_id: int | None = None,
+    selected_semester: str | None = None,
+) -> dict:
     """Compute class & grading analytics strictly scoped to classes assigned to assistant."""
-    assigned_classes = list(
+    all_assigned_classes = list(
         assistant.assisted_classes.all()
         .annotate(
             student_count=Count("students", distinct=True),
@@ -197,10 +233,27 @@ def compute_assistant_dashboard_data(assistant: User, selected_class_id: int | N
         )
         .order_by("code", "class_name")
     )
+    available_semesters = sorted(
+        {c.semester for c in all_assigned_classes if c.semester},
+        key=_semester_sort_key,
+        reverse=True,
+    )
+    if selected_semester and selected_semester not in available_semesters:
+        selected_semester = None
+
+    assigned_classes = (
+        [c for c in all_assigned_classes if c.semester == selected_semester]
+        if selected_semester
+        else all_assigned_classes
+    )
 
     scoped_classes = assigned_classes
     if selected_class_id:
-        scoped_classes = [c for c in assigned_classes if c.id == selected_class_id]
+        matching = [c for c in assigned_classes if c.id == selected_class_id]
+        if matching:
+            scoped_classes = matching
+        else:
+            selected_class_id = None
 
     assessments_qs = (
         Assessment.objects.filter(course_class__in=scoped_classes)
@@ -243,6 +296,9 @@ def compute_assistant_dashboard_data(assistant: User, selected_class_id: int | N
 
     return {
         "assigned_classes": assigned_classes,
+        "available_semesters": available_semesters,
+        "selected_semester": selected_semester or "",
+        "selected_class_id": selected_class_id,
         "assessments": assessments,
         "recent_grades": recent_grades,
         "stats": {

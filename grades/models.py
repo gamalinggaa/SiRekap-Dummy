@@ -59,7 +59,6 @@ class CourseClass(models.Model):
     students = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         related_name="enrolled_classes",
-        limit_choices_to={"role": User.Role.MAHASISWA},
         blank=True,
         verbose_name="Mahasiswa Terdaftar",
     )
@@ -95,7 +94,7 @@ class CourseClass(models.Model):
         return self.assistants.filter(pk=user.pk).exists()
 
     def is_student(self, user: User) -> bool:
-        if not user or not user.is_authenticated or not user.is_mahasiswa:
+        if not user or not user.is_authenticated:
             return False
         return self.students.filter(pk=user.pk).exists()
 
@@ -195,7 +194,6 @@ class Grade(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name="grades",
-        limit_choices_to={"role": User.Role.MAHASISWA},
         verbose_name="Mahasiswa",
     )
     score = models.DecimalField(
@@ -251,17 +249,23 @@ class Grade(models.Model):
                 raise ValidationError(
                     {"score": "Nilai harus berada dalam rentang 0 hingga 100."}
                 )
-        if self.student_id and not self.student.is_mahasiswa:
-            raise ValidationError(
-                {"student": "Nilai hanya dapat diberikan kepada pengguna dengan peran Mahasiswa."}
-            )
         if self.assessment_id and self.student_id:
-            if not self.assessment.course_class.students.filter(pk=self.student_id).exists():
+            course_class = self.assessment.course_class
+            if course_class.assistants.filter(pk=self.student_id).exists():
+                raise ValidationError(
+                    {
+                        "student": (
+                            f"{self.student.display_name} adalah asisten dosen di kelas "
+                            f"{course_class.class_name} sehingga tidak dapat diberi nilai pada kelas yang sama."
+                        )
+                    }
+                )
+            if not course_class.students.filter(pk=self.student_id).exists():
                 raise ValidationError(
                     {
                         "student": (
                             f"Mahasiswa {self.student.display_name} tidak terdaftar pada kelas "
-                            f"{self.assessment.course_class.class_name}."
+                            f"{course_class.class_name}."
                         )
                     }
                 )
@@ -358,3 +362,109 @@ class GradeHistory(models.Model):
     def __str__(self) -> str:
         prev = "-" if self.previous_score is None else f"{self.previous_score}"
         return f"{self.grade.student.display_name} ({self.grade.assessment.title}): {prev} → {self.new_score}"
+
+
+class ClassRoster(models.Model):
+    """
+    Pre-enrollment student roster per class (typically imported from SIAK NG Excel).
+    Enables automatic class enrollment ('auto-catch') the moment a student or kating
+    registers or logs in with a matching NPM.
+    """
+
+    course_class = models.ForeignKey(
+        CourseClass,
+        on_delete=models.CASCADE,
+        related_name="roster_entries",
+        verbose_name="Kelas",
+    )
+    npm = models.CharField(
+        max_length=20,
+        db_index=True,
+        verbose_name="NPM Mahasiswa",
+    )
+    student_name = models.CharField(
+        max_length=150,
+        blank=True,
+        verbose_name="Nama Sesuai SIAK NG",
+    )
+    claimed_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="roster_claims",
+        verbose_name="Akun Terhubung",
+    )
+    claimed_at = models.DateTimeField(null=True, blank=True, verbose_name="Waktu Terhubung")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Roster Peserta Kelas"
+        verbose_name_plural = "Roster Peserta Kelas"
+        ordering = ["npm"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["course_class", "npm"],
+                name="unique_roster_npm_per_class",
+            )
+        ]
+
+    @property
+    def is_claimed(self) -> bool:
+        return self.claimed_user_id is not None
+
+    def __str__(self) -> str:
+        return f"{self.npm} — {self.student_name or '-'} [{self.course_class.class_name}]"
+
+
+class PendingGrade(models.Model):
+    """
+    Grades recorded by Asisten Dosen for a rostered NPM whose student has not yet
+    registered an account. Automatically converted into real Grade records upon sign-up/login.
+    """
+
+    assessment = models.ForeignKey(
+        Assessment,
+        on_delete=models.CASCADE,
+        related_name="pending_grades",
+        verbose_name="Komponen Penilaian",
+    )
+    npm = models.CharField(max_length=20, db_index=True, verbose_name="NPM Mahasiswa")
+    score = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        validators=[
+            MinValueValidator(Decimal("0.00"), message="Nilai tidak boleh kurang dari 0."),
+            MaxValueValidator(Decimal("100.00"), message="Nilai tidak boleh lebih dari 100."),
+        ],
+        verbose_name="Nilai (0-100)",
+    )
+    notes = models.CharField(max_length=255, blank=True, verbose_name="Catatan Asisten")
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="pending_graded_records",
+        verbose_name="Diinput Oleh",
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Nilai Pra-Registrasi"
+        verbose_name_plural = "Nilai Pra-Registrasi"
+        ordering = ["npm"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["assessment", "npm"],
+                name="unique_pending_grade_per_assessment_npm",
+            ),
+            models.CheckConstraint(
+                condition=Q(score__gte=Decimal("0.00")) & Q(score__lte=Decimal("100.00")),
+                name="pending_grade_score_between_0_and_100",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Pending {self.npm} — {self.assessment.title}: {self.score}"
+

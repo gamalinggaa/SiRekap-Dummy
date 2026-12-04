@@ -7,8 +7,8 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from accounts.models import User
-from grades.models import Assessment, CourseClass, GradeHistory
-from grades.services import upsert_grade
+from grades.models import Assessment, ClassRoster, CourseClass, GradeHistory
+from grades.services import add_roster_entry, upsert_grade, upsert_pending_grade
 
 
 class Command(BaseCommand):
@@ -62,6 +62,17 @@ class Command(BaseCommand):
             role=User.Role.ASISTEN_DOSEN,
             angkatan=2023,
             bio="Asisten Dosen DDP1 B.",
+        )
+        asdos_basdat = self._upsert_user(
+            username="asdos_basdat",
+            sso_username="asdos.basdat",
+            first_name="Raka",
+            last_name="Pratama",
+            npm="2206112233",
+            email="raka.pratama@ui.ac.id",
+            role=User.Role.ASISTEN_DOSEN,
+            angkatan=2022,
+            bio="Asisten Dosen Basis Data A & Matematika Diskret 1.",
         )
 
         # 3. Mahasiswa (Anggota OKTO_Kelompok5 sesuai dokumen PDF + mahasiswa tambahan)
@@ -178,6 +189,46 @@ class Command(BaseCommand):
             psd_a.save(update_fields=["join_code", "assistant_invite_code"])
         psd_a.assistants.set([asdos_a])
         psd_a.students.set([gama, rafi, rheisya])
+
+        # Upper-level course (demonstrates cross-angkatan + dual-role kating asdos_a as a student)
+        basdat_a, _ = CourseClass.objects.get_or_create(
+            code="CSGE602070",
+            class_name="Basdat A",
+            semester="Gasal 2026/2027",
+            defaults={
+                "name": "Basis Data",
+                "lecturer": "Dr. Indra Budi, M.Kom.",
+                "join_code": "BASDATA-2026",
+                "assistant_invite_code": "ASDOS-BASDATA-2026",
+                "description": "Pemodelan ERD, aljabar relasional, normalisasi, SQL lanjutan, dan transaksi basis data.",
+            },
+        )
+        if basdat_a.join_code != "BASDATA-2026" or basdat_a.assistant_invite_code != "ASDOS-BASDATA-2026":
+            basdat_a.join_code = "BASDATA-2026"
+            basdat_a.assistant_invite_code = "ASDOS-BASDATA-2026"
+            basdat_a.save(update_fields=["join_code", "assistant_invite_code"])
+        basdat_a.assistants.set([asdos_basdat])
+        basdat_a.students.add(asdos_a)
+
+        # Previous-semester course (demonstrates multi-semester archive & filter for kating)
+        matdis1_a, _ = CourseClass.objects.get_or_create(
+            code="CSGE601010",
+            class_name="Matdis1 A",
+            semester="Genap 2025/2026",
+            defaults={
+                "name": "Matematika Diskret 1",
+                "lecturer": "Prof. Dr. Aniati Murni",
+                "join_code": "MATDIS1A-2025",
+                "assistant_invite_code": "ASDOS-MATDIS1A-2025",
+                "description": "Logika proposisional, induksi matematika, relasi, fungsi, dan kombinatorika.",
+            },
+        )
+        if matdis1_a.join_code != "MATDIS1A-2025" or matdis1_a.assistant_invite_code != "ASDOS-MATDIS1A-2025":
+            matdis1_a.join_code = "MATDIS1A-2025"
+            matdis1_a.assistant_invite_code = "ASDOS-MATDIS1A-2025"
+            matdis1_a.save(update_fields=["join_code", "assistant_invite_code"])
+        matdis1_a.assistants.set([asdos_basdat])
+        matdis1_a.students.add(asdos_a)
 
         # 5. Assessments & Grades for DDP1 A
         ddp1a_assessments = [
@@ -316,11 +367,132 @@ class Command(BaseCommand):
             reason="Seed data awal DDP1 B",
         )
 
+        # 8. Assessments & Grades for Basdat A (Gasal 2026/2027) & Matdis1 A (Genap 2025/2026) — Dual-role kating asdos_a
+        basdat_assessments = [
+            ("Kuis 1: Model Relasional & ERD", Assessment.AssessmentType.KUIS, date(2026, 9, 15), Decimal("15.00"), "Pemodelan entitas, kardinalitas, dan konversi ke skema relasional."),
+            ("Kuis 2: SQL & Normalisasi", Assessment.AssessmentType.KUIS, date(2026, 10, 6), Decimal("15.00"), "Query agregasi, subquery, dan normalisasi hingga BCNF."),
+            ("UTS Basis Data", Assessment.AssessmentType.UTS, date(2026, 10, 27), Decimal("35.00"), "Evaluasi materi ERD, SQL, dan perancangan skema."),
+        ]
+        basdat_k1 = None
+        basdat_k2 = None
+        basdat_asdos_scores = {
+            "Kuis 1: Model Relasional & ERD": ("91.00", "Pemodelan ERD bersih dan tanpa redundansi."),
+            "Kuis 2: SQL & Normalisasi": ("88.50", "Normalisasi BCNF sudah tepat."),
+            "UTS Basis Data": ("86.00", "Konsisten pada seluruh bagian studi kasus."),
+        }
+        for title, a_type, a_date, weight, desc in basdat_assessments:
+            assessment, _ = Assessment.objects.get_or_create(
+                course_class=basdat_a,
+                title=title,
+                defaults={
+                    "assessment_type": a_type,
+                    "date": a_date,
+                    "weight": weight,
+                    "description": desc,
+                    "is_published": True,
+                    "created_by": asdos_basdat,
+                },
+            )
+            if title == "Kuis 1: Model Relasional & ERD":
+                basdat_k1 = assessment
+            elif title == "Kuis 2: SQL & Normalisasi":
+                basdat_k2 = assessment
+            score_str, note = basdat_asdos_scores[title]
+            upsert_grade(
+                assessment=assessment,
+                student=asdos_a,
+                raw_score=score_str,
+                actor=asdos_basdat,
+                notes=note,
+                source=GradeHistory.Source.MANUAL,
+                reason="Seed data awal Basdat A (kating dual-role)",
+            )
+
+        matdis_assessments = [
+            ("Kuis 1: Logika & Bukti", Assessment.AssessmentType.KUIS, date(2026, 3, 10), Decimal("20.00"), "Logika predikat dan teknik pembuktian."),
+            ("UTS Matematika Diskret 1", Assessment.AssessmentType.UTS, date(2026, 4, 14), Decimal("40.00"), "Induksi matematika, relasi, dan kombinatorika."),
+        ]
+        matdis_scores = {
+            "Kuis 1: Logika & Bukti": ("84.00", "Pembuktian langsung sangat rapi."),
+            "UTS Matematika Diskret 1": ("82.50", "Baik pada soal kombinatorika."),
+        }
+        for title, a_type, a_date, weight, desc in matdis_assessments:
+            assessment, _ = Assessment.objects.get_or_create(
+                course_class=matdis1_a,
+                title=title,
+                defaults={
+                    "assessment_type": a_type,
+                    "date": a_date,
+                    "weight": weight,
+                    "description": desc,
+                    "is_published": True,
+                    "created_by": asdos_basdat,
+                },
+            )
+            score_str, note = matdis_scores[title]
+            upsert_grade(
+                assessment=assessment,
+                student=asdos_a,
+                raw_score=score_str,
+                actor=asdos_basdat,
+                notes=note,
+                source=GradeHistory.Source.MANUAL,
+                reason="Seed data semester sebelumnya Matdis1 A",
+            )
+
+        # 9. Seed SIAK NG ClassRoster entries (including an unclaimed kating demo NPM 2406556677 with PendingGrades)
+        for cls in (ddp1_a, psd_a, basdat_a, matdis1_a):
+            for st in cls.students.all():
+                if st.npm:
+                    add_roster_entry(course_class=cls, raw_npm=st.npm, student_name=st.display_name)
+
+        demo_unclaimed_npm = "2406556677"
+        if not User.objects.filter(npm=demo_unclaimed_npm).exists():
+            add_roster_entry(
+                course_class=basdat_a,
+                raw_npm=demo_unclaimed_npm,
+                student_name="Salsabila Rahma (Kating 2024)",
+            )
+            add_roster_entry(
+                course_class=ddp1_a,
+                raw_npm=demo_unclaimed_npm,
+                student_name="Salsabila Rahma (Kating 2024)",
+            )
+            if basdat_k1 is not None:
+                upsert_pending_grade(
+                    assessment=basdat_k1,
+                    npm=demo_unclaimed_npm,
+                    raw_score="87.50",
+                    actor=asdos_basdat,
+                    notes="Desain ERD sangat rapi (nilai pra-registrasi).",
+                )
+            if basdat_k2 is not None:
+                upsert_pending_grade(
+                    assessment=basdat_k2,
+                    npm=demo_unclaimed_npm,
+                    raw_score="92.00",
+                    actor=asdos_basdat,
+                    notes="Query SQL efisien (nilai pra-registrasi).",
+                )
+            ddp1a_k1 = Assessment.objects.filter(
+                course_class=ddp1_a, title="Kuis 1: Variabel & Tipe Data"
+            ).first()
+            if ddp1a_k1 is not None:
+                upsert_pending_grade(
+                    assessment=ddp1a_k1,
+                    npm=demo_unclaimed_npm,
+                    raw_score="90.00",
+                    actor=asdos_a,
+                    notes="Nilai pra-registrasi dari roster SIAK NG.",
+                )
+
         self.stdout.write(self.style.SUCCESS("Seed data SiRekap berhasil dibuat!"))
         self.stdout.write("Akun demo (password: sirekap123):")
         self.stdout.write("  - Mahasiswa : gamalinggaa, fikusuma, rheisyaand, budi.santoso, citra.dewi")
-        self.stdout.write("  - Asisten   : asdos_ddp1a (DDP1 A, PSD A), asdos_ddp1b (DDP1 B)")
+        self.stdout.write("  - Asisten   : asdos_ddp1a (Dual-Mode Kating: Asdos DDP1 A/PSD A + Mhs Basdat A/Matdis1 A)")
+        self.stdout.write("                asdos_ddp1b (DDP1 B), asdos_basdat (Basdat A, Matdis1 A)")
         self.stdout.write("  - Admin     : admin (password: admin123)")
+        self.stdout.write("  - Demo Auto-Catch Roster NPM (belum registrasi): 2406556677 (Basdat A & DDP1 A + 3 nilai pra-registrasi)")
 
     def _upsert_user(
         self,

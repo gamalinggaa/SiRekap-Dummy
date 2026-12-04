@@ -5,6 +5,7 @@ from decimal import Decimal
 from django import forms
 
 from .models import Assessment, CourseClass, Grade
+from .services import normalize_npm
 
 
 class AssessmentForm(forms.ModelForm):
@@ -159,3 +160,56 @@ class GradeSearchForm(forms.Form):
             self.fields["course_class"].queryset = assistant.assisted_classes.all().order_by(
                 "code", "class_name"
             )
+
+
+class RosterUploadForm(forms.Form):
+    """Upload SIAK NG student list (.xlsx) to pre-enroll NPMs into a class."""
+
+    excel_file = forms.FileField(
+        label="File Excel Daftar Peserta (.xlsx)",
+        help_text="Wajib memiliki kolom 'NPM' (kolom 'Nama' opsional). Maksimal 5 MB.",
+        widget=forms.ClearableFileInput(
+            attrs={
+                "class": "form-control",
+                "accept": ".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            }
+        ),
+    )
+
+    def clean_excel_file(self):
+        uploaded = self.cleaned_data["excel_file"]
+        if not uploaded.name.lower().endswith(".xlsx"):
+            raise forms.ValidationError("Hanya file berformat .xlsx yang diterima.")
+        if uploaded.size > 5 * 1024 * 1024:
+            raise forms.ValidationError("Ukuran file maksimal 5 MB.")
+        return uploaded
+
+
+class RosterSingleAddForm(forms.Form):
+    """Add a single student or kating NPM to a class pre-enrollment roster."""
+
+    npm = forms.CharField(
+        label="NPM Mahasiswa / Kating",
+        max_length=20,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control sr-mono",
+                "placeholder": "Contoh: 2406556677",
+                "inputmode": "numeric",
+            }
+        ),
+    )
+    student_name = forms.CharField(
+        label="Nama Lengkap (Opsional)",
+        max_length=150,
+        required=False,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "Nama sesuai SIAK NG",
+            }
+        ),
+    )
+
+    def clean_npm(self):
+        return normalize_npm(self.cleaned_data.get("npm"))

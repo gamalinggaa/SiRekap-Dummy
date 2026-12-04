@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}Roster SIAK NG — {{ course_class.class_name }} | SiRekap{% endblock %}
+
+{% block content %}
+<div class="sr-page-header">
+  <div>
+    <div class="sr-breadcrumb">
+      {% if user.is_admin_panel %}
+        <a href="{% url 'dashboard:admin_classes' %}">Kelola kelas</a>
+      {% else %}
+        <a href="{% url 'grades:assistant_classes' %}">Kelas saya</a>
+        <span>/</span>
+        <a href="{% url 'grades:class_detail' course_class.id %}">{{ course_class.class_name }}</a>
+      {% endif %}
+      <span>/</span>
+      <span>Roster SIAK NG</span>
+    </div>
+    <h1 class="sr-page-title">Roster peserta — {{ course_class.class_name }}</h1>
+    <p class="sr-page-subtitle">
+      Daftar NPM peserta dari SIAK NG untuk kelas <strong>{{ course_class.name }}</strong> ({{ course_class.semester }}).
+      Mahasiswa &amp; kating yang NPM-nya tercantum di sini akan <strong>otomatis masuk ke kelas</strong> begitu mereka mendaftar atau login.
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'grades:class_roster_template' course_class.id %}" class="btn btn-sr-secondary btn-sm">
+      <i class="bi bi-download me-1" aria-hidden="true"></i>Template Roster Excel
+    </a>
+    {% if user.is_admin_panel %}
+      <a href="{% url 'dashboard:admin_classes' %}" class="btn btn-sr-secondary btn-sm">Kembali ke daftar kelas</a>
+    {% else %}
+      <a href="{% url 'grades:class_detail' course_class.id %}" class="btn btn-sr-primary btn-sm">Kembali ke kelas</a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Summary Strip -->
+<section class="sr-metric-strip" aria-label="Ringkasan roster kelas">
+  <div class="sr-metric-cell">
+    <div class="sr-metric-label">Total di roster</div>
+    <div class="sr-metric-value">{{ roster_summary.total }}</div>
+  </div>
+  <div class="sr-metric-cell">
+    <div class="sr-metric-label">Sudah aktif di kelas</div>
+    <div class="sr-metric-value" style="color: var(--status-green-fg);">{{ roster_summary.claimed }}</div>
+  </div>
+  <div class="sr-metric-cell">
+    <div class="sr-metric-label">Menunggu registrasi</div>
+    <div class="sr-metric-value" style="color: var(--status-amber-fg);">{{ roster_summary.unclaimed }}</div>
+  </div>
+  <div class="sr-metric-cell">
+    <div class="sr-metric-label">Nilai pra-registrasi</div>
+    <div class="sr-metric-value" style="color: var(--csui-blue);">{{ roster_summary.pending_grades }}</div>
+  </div>
+</section>
+
+<!-- Forms Row: Excel Bulk Upload + Quick Single NPM Add -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <section class="sr-panel h-100">
+      <div class="sr-panel-header">
+        <div>
+          <h2 class="sr-section-title">Impor daftar NPM dari Excel (SIAK NG)</h2>
+          <p class="sr-section-sub">Unggah satu kali per semester — semua angkatan (maba &amp; kating) terdeteksi otomatis.</p>
+        </div>
+      </div>
+      <div class="sr-panel-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="upload_xlsx">
+          <div class="mb-3">
+            <label for="{{ upload_form.excel_file.id_for_label }}" class="form-label">{{ upload_form.excel_file.label }}</label>
+            {{ upload_form.excel_file }}
+            <div class="form-text">{{ upload_form.excel_file.help_text }}</div>
+            {% if upload_form.excel_file.errors %}
+              <div class="text-danger small mt-1">{{ upload_form.excel_file.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <button type="submit" class="btn btn-sr-primary btn-sm">
+            <i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i>Impor roster Excel
+          </button>
+        </form>
+
+        {% if import_result %}
+          <div class="mt-4 pt-3 border-top">
+            <div class="d-flex flex-wrap gap-2 mb-2 small">
+              <span class="sr-tag sr-tag-green">Ditambahkan: {{ import_result.added_count }}</span>
+              <span class="sr-tag sr-tag-blue">Diperbarui: {{ import_result.updated_count }}</span>
+              <span class="sr-tag sr-tag-neutral">Langsung terhubung: {{ import_result.auto_linked_count }}</span>
+              {% if import_result.errors %}
+                <span class="sr-tag sr-tag-red">Ditolak: {{ import_result.errors|length }}</span>
+              {% endif %}
+            </div>
+            {% if import_result.errors %}
+              <div class="table-responsive mt-2">
+                <table class="table table-ledger">
+                  <thead>
+                    <tr>
+                      <th>Baris</th>
+                      <th>NPM</th>
+                      <th>Alasan</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for err in import_result.errors %}
+                      <tr>
+                        <td class="sr-num">Baris {{ err.row }}</td>
+                        <td class="sr-mono">{{ err.npm }}</td>
+                        <td class="small">{{ err.message }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="sr-panel h-100">
+      <div class="sr-panel-header">
+        <div>
+          <h2 class="sr-section-title">Tambah NPM satuan</h2>
+          <p class="sr-section-sub">Untuk mahasiswa susulan atau kating yang baru mengambil kelas.</p>
+        </div>
+      </div>
+      <div class="sr-panel-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_single">
+          <div class="mb-3">
+            <label for="{{ single_form.npm.id_for_label }}" class="form-label">{{ single_form.npm.label }}</label>
+            {{ single_form.npm }}
+            {% if single_form.npm.errors %}
+              <div class="text-danger small mt-1">{{ single_form.npm.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <div class="mb-3">
+            <label for="{{ single_form.student_name.id_for_label }}" class="form-label">{{ single_form.student_name.label }}</label>
+            {{ single_form.student_name }}
+            {% if single_form.student_name.errors %}
+              <div class="text-danger small mt-1">{{ single_form.student_name.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <button type="submit" class="btn btn-sr-secondary btn-sm">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambahkan ke roster
+          </button>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Roster Table -->
+<section class="sr-panel">
+  <div class="sr-panel-header">
+    <div>
+      <h2 class="sr-section-title">Daftar NPM terdaftar di roster ({{ roster_summary.total }})</h2>
+      <p class="sr-section-sub">Status otomatis berubah menjadi <strong>Aktif</strong> begitu pemilik NPM mendaftar atau login.</p>
+    </div>
+  </div>
+  {% if roster_rows %}
+    <div class="table-responsive">
+      <table class="table table-ledger">
+        <thead>
+          <tr>
+            <th class="sr-num">No</th>
+            <th>NPM</th>
+            <th>Nama (SIAK NG / Akun)</th>
+            <th>Angkatan</th>
+            <th>Status Akun</th>
+            <th class="text-end sr-num">Nilai Pra-Reg</th>
+            <th class="text-end">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in roster_rows %}
+            <tr>
+              <td class="sr-num text-muted">{{ forloop.counter }}</td>
+              <td class="sr-mono fw-medium" translate="no">{{ row.entry.npm }}</td>
+              <td>
+                {% if row.linked_user %}
+                  <div class="fw-medium">{{ row.linked_user.display_name }}</div>
+                  <div class="small text-muted sr-mono" translate="no">@{{ row.linked_user.username }}</div>
+                {% else %}
+                  <div class="fw-medium">{{ row.entry.student_name|default:"—" }}</div>
+                  <div class="small text-muted">Belum membuat akun SiRekap</div>
+                {% endif %}
+              </td>
+              <td class="sr-num text-muted">{% if row.angkatan %}{{ row.angkatan }}{% else %}—{% endif %}</td>
+              <td>
+                {% if row.is_claimed %}
+                  <span class="sr-tag sr-tag-green">Aktif di kelas</span>
+                {% else %}
+                  <span class="sr-tag sr-tag-amber">Menunggu registrasi</span>
+                {% endif %}
+              </td>
+              <td class="text-end sr-num">
+                {% if row.pending_count %}
+                  <span class="sr-tag sr-tag-blue">{{ row.pending_count }} nilai</span>
+                {% else %}
+                  <span class="text-muted">0</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <form
+                  method="post"
+                  action="{% url 'grades:class_roster_delete' course_class.id row.entry.id %}"
+                  class="d-inline"
+                  data-confirm="Hapus NPM {{ row.entry.npm }} dari roster pra-registrasi kelas {{ course_class.class_name }}?"
+                >
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sr-ghost-danger btn-sm" aria-label="Hapus NPM {{ row.entry.npm }}" title="Hapus dari roster">
+                    <i class="bi bi-trash" aria-hidden="true"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="sr-panel-body text-center py-5 text-muted small">
+      Belum ada data roster SIAK NG untuk kelas ini. Unggah file <code class="sr-mono">.xlsx</code> di atas atau tambahkan NPM satu per satu.
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

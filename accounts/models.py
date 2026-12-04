@@ -96,6 +96,41 @@ class User(AbstractUser):
         return bool(self.is_staff or self.is_superuser)
 
     @property
+    def has_student_access(self) -> bool:
+        """True for Mahasiswa OR kating Asisten Dosen who are also enrolled in courses as students."""
+        if self.is_mahasiswa:
+            return True
+        if self.pk:
+            return self.enrolled_classes.exists()
+        return False
+
+    @property
+    def has_assistant_access(self) -> bool:
+        return self.is_asisten_dosen
+
+    @property
+    def is_dual_role(self) -> bool:
+        """True for kating who both assist courses AND take courses as students."""
+        return self.has_assistant_access and self.has_student_access and not self.is_admin_panel
+
+    @staticmethod
+    def infer_angkatan_from_npm(npm: str | None) -> int | None:
+        """Infer Universitas Indonesia cohort year from the first 2 digits of NPM (e.g. 2406... -> 2024)."""
+        if not npm:
+            return None
+        cleaned = str(npm).strip()
+        if len(cleaned) >= 8 and cleaned[:2].isdigit():
+            year = 2000 + int(cleaned[:2])
+            if 2010 <= year <= 2035:
+                return year
+        return None
+
+    def save(self, *args, **kwargs):
+        if not self.angkatan and self.npm:
+            self.angkatan = self.infer_angkatan_from_npm(self.npm)
+        super().save(*args, **kwargs)
+
+    @property
     def display_name(self) -> str:
         full = self.get_full_name().strip()
         return full if full else self.username

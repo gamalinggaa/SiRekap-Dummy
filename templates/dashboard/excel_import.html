@@ -48,17 +48,21 @@
           </a>
         </div>
 
-        <div class="sr-metric-strip m-0 border-0 border-bottom rounded-0" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+        <div class="sr-metric-strip m-0 border-0 border-bottom rounded-0">
           <div class="sr-metric-cell">
             <div class="sr-metric-label">Nilai baru</div>
-            <div class="sr-metric-value" style="color: var(--status-success-fg);">{{ import_result.created_count }}</div>
+            <div class="sr-metric-value" style="color: var(--status-green-fg);">{{ import_result.created_count }}</div>
           </div>
           <div class="sr-metric-cell">
             <div class="sr-metric-label">Diperbarui</div>
-            <div class="sr-metric-value" style="color: var(--accent-ink);">{{ import_result.updated_count }}</div>
+            <div class="sr-metric-value" style="color: var(--csui-blue);">{{ import_result.updated_count }}</div>
           </div>
           <div class="sr-metric-cell">
-            <div class="sr-metric-label">Kosong / dilewati</div>
+            <div class="sr-metric-label">Pra-registrasi</div>
+            <div class="sr-metric-value" style="color: var(--status-amber-fg);">{{ import_result.pending_count }}</div>
+          </div>
+          <div class="sr-metric-cell">
+            <div class="sr-metric-label">Dilewati</div>
             <div class="sr-metric-value text-muted">{{ import_result.skipped_count }}</div>
           </div>
         </div>
@@ -124,7 +128,7 @@
         <ul class="small text-muted ps-3 mb-0">
           <li class="mb-2">Baris pertama wajib memiliki kolom <code class="sr-mono">NPM</code> dan <code class="sr-mono">Nilai</code> (kolom <code class="sr-mono">Catatan</code> opsional).</li>
           <li class="mb-2">Nilai hanya diterima pada rentang 0 sampai 100.</li>
-          <li class="mb-2">Mahasiswa wajib terdaftar di kelas dari komponen tujuan.</li>
+          <li class="mb-2">NPM yang sudah ada di <strong>Roster SIAK NG</strong> kelas tetap bisa dinilai meski mahasiswanya belum mendaftar — nilai akan otomatis masuk saat akun dibuat.</li>
           <li>Semua perubahan otomatis dicatat pada riwayat perubahan nilai.</li>
         </ul>
       </div>

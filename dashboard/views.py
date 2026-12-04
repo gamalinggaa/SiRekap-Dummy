@@ -32,9 +32,13 @@ from .services import (
 
 @login_required
 def home_redirect_view(request):
-    """Automatically direct authenticated users to their role-specific dashboard."""
+    """Automatically direct authenticated users to their role-specific (or active mode) dashboard."""
     if request.user.is_admin_panel:
         return redirect("dashboard:admin_overview")
+    if request.user.is_dual_role:
+        if request.session.get("active_mode") == "student":
+            return redirect("dashboard:student")
+        return redirect("dashboard:assistant")
     if request.user.is_asisten_dosen:
         return redirect("dashboard:assistant")
     return redirect("dashboard:student")
@@ -42,7 +46,8 @@ def home_redirect_view(request):
 
 @mahasiswa_required
 def student_dashboard_view(request):
-    """Student dashboard with KPI cards, Chart.js stats, recent grades & quick tools."""
+    """Student dashboard with KPI cards, Chart.js stats, semester filter, recent grades & quick tools."""
+    selected_semester = request.GET.get("semester", "").strip() or None
     selected_class_raw = request.GET.get("course_class", "").strip()
     selected_class_id = int(selected_class_raw) if selected_class_raw.isdigit() else None
 
@@ -50,22 +55,35 @@ def student_dashboard_view(request):
     if selected_class_id and not request.user.enrolled_classes.filter(pk=selected_class_id).exists():
         selected_class_id = None
 
-    data = compute_student_dashboard_data(request.user, selected_class_id=selected_class_id)
-    data["selected_class_id"] = selected_class_id
+    if request.user.is_dual_role:
+        request.session["active_mode"] = "student"
+
+    data = compute_student_dashboard_data(
+        request.user,
+        selected_class_id=selected_class_id,
+        selected_semester=selected_semester,
+    )
     return render(request, "dashboard/student_dashboard.html", data)
 
 
 @asisten_required
 def assistant_dashboard_view(request):
-    """Asisten Dosen dashboard with class stats, Chart.js analytics, and management actions."""
+    """Asisten Dosen dashboard with class stats, semester filter, Chart.js analytics & management actions."""
+    selected_semester = request.GET.get("semester", "").strip() or None
     selected_class_raw = request.GET.get("course_class", "").strip()
     selected_class_id = int(selected_class_raw) if selected_class_raw.isdigit() else None
 
     if selected_class_id and not request.user.assisted_classes.filter(pk=selected_class_id).exists():
         selected_class_id = None
 
-    data = compute_assistant_dashboard_data(request.user, selected_class_id=selected_class_id)
-    data["selected_class_id"] = selected_class_id
+    if request.user.is_dual_role:
+        request.session["active_mode"] = "assistant"
+
+    data = compute_assistant_dashboard_data(
+        request.user,
+        selected_class_id=selected_class_id,
+        selected_semester=selected_semester,
+    )
     return render(request, "dashboard/assistant_dashboard.html", data)
 
 
@@ -201,10 +219,15 @@ def import_grades_excel_view(request):
                     f"{import_result.skipped_count} dilewati, {len(import_result.errors)} gagal.",
                 )
             else:
+                pending_part = (
+                    f", serta {import_result.pending_count} nilai pra-registrasi (roster SIAK NG)"
+                    if import_result.pending_count
+                    else ""
+                )
                 messages.success(
                     request,
-                    f"Impor Excel berhasil! {import_result.created_count} nilai baru ditambahkan "
-                    f"dan {import_result.updated_count} nilai diperbarui untuk '{target_assessment.title}'.",
+                    f"Impor Excel berhasil! {import_result.created_count} nilai baru ditambahkan, "
+                    f"{import_result.updated_count} nilai diperbarui{pending_part} untuk '{target_assessment.title}'.",
                 )
         except ValidationError as exc:
             msg = "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc)

@@ -91,6 +91,9 @@
         <div id="registerStudentCodeGroup" class="mb-3 {% if active_tab == 'asisten_dosen' %}d-none{% endif %}">
           <label for="{{ form.class_code.id_for_label }}" class="form-label">{{ form.class_code.label }}</label>
           {{ form.class_code }}
+          <div class="form-text">
+            Opsional — jika NPM Anda sudah masuk <strong>Roster SIAK NG</strong> kelas, semua kelas &amp; nilai Anda akan otomatis terhubung.
+          </div>
           {% if form.class_code.errors %}<div class="text-danger small mt-1">{{ form.class_code.errors|join:", " }}</div>{% endif %}
         </div>
 
@@ -119,30 +122,37 @@
     </div>
   </div>
 
-  {% if demo_codes %}
+  {% if demo_codes or demo_roster_npm %}
     <details class="sr-demo-details">
-      <summary>Lihat kode kelas &amp; kode asisten demo</summary>
+      <summary>Lihat kode kelas, kode asisten &amp; NPM Roster demo</summary>
       <div class="sr-panel mt-2 p-3">
-        <div class="table-responsive">
-          <table class="table table-sm mb-0 small">
-            <thead>
-              <tr>
-                <th>Kelas</th>
-                <th>Kode Mahasiswa</th>
-                <th>Kode Asisten</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for c in demo_codes %}
+        {% if demo_roster_npm %}
+          <div class="p-2 px-3 rounded-3 mb-3 small" style="background-color: var(--status-green-bg); color: var(--status-green-fg); border: 1px solid var(--status-green-bd);">
+            <strong>Uji Auto-Catch Roster:</strong> Daftar akun Mahasiswa dengan NPM <code class="sr-mono fw-semibold">{{ demo_roster_npm }}</code> (biarkan Kode Kelas kosong) untuk melihat kelas &amp; nilai pra-registrasi otomatis masuk!
+          </div>
+        {% endif %}
+        {% if demo_codes %}
+          <div class="table-responsive">
+            <table class="table table-sm mb-0 small">
+              <thead>
                 <tr>
-                  <td class="fw-medium">{{ c.class_name }}</td>
-                  <td class="sr-mono">{{ c.join_code }}</td>
-                  <td class="sr-mono">{{ c.assistant_invite_code }}</td>
+                  <th>Kelas</th>
+                  <th>Kode Mahasiswa</th>
+                  <th>Kode Asisten</th>
                 </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {% for c in demo_codes %}
+                  <tr>
+                    <td class="fw-medium">{{ c.class_name }}</td>
+                    <td class="sr-mono">{{ c.join_code }}</td>
+                    <td class="sr-mono">{{ c.assistant_invite_code }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
       </div>
     </details>
   {% endif %}

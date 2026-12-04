@@ -22,6 +22,9 @@
     </div>
   </div>
   <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'grades:class_roster' course_class.id %}" class="btn btn-sr-secondary btn-sm">
+      <i class="bi bi-people me-1" aria-hidden="true"></i>Roster SIAK NG{% if roster_unclaimed_count %} ({{ roster_unclaimed_count }} menunggu){% endif %}
+    </a>
     <a href="{% url 'dashboard:download_import_template' course_class.id %}" class="btn btn-sr-secondary btn-sm">
       Template Excel
     </a>
@@ -128,7 +131,13 @@
 <!-- Daftar Mahasiswa -->
 <section class="sr-panel">
   <div class="sr-panel-header">
-    <h2 class="sr-section-title">Mahasiswa terdaftar ({{ total_students }})</h2>
+    <div>
+      <h2 class="sr-section-title">Mahasiswa terdaftar ({{ total_students }})</h2>
+      {% if roster_unclaimed_count %}
+        <p class="sr-section-sub">{{ roster_unclaimed_count }} NPM lainnya sudah masuk Roster SIAK NG dan menunggu registrasi akun.</p>
+      {% endif %}
+    </div>
+    <a href="{% url 'grades:class_roster' course_class.id %}" class="btn btn-sr-secondary btn-sm">Kelola Roster SIAK NG</a>
   </div>
   {% if students %}
     <div class="table-responsive">
@@ -138,7 +147,7 @@
             <th class="sr-num">No</th>
             <th>NPM</th>
             <th>Nama mahasiswa</th>
-            <th>SSO UI</th>
+            <th>Angkatan</th>
             <th class="text-end sr-num">Komponen dinilai</th>
             <th class="text-end sr-num">Rata-rata</th>
           </tr>
@@ -148,8 +157,11 @@
             <tr>
               <td class="sr-num text-muted">{{ forloop.counter }}</td>
               <td class="sr-mono" translate="no">{{ s.npm|default:"—" }}</td>
-              <td class="fw-medium">{{ s.display_name }}</td>
-              <td class="sr-mono text-muted" translate="no">{{ s.sso_username|default:s.username }}</td>
+              <td>
+                <div class="fw-medium">{{ s.display_name }}</div>
+                <div class="small text-muted sr-mono" translate="no">@{{ s.username }}</div>
+              </td>
+              <td class="sr-num text-muted">{% if s.angkatan %}{{ s.angkatan }}{% else %}—{% endif %}</td>
               <td class="text-end sr-num">{{ s.graded_count }} / {{ assessments|length }}</td>
               <td class="text-end sr-num fw-semibold">{% if s.avg_score is not None %}{{ s.avg_score|floatformat:2 }}{% else %}—{% endif %}</td>
             </tr>

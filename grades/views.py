@@ -1,21 +1,34 @@
-"""Views for Quiz/Exam management, Grade input/update, Search, and Audit History."""
+"""Views for Quiz/Exam management, Grade input/update, Roster SIAK NG, Search, and Audit History."""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db.models import Avg, Count, Max, Min, Q
-from django.shortcuts import redirect, render
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
-from accounts.decorators import asisten_required, mahasiswa_required
+from accounts.decorators import asisten_or_admin_required, asisten_required, mahasiswa_required
+from accounts.models import User
+from dashboard.excel_service import generate_roster_template_xlsx, import_roster_from_xlsx
+from dashboard.services import _semester_sort_key
 
-from .forms import AssessmentForm, GradeEditForm, GradeSearchForm
-from .models import Assessment, CourseClass, Grade, GradeHistory
+from .forms import (
+    AssessmentForm,
+    GradeEditForm,
+    GradeSearchForm,
+    RosterSingleAddForm,
+    RosterUploadForm,
+)
+from .models import Assessment, ClassRoster, CourseClass, Grade, GradeHistory, PendingGrade
 from .services import (
+    add_roster_entry,
     get_assistant_assessment_or_403,
     get_assistant_class_or_403,
     get_assistant_grade_or_403,
     upsert_grade,
+    upsert_pending_grade,
 )
 
 
@@ -23,7 +36,22 @@ from .services import (
 def student_grades_view(request):
     """Display personal quiz & exam grade recap and history exclusively for request.user."""
     student = request.user
-    enrolled_classes = student.enrolled_classes.all().order_by("code", "class_name")
+    all_enrolled_classes = list(student.enrolled_classes.all().order_by("code", "class_name"))
+    available_semesters = sorted(
+        {c.semester for c in all_enrolled_classes if c.semester},
+        key=_semester_sort_key,
+        reverse=True,
+    )
+
+    selected_semester = request.GET.get("semester", "").strip()
+    if selected_semester and selected_semester not in available_semesters:
+        selected_semester = ""
+
+    enrolled_classes = (
+        [c for c in all_enrolled_classes if c.semester == selected_semester]
+        if selected_semester
+        else all_enrolled_classes
+    )
 
     grades_qs = (
         Grade.objects.filter(
@@ -65,6 +93,8 @@ def student_grades_view(request):
         {
             "grades": grades_qs,
             "enrolled_classes": enrolled_classes,
+            "available_semesters": available_semesters,
+            "selected_semester": selected_semester,
             "assessment_types": Assessment.AssessmentType.choices,
             "selected_class_id": selected_class_id,
             "selected_type": selected_type,
@@ -122,6 +152,9 @@ def class_detail_view(request, class_id: int):
     )
 
     total_students = students.count()
+    enrolled_npms = {s.npm for s in students if s.npm}
+    roster_total = course_class.roster_entries.count()
+    roster_unclaimed_count = course_class.roster_entries.exclude(npm__in=enrolled_npms).count()
     class_summary = Grade.objects.filter(assessment__course_class=course_class).aggregate(
         avg_score=Avg("score"),
         max_score=Max("score"),
@@ -137,9 +170,149 @@ def class_detail_view(request, class_id: int):
             "assessments": assessments,
             "students": students,
             "total_students": total_students,
+            "roster_total": roster_total,
+            "roster_unclaimed_count": roster_unclaimed_count,
             "class_summary": class_summary,
         },
     )
+
+
+@asisten_or_admin_required
+def class_roster_view(request, class_id: int):
+    """Manage pre-enrollment SIAK NG NPM roster for auto-catching students & kating on register/login."""
+    course_class = get_assistant_class_or_403(request.user, class_id)
+    upload_form = RosterUploadForm()
+    single_form = RosterSingleAddForm()
+    import_result = None
+
+    if request.method == "POST":
+        action = request.POST.get("action", "")
+        if action == "upload_xlsx":
+            upload_form = RosterUploadForm(request.POST, request.FILES)
+            if upload_form.is_valid():
+                try:
+                    import_result = import_roster_from_xlsx(
+                        uploaded_file=upload_form.cleaned_data["excel_file"],
+                        course_class=course_class,
+                    )
+                    if import_result.errors:
+                        messages.warning(
+                            request,
+                            f"Impor roster selesai dengan peringatan: {import_result.total_processed} NPM diproses "
+                            f"({import_result.auto_linked_count} langsung terhubung), {len(import_result.errors)} baris ditolak.",
+                        )
+                    else:
+                        messages.success(
+                            request,
+                            f"Roster SIAK NG berhasil diimpor! {import_result.added_count} NPM baru ditambahkan, "
+                            f"{import_result.updated_count} diperbarui, dan {import_result.auto_linked_count} akun aktif langsung masuk ke kelas.",
+                        )
+                except ValidationError as exc:
+                    msg = "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc)
+                    upload_form.add_error("excel_file", msg)
+        elif action == "add_single":
+            single_form = RosterSingleAddForm(request.POST)
+            if single_form.is_valid():
+                entry, created, linked = add_roster_entry(
+                    course_class=course_class,
+                    raw_npm=single_form.cleaned_data["npm"],
+                    student_name=single_form.cleaned_data.get("student_name", ""),
+                )
+                if linked:
+                    messages.success(
+                        request,
+                        f"NPM {entry.npm} ditambahkan ke roster dan langsung terhubung ke akun mahasiswa yang sudah terdaftar.",
+                    )
+                elif created:
+                    messages.success(
+                        request,
+                        f"NPM {entry.npm} berhasil ditambahkan ke roster {course_class.class_name}. "
+                        "Mahasiswa akan otomatis masuk ke kelas saat mendaftar atau login.",
+                    )
+                else:
+                    messages.info(
+                        request,
+                        f"NPM {entry.npm} sudah ada di roster {course_class.class_name} dan informasinya diperbarui.",
+                    )
+                return redirect("grades:class_roster", class_id=course_class.id)
+
+    enrolled_users_by_npm = {
+        s.npm: s for s in course_class.students.all() if s.npm
+    }
+    pending_counts = {
+        row["npm"]: row["total"]
+        for row in PendingGrade.objects.filter(assessment__course_class=course_class)
+        .values("npm")
+        .annotate(total=Count("id"))
+    }
+
+    roster_rows = []
+    claimed_count = 0
+    unclaimed_count = 0
+    for entry in course_class.roster_entries.select_related("claimed_user").order_by("npm"):
+        linked_user = entry.claimed_user or enrolled_users_by_npm.get(entry.npm)
+        is_claimed = linked_user is not None
+        if is_claimed:
+            claimed_count += 1
+        else:
+            unclaimed_count += 1
+        roster_rows.append(
+            {
+                "entry": entry,
+                "linked_user": linked_user,
+                "is_claimed": is_claimed,
+                "angkatan": User.infer_angkatan_from_npm(entry.npm),
+                "pending_count": pending_counts.get(entry.npm, 0),
+            }
+        )
+
+    return render(
+        request,
+        "grades/class_roster.html",
+        {
+            "course_class": course_class,
+            "upload_form": upload_form,
+            "single_form": single_form,
+            "import_result": import_result,
+            "roster_rows": roster_rows,
+            "roster_summary": {
+                "total": len(roster_rows),
+                "claimed": claimed_count,
+                "unclaimed": unclaimed_count,
+                "pending_grades": sum(pending_counts.values()),
+            },
+        },
+    )
+
+
+@asisten_or_admin_required
+def class_roster_template_view(request, class_id: int):
+    """Download a SIAK NG-compatible .xlsx roster template for a class."""
+    course_class = get_assistant_class_or_403(request.user, class_id)
+    buffer = generate_roster_template_xlsx(course_class)
+    filename = f"Template_Roster_{slugify(course_class.class_name)}.xlsx"
+
+    response = HttpResponse(
+        buffer.getvalue(),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
+
+
+@asisten_or_admin_required
+@require_POST
+def class_roster_delete_view(request, class_id: int, roster_id: int):
+    """Remove an NPM entry from a class's pre-enrollment roster (POST-only)."""
+    course_class = get_assistant_class_or_403(request.user, class_id)
+    entry = get_object_or_404(ClassRoster, pk=roster_id, course_class=course_class)
+    npm = entry.npm
+    entry.delete()
+    messages.warning(
+        request,
+        f"NPM {npm} dihapus dari daftar roster pra-registrasi {course_class.class_name}.",
+    )
+    return redirect("grades:class_roster", class_id=course_class.id)
 
 
 @asisten_required
@@ -219,20 +392,34 @@ def assessment_delete_view(request, assessment_id: int):
 
 @asisten_required
 def grade_batch_input_view(request, assessment_id: int):
-    """Input or update scores (0-100) for all enrolled students in one assessment."""
+    """Input or update scores (0-100) for all enrolled students and unclaimed rostered NPMs."""
     assessment = get_assistant_assessment_or_403(request.user, assessment_id)
     course_class = assessment.course_class
     students = list(course_class.students.all().order_by("npm", "first_name"))
+    enrolled_npms = {s.npm for s in students if s.npm}
+    unclaimed_rosters = list(
+        course_class.roster_entries.exclude(npm__in=enrolled_npms).order_by("npm")
+    )
+
     existing_grades = {
         g.student_id: g for g in Grade.objects.filter(assessment=assessment).select_related("student")
+    }
+    existing_pending = {
+        p.npm: p for p in PendingGrade.objects.filter(assessment=assessment)
     }
 
     row_errors: dict[int, str] = {}
     submitted_scores: dict[int, str] = {}
     submitted_notes: dict[int, str] = {}
 
+    pending_errors: dict[int, str] = {}
+    submitted_pending_scores: dict[int, str] = {}
+    submitted_pending_notes: dict[int, str] = {}
+
     if request.method == "POST":
         saved_count = 0
+        pending_saved_count = 0
+
         for student in students:
             raw_score = request.POST.get(f"score_{student.id}", "").strip()
             raw_notes = request.POST.get(f"notes_{student.id}", "").strip()
@@ -257,19 +444,50 @@ def grade_batch_input_view(request, assessment_id: int):
                 msg = "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc)
                 row_errors[student.id] = msg
 
-        if row_errors:
+        for roster in unclaimed_rosters:
+            raw_score = request.POST.get(f"pending_score_{roster.id}", "").strip()
+            raw_notes = request.POST.get(f"pending_notes_{roster.id}", "").strip()
+            submitted_pending_scores[roster.id] = raw_score
+            submitted_pending_notes[roster.id] = raw_notes
+
+            if raw_score == "":
+                continue
+
+            try:
+                upsert_pending_grade(
+                    assessment=assessment,
+                    npm=roster.npm,
+                    raw_score=raw_score,
+                    actor=request.user,
+                    notes=raw_notes,
+                )
+                pending_saved_count += 1
+            except ValidationError as exc:
+                msg = "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc)
+                pending_errors[roster.id] = msg
+
+        total_errors = len(row_errors) + len(pending_errors)
+        if total_errors:
             messages.error(
                 request,
-                f"{saved_count} nilai disimpan, namun terdapat {len(row_errors)} input yang gagal validasi (rentang 0–100).",
+                f"{saved_count + pending_saved_count} nilai disimpan, namun terdapat {total_errors} input yang gagal validasi (rentang 0–100).",
             )
             existing_grades = {
                 g.student_id: g
                 for g in Grade.objects.filter(assessment=assessment).select_related("student")
             }
+            existing_pending = {
+                p.npm: p for p in PendingGrade.objects.filter(assessment=assessment)
+            }
         else:
+            extra = (
+                f" (termasuk {pending_saved_count} nilai pra-registrasi roster)"
+                if pending_saved_count
+                else ""
+            )
             messages.success(
                 request,
-                f"Berhasil menyimpan {saved_count} data nilai untuk '{assessment.title}'.",
+                f"Berhasil menyimpan {saved_count + pending_saved_count} data nilai untuk '{assessment.title}'{extra}.",
             )
             return redirect("grades:grade_batch_input", assessment_id=assessment.id)
 
@@ -293,6 +511,26 @@ def grade_batch_input_view(request, assessment_id: int):
             }
         )
 
+    pending_rows = []
+    for roster in unclaimed_rosters:
+        pending = existing_pending.get(roster.npm)
+        if roster.id in submitted_pending_scores:
+            score_val = submitted_pending_scores[roster.id]
+            notes_val = submitted_pending_notes[roster.id]
+        else:
+            score_val = f"{pending.score}" if pending else ""
+            notes_val = pending.notes if pending else ""
+
+        pending_rows.append(
+            {
+                "roster": roster,
+                "pending": pending,
+                "score_val": score_val,
+                "notes_val": notes_val,
+                "error": pending_errors.get(roster.id, ""),
+            }
+        )
+
     stats = assessment.grades.aggregate(
         avg_score=Avg("score"),
         max_score=Max("score"),
@@ -307,6 +545,7 @@ def grade_batch_input_view(request, assessment_id: int):
             "assessment": assessment,
             "course_class": course_class,
             "student_rows": student_rows,
+            "pending_rows": pending_rows,
             "stats": stats,
             "total_students": len(students),
         },
@@ -417,14 +656,16 @@ def grade_delete_view(request, grade_id: int):
 
 @login_required
 def grade_history_view(request):
-    """Show grade revision audit history scoped strictly by user role and ownership."""
+    """Show grade revision audit history scoped strictly by user role, active mode, and ownership."""
     if request.user.is_admin_panel:
         history_qs = GradeHistory.objects.select_related(
             "grade__student",
             "grade__assessment__course_class",
             "changed_by",
         )
-    elif request.user.is_asisten_dosen:
+    elif request.user.is_asisten_dosen and not (
+        request.user.is_dual_role and request.session.get("active_mode") == "student"
+    ):
         history_qs = GradeHistory.objects.filter(
             grade__assessment__course_class__assistants=request.user
         ).select_related(

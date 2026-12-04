@@ -13,8 +13,8 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 from accounts.models import User
-from grades.models import Assessment, CourseClass, Grade, GradeHistory
-from grades.services import upsert_grade
+from grades.models import Assessment, ClassRoster, CourseClass, Grade, GradeHistory, PendingGrade
+from grades.services import add_roster_entry, upsert_grade, upsert_pending_grade
 
 NAVY_FILL = PatternFill(start_color="0B2545", end_color="0B2545", fill_type="solid")
 GOLD_FILL = PatternFill(start_color="FFCD00", end_color="FFCD00", fill_type="solid")
@@ -280,13 +280,19 @@ def generate_import_template_xlsx(
     ws.row_dimensions[1].height = 24
 
     existing_map = {}
+    pending_map = {}
     if assessment is not None:
         existing_map = {
             g.student_id: g for g in Grade.objects.filter(assessment=assessment)
         }
+        pending_map = {
+            p.npm: p for p in PendingGrade.objects.filter(assessment=assessment)
+        }
 
-    students = course_class.students.all().order_by("npm", "first_name")
-    for row_idx, student in enumerate(students, start=2):
+    students = list(course_class.students.all().order_by("npm", "first_name"))
+    enrolled_npms = {s.npm for s in students if s.npm}
+    row_idx = 2
+    for student in students:
         existing = existing_map.get(student.id)
         ws.cell(row=row_idx, column=1, value=_safe_excel_text(student.npm or student.username)).border = THIN_BORDER
         ws.cell(row=row_idx, column=2, value=_safe_excel_text(student.display_name)).border = THIN_BORDER
@@ -303,6 +309,27 @@ def generate_import_template_xlsx(
             value=_safe_excel_text(existing.notes) if existing else "",
         )
         notes_cell.border = THIN_BORDER
+        row_idx += 1
+
+    # Also include unclaimed ClassRoster entries so Asisten can pre-grade before student sign-up
+    for roster in course_class.roster_entries.exclude(npm__in=enrolled_npms).order_by("npm"):
+        pending = pending_map.get(roster.npm)
+        ws.cell(row=row_idx, column=1, value=_safe_excel_text(roster.npm)).border = THIN_BORDER
+        ws.cell(row=row_idx, column=2, value=_safe_excel_text(roster.student_name or "(Belum registrasi)")).border = THIN_BORDER
+        score_cell = ws.cell(
+            row=row_idx,
+            column=3,
+            value=float(pending.score) if pending else "",
+        )
+        score_cell.border = THIN_BORDER
+        score_cell.alignment = Alignment(horizontal="center")
+        notes_cell = ws.cell(
+            row=row_idx,
+            column=4,
+            value=_safe_excel_text(pending.notes) if pending else "",
+        )
+        notes_cell.border = THIN_BORDER
+        row_idx += 1
 
     _autofit_columns(ws)
 
@@ -332,12 +359,139 @@ def generate_import_template_xlsx(
 class ExcelImportResult:
     created_count: int = 0
     updated_count: int = 0
+    pending_count: int = 0
     skipped_count: int = 0
     errors: list[dict] = field(default_factory=list)
 
     @property
     def success_total(self) -> int:
-        return self.created_count + self.updated_count
+        return self.created_count + self.updated_count + self.pending_count
+
+
+@dataclass
+class RosterImportResult:
+    added_count: int = 0
+    updated_count: int = 0
+    auto_linked_count: int = 0
+    errors: list[dict] = field(default_factory=list)
+
+    @property
+    def total_processed(self) -> int:
+        return self.added_count + self.updated_count
+
+
+def generate_roster_template_xlsx(course_class: CourseClass) -> BytesIO:
+    """Generate a clean SIAK NG-compatible .xlsx roster template (NPM, Nama Mahasiswa)."""
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Daftar Peserta"
+
+    headers = ["NPM", "Nama Mahasiswa"]
+    for col_idx, title in enumerate(headers, start=1):
+        cell = ws.cell(row=1, column=col_idx, value=title)
+        cell.font = HEADER_FONT
+        cell.fill = NAVY_FILL
+        cell.alignment = Alignment(horizontal="center")
+        cell.border = THIN_BORDER
+    ws.row_dimensions[1].height = 24
+
+    sample_rows = [
+        ("2606887784", "Gama Lingga Mahardhika"),
+        ("2406331122", "Contoh Kating Angkatan 2024"),
+    ]
+    for r_idx, (npm, nama) in enumerate(sample_rows, start=2):
+        ws.cell(row=r_idx, column=1, value=npm).border = THIN_BORDER
+        ws.cell(row=r_idx, column=2, value=nama).border = THIN_BORDER
+    _autofit_columns(ws)
+
+    guide = wb.create_sheet(title="Petunjuk")
+    guide_rows = [
+        ("Panduan Impor Roster Peserta Kelas (SIAK NG)", ""),
+        ("Kelas", course_class.full_label),
+        ("Format Kolom", "Wajib memiliki kolom 'NPM' (8–20 digit angka). Kolom 'Nama' bersifat opsional."),
+        ("Cara Kerja Auto-Catch", "Mahasiswa/kating yang NPM-nya tercantum di sini akan OTOMATIS masuk ke kelas ini begitu mereka mendaftar atau login di SiRekap."),
+        ("Pra-Penilaian", "Asisten dosen sudah bisa mengimpor nilai untuk NPM di roster meski mahasiswanya belum membuat akun."),
+    ]
+    for r_idx, (k, v) in enumerate(guide_rows, start=1):
+        c1 = guide.cell(row=r_idx, column=1, value=k)
+        c1.font = TITLE_FONT if r_idx == 1 else BOLD_FONT
+        guide.cell(row=r_idx, column=2, value=v).font = REGULAR_FONT
+    _autofit_columns(guide)
+
+    output = BytesIO()
+    wb.save(output)
+    output.seek(0)
+    return output
+
+
+def import_roster_from_xlsx(*, uploaded_file, course_class: CourseClass) -> RosterImportResult:
+    """Import pre-enrollment student NPM list from a SIAK NG Excel (.xlsx) sheet."""
+    ext = Path(getattr(uploaded_file, "name", "")).suffix.lower()
+    if ext != ".xlsx":
+        raise ValidationError("Format file tidak didukung. Unggah file Excel berformat .xlsx.")
+
+    try:
+        wb = openpyxl.load_workbook(uploaded_file, data_only=True, read_only=True)
+    except Exception as exc:
+        raise ValidationError("File Excel tidak dapat dibaca. Pastikan file berupa .xlsx yang valid.") from exc
+
+    ws = wb.active
+    rows_iter = ws.iter_rows(values_only=True)
+    try:
+        raw_headers = next(rows_iter)
+    except StopIteration as exc:
+        wb.close()
+        raise ValidationError("File Excel kosong (tidak memiliki baris header).") from exc
+
+    header_map = {
+        str(col).strip().lower(): idx
+        for idx, col in enumerate(raw_headers)
+        if col is not None
+    }
+
+    npm_col = None
+    for candidate in ("npm", "nim", "no pokok", "nomor pokok mahasiswa"):
+        if candidate in header_map:
+            npm_col = header_map[candidate]
+            break
+
+    name_col = None
+    for candidate in ("nama", "nama mahasiswa", "nama lengkap", "name"):
+        if candidate in header_map:
+            name_col = header_map[candidate]
+            break
+
+    if npm_col is None:
+        wb.close()
+        raise ValidationError(
+            "Kolom wajib 'NPM' tidak ditemukan pada baris pertama file Excel."
+        )
+
+    result = RosterImportResult()
+    for row_number, row in enumerate(rows_iter, start=2):
+        if not row or all(v is None or str(v).strip() == "" for v in row):
+            continue
+
+        raw_npm = row[npm_col] if npm_col < len(row) else None
+        raw_name = row[name_col] if (name_col is not None and name_col < len(row)) else ""
+        try:
+            _, created, linked = add_roster_entry(
+                course_class=course_class,
+                raw_npm=raw_npm,
+                student_name="" if raw_name is None else str(raw_name),
+            )
+            if created:
+                result.added_count += 1
+            else:
+                result.updated_count += 1
+            if linked:
+                result.auto_linked_count += 1
+        except ValidationError as exc:
+            msg = "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc)
+            result.errors.append({"row": row_number, "npm": str(raw_npm or "-"), "message": msg})
+
+    wb.close()
+    return result
 
 
 def import_grades_from_xlsx(
@@ -408,6 +562,9 @@ def import_grades_from_xlsx(
     enrolled_students = list(assessment.course_class.students.all())
     by_npm = {s.npm.strip(): s for s in enrolled_students if s.npm}
     by_username = {s.username.strip().lower(): s for s in enrolled_students}
+    rostered_npms = set(
+        ClassRoster.objects.filter(course_class=assessment.course_class).values_list("npm", flat=True)
+    )
 
     result = ExcelImportResult()
     for row_number, row in enumerate(rows_iter, start=2):
@@ -434,18 +591,34 @@ def import_grades_from_xlsx(
             result.skipped_count += 1
             continue
 
+        notes_str = "" if raw_notes is None else str(raw_notes).strip()
         student = by_npm.get(npm_str) or by_username.get(npm_str.lower())
         if student is None:
+            # Support pre-registration grading if NPM exists in ClassRoster (SIAK NG list)
+            if npm_str in rostered_npms:
+                try:
+                    upsert_pending_grade(
+                        assessment=assessment,
+                        npm=npm_str,
+                        raw_score=raw_score,
+                        actor=actor,
+                        notes=notes_str,
+                    )
+                    result.pending_count += 1
+                except ValidationError as exc:
+                    msg = "; ".join(exc.messages) if hasattr(exc, "messages") else str(exc)
+                    result.errors.append({"row": row_number, "npm": npm_str, "message": msg})
+                continue
+
             result.errors.append(
                 {
                     "row": row_number,
                     "npm": npm_str,
-                    "message": f"Mahasiswa dengan NPM/username '{npm_str}' tidak terdaftar pada kelas {assessment.course_class.class_name}.",
+                    "message": f"Mahasiswa dengan NPM/username '{npm_str}' tidak terdaftar pada kelas maupun roster {assessment.course_class.class_name}.",
                 }
             )
             continue
 
-        notes_str = "" if raw_notes is None else str(raw_notes).strip()
         try:
             _, created = upsert_grade(
                 assessment=assessment,

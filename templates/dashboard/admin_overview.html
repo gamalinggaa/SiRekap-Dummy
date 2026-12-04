@@ -106,6 +106,7 @@
                 {{ cls.student_count }} mhs · {{ cls.assistant_count }} asdos
               </td>
               <td class="text-end text-nowrap">
+                <a href="{% url 'grades:class_roster' cls.id %}" class="btn btn-sr-secondary btn-sm" title="Kelola Roster SIAK NG">Roster</a>
                 <a href="{% url 'dashboard:admin_class_edit' cls.id %}" class="btn btn-sr-secondary btn-sm">Atur</a>
                 <a href="{% url 'dashboard:admin_export_class_excel' cls.id %}" class="btn btn-sr-secondary btn-sm" aria-label="Ekspor Excel {{ cls.class_name }}" title="Ekspor Rekap Excel">
                   <i class="bi bi-download" aria-hidden="true"></i>

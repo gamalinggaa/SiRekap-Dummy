@@ -2,14 +2,17 @@
 
 from datetime import date
 from decimal import Decimal
+from io import BytesIO
 
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
+import openpyxl
 
 from accounts.models import User
-from grades.models import Assessment, CourseClass, Grade, GradeHistory
-from grades.services import upsert_grade, validate_score_value
+from grades.models import Assessment, ClassRoster, CourseClass, Grade, GradeHistory, PendingGrade
+from grades.services import add_roster_entry, upsert_grade, validate_score_value
 
 
 class GradesManagementAndAccessControlTests(TestCase):
@@ -271,3 +274,130 @@ class GradesManagementAndAccessControlTests(TestCase):
         self.assertEqual(hist_student.status_code, 200)
         self.assertContains(hist_student, "Revisi nilai")
         self.assertNotContains(hist_student, "Kuis 1 Kelas B")
+
+    def test_class_roster_views_rbac_excel_import_and_delete(self):
+        roster_url = reverse("grades:class_roster", args=[self.class_a.id])
+        tpl_url = reverse("grades:class_roster_template", args=[self.class_a.id])
+
+        # Student and unassigned assistant get 403
+        for denied_actor in (self.student_a, self.asdos_b):
+            self.client.force_login(denied_actor)
+            self.assertEqual(self.client.get(roster_url).status_code, 403)
+            self.assertEqual(self.client.get(tpl_url).status_code, 403)
+
+        # Assigned assistant gets 200 and can download template & upload Excel roster
+        self.client.force_login(self.asdos_a)
+        self.assertEqual(self.client.get(roster_url).status_code, 200)
+        self.assertEqual(self.client.get(tpl_url).status_code, 200)
+
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.append(["NPM", "Nama Mahasiswa"])
+        ws.append(["2406556677", "Salsabila Kating"])
+        ws.append([self.student_a.npm, "Rafi Sudah Aktif"])
+        ws.append(["BAD-NPM", "Invalid Row"])
+        buf = BytesIO()
+        wb.save(buf)
+        buf.seek(0)
+
+        upload = SimpleUploadedFile(
+            "roster_ddp1a.xlsx",
+            buf.getvalue(),
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        resp = self.client.post(roster_url, {"action": "upload_xlsx", "excel_file": upload})
+        self.assertEqual(resp.status_code, 200)
+        result = resp.context["import_result"]
+        self.assertEqual(result.added_count, 2)
+        self.assertEqual(result.auto_linked_count, 1)
+        self.assertEqual(len(result.errors), 1)
+        self.assertTrue(ClassRoster.objects.filter(course_class=self.class_a, npm="2406556677").exists())
+
+        # Single add + delete
+        self.client.post(
+            roster_url,
+            {"action": "add_single", "npm": "2506111222", "student_name": "Kating Susulan"},
+        )
+        entry = ClassRoster.objects.get(course_class=self.class_a, npm="2506111222")
+        del_url = reverse("grades:class_roster_delete", args=[self.class_a.id, entry.id])
+
+        # Unassigned assistant cannot delete
+        self.client.force_login(self.asdos_b)
+        self.assertEqual(self.client.post(del_url).status_code, 403)
+
+        # Assigned assistant can delete
+        self.client.force_login(self.asdos_a)
+        self.client.post(del_url)
+        self.assertFalse(ClassRoster.objects.filter(pk=entry.pk).exists())
+
+        # Admin can also access roster for any class
+        admin_user = User.objects.create_user(
+            username="admin_roster",
+            password="Password123!",
+            role=User.Role.ASISTEN_DOSEN,
+            is_staff=True,
+            is_superuser=True,
+        )
+        self.client.force_login(admin_user)
+        self.assertEqual(self.client.get(roster_url).status_code, 200)
+
+    def test_batch_input_supports_pending_grades_and_blocks_self_grading(self):
+        # Anti-self-grading: asdos_a cannot be graded in class_a
+        with self.assertRaises(ValidationError):
+            upsert_grade(
+                assessment=self.quiz_a,
+                student=self.asdos_a,
+                raw_score="100.00",
+                actor=self.asdos_a,
+            )
+
+        # Add unclaimed roster entry and save pending grade via batch input
+        roster_entry, _, _ = add_roster_entry(
+            course_class=self.class_a,
+            raw_npm="2406888999",
+            student_name="Belum Registrasi",
+        )
+        self.client.force_login(self.asdos_a)
+        resp = self.client.post(
+            reverse("grades:grade_batch_input", args=[self.quiz_a.id]),
+            {
+                f"score_{self.student_a.id}": "88.50",
+                f"notes_{self.student_a.id}": "Bagus",
+                f"pending_score_{roster_entry.id}": "93.25",
+                f"pending_notes_{roster_entry.id}": "Nilai pra-reg",
+            },
+        )
+        self.assertRedirects(resp, reverse("grades:grade_batch_input", args=[self.quiz_a.id]))
+        pending = PendingGrade.objects.get(assessment=self.quiz_a, npm="2406888999")
+        self.assertEqual(pending.score, Decimal("93.25"))
+
+    def test_dual_role_kating_isolation_in_student_grades_and_history(self):
+        # Enroll asdos_a as a student in class_b and let asdos_b grade them
+        self.class_b.students.add(self.asdos_a)
+        upsert_grade(
+            assessment=self.quiz_b,
+            student=self.asdos_a,
+            raw_score="94.00",
+            actor=self.asdos_b,
+            notes="Kating pintar",
+        )
+
+        self.client.force_login(self.asdos_a)
+        # Can view own student grades in class_b
+        resp_my = self.client.get(reverse("grades:student_grades"))
+        self.assertEqual(resp_my.status_code, 200)
+        self.assertContains(resp_my, "Kuis 1 Kelas B")
+        self.assertContains(resp_my, "94,00")
+        self.assertNotContains(resp_my, "88,50")  # Does not leak student_a's grade from class_a
+
+        # Still strictly blocked (403) from managing class_b as an assistant!
+        self.assertEqual(
+            self.client.get(reverse("grades:class_detail", args=[self.class_b.id])).status_code,
+            403,
+        )
+
+        # In student mode, grade_history shows own student history, not assisted class history
+        self.client.get(reverse("accounts:switch_mode", args=["student"]))
+        hist_std = self.client.get(reverse("grades:grade_history"))
+        self.assertContains(hist_std, "Kuis 1 Kelas B")
+        self.assertNotContains(hist_std, "Rafi Kusuma")

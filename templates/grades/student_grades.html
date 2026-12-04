@@ -20,10 +20,21 @@
 
 <div class="sr-toolbar">
   <form method="get" class="row g-2 align-items-end">
-    <div class="col-md-4">
+    <div class="{% if available_semesters|length > 1 %}col-md-3{% else %}col-md-4{% endif %}">
       <label class="form-label" for="studentSearch">Cari komponen atau mata kuliah</label>
       <input id="studentSearch" type="text" name="q" value="{{ query }}" class="form-control" placeholder="Contoh: Kuis 1, UTS, DDP1…">
     </div>
+    {% if available_semesters|length > 1 %}
+      <div class="col-md-2">
+        <label class="form-label" for="studentSemester">Semester</label>
+        <select id="studentSemester" name="semester" class="form-select">
+          <option value="">Semua</option>
+          {% for sem in available_semesters %}
+            <option value="{{ sem }}" {% if selected_semester == sem %}selected{% endif %}>{{ sem }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    {% endif %}
     <div class="col-md-3">
       <label class="form-label" for="studentClass">Kelas</label>
       <select id="studentClass" name="course_class" class="form-select">
@@ -35,8 +46,8 @@
         {% endfor %}
       </select>
     </div>
-    <div class="col-md-3">
-      <label class="form-label" for="studentType">Jenis komponen</label>
+    <div class="{% if available_semesters|length > 1 %}col-md-2{% else %}col-md-3{% endif %}">
+      <label class="form-label" for="studentType">Jenis</label>
       <select id="studentType" name="type" class="form-select">
         <option value="">Semua jenis</option>
         {% for code, label in assessment_types %}

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Assessment, CourseClass, Grade, GradeHistory
+from .models import Assessment, ClassRoster, CourseClass, Grade, GradeHistory, PendingGrade
 
 
 @admin.register(CourseClass)
@@ -30,3 +30,17 @@ class GradeHistoryAdmin(admin.ModelAdmin):
     list_display = ("grade", "previous_score", "new_score", "source", "changed_by", "changed_at")
     list_filter = ("source", "changed_at")
     readonly_fields = ("grade", "previous_score", "new_score", "changed_by", "source", "reason", "changed_at")
+
+
+@admin.register(ClassRoster)
+class ClassRosterAdmin(admin.ModelAdmin):
+    list_display = ("npm", "student_name", "course_class", "claimed_user", "claimed_at")
+    list_filter = ("course_class",)
+    search_fields = ("npm", "student_name")
+
+
+@admin.register(PendingGrade)
+class PendingGradeAdmin(admin.ModelAdmin):
+    list_display = ("npm", "assessment", "score", "updated_by", "updated_at")
+    list_filter = ("assessment__course_class",)
+    search_fields = ("npm",)

@@ -244,6 +244,40 @@ h4,
   font-weight: 600;
 }
 
+/* Compact Dual-Role Kating Mode Switcher (Asisten <-> Mahasiswa) */
+.csui-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 999px;
+  background-color: var(--bg-page);
+  border: 1px solid var(--line-hairline);
+  gap: 2px;
+}
+
+.csui-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-decoration: none;
+  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.csui-mode-btn:hover {
+  color: var(--csui-blue);
+}
+
+.csui-mode-btn.active {
+  background-color: #ffffff;
+  color: var(--csui-blue);
+  box-shadow: 0 1px 3px rgba(22, 50, 105, 0.12);
+}
+
 .csui-user-trigger {
   display: inline-flex;
   align-items: center;

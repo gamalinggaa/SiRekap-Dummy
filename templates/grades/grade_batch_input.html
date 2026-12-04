@@ -59,59 +59,128 @@
       <button type="submit" class="btn btn-sr-primary btn-sm">Simpan semua nilai</button>
     </div>
 
-    {% if student_rows %}
-      <div class="table-responsive">
-        <table class="table table-ledger">
-          <thead>
-            <tr>
-              <th class="sr-num">No</th>
-              <th>NPM</th>
-              <th>Nama mahasiswa</th>
-              <th style="width: 170px;">Nilai (0–100)</th>
-              <th class="text-center">Huruf</th>
-              <th>Catatan umpan balik</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for row in student_rows %}
-              <tr class="{% if row.error %}table-danger{% endif %}">
-                <td class="sr-num text-muted">{{ forloop.counter }}</td>
-                <td class="sr-mono" translate="no">{{ row.student.npm|default:row.student.username }}</td>
-                <td class="fw-medium">{{ row.student.display_name }}</td>
-                <td>
-                  <input
-                    type="number"
-                    name="score_{{ row.student.id }}"
-                    value="{{ row.score_val }}"
-                    min="0"
-                    max="100"
-                    step="0.01"
-                    data-score-input
-                    aria-label="Nilai {{ row.student.display_name }}"
-                    class="form-control form-control-sm sr-num {% if row.error %}is-invalid{% endif %}"
-                    placeholder="0 – 100"
-                  >
-                  {% if row.error %}
-                    <div class="invalid-feedback d-block">{{ row.error }}</div>
-                  {% endif %}
-                </td>
-                <td class="text-center fw-semibold">{% if row.grade %}{{ row.grade.letter_grade }}{% else %}—{% endif %}</td>
-                <td>
-                  <input
-                    type="text"
-                    name="notes_{{ row.student.id }}"
-                    value="{{ row.notes_val }}"
-                    maxlength="255"
-                    aria-label="Catatan untuk {{ row.student.display_name }}"
-                    class="form-control form-control-sm"
-                    placeholder="Catatan singkat (opsional)…"
-                  >
-                </td>
+    {% if student_rows or pending_rows %}
+      {% if student_rows %}
+        <div class="table-responsive">
+          <table class="table table-ledger">
+            <thead>
+              <tr>
+                <th class="sr-num">No</th>
+                <th>NPM</th>
+                <th>Nama mahasiswa</th>
+                <th style="width: 170px;">Nilai (0–100)</th>
+                <th class="text-center">Huruf</th>
+                <th>Catatan umpan balik</th>
               </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {% for row in student_rows %}
+                <tr class="{% if row.error %}table-danger{% endif %}">
+                  <td class="sr-num text-muted">{{ forloop.counter }}</td>
+                  <td class="sr-mono" translate="no">{{ row.student.npm|default:row.student.username }}</td>
+                  <td class="fw-medium">{{ row.student.display_name }}</td>
+                  <td>
+                    <input
+                      type="number"
+                      name="score_{{ row.student.id }}"
+                      value="{{ row.score_val }}"
+                      min="0"
+                      max="100"
+                      step="0.01"
+                      data-score-input
+                      aria-label="Nilai {{ row.student.display_name }}"
+                      class="form-control form-control-sm sr-num {% if row.error %}is-invalid{% endif %}"
+                      placeholder="0 – 100"
+                    >
+                    {% if row.error %}
+                      <div class="invalid-feedback d-block">{{ row.error }}</div>
+                    {% endif %}
+                  </td>
+                  <td class="text-center fw-semibold">{% if row.grade %}{{ row.grade.letter_grade }}{% else %}—{% endif %}</td>
+                  <td>
+                    <input
+                      type="text"
+                      name="notes_{{ row.student.id }}"
+                      value="{{ row.notes_val }}"
+                      maxlength="255"
+                      aria-label="Catatan untuk {{ row.student.display_name }}"
+                      class="form-control form-control-sm"
+                      placeholder="Catatan singkat (opsional)…"
+                    >
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+
+      {% if pending_rows %}
+        <div class="sr-panel-header border-top" style="background-color: var(--bg-subtle);">
+          <div>
+            <h2 class="sr-section-title">Peserta Roster SIAK NG — Menunggu Registrasi ({{ pending_rows|length }})</h2>
+            <p class="sr-section-sub">Nilai yang diisi di sini otomatis masuk ke akun mahasiswa begitu mereka mendaftar dengan NPM-nya.</p>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-ledger">
+            <thead>
+              <tr>
+                <th class="sr-num">No</th>
+                <th>NPM</th>
+                <th>Nama (Roster SIAK NG)</th>
+                <th style="width: 170px;">Nilai Pra-Reg (0–100)</th>
+                <th class="text-center">Status</th>
+                <th>Catatan umpan balik</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in pending_rows %}
+                <tr class="{% if row.error %}table-danger{% endif %}">
+                  <td class="sr-num text-muted">{{ forloop.counter }}</td>
+                  <td class="sr-mono" translate="no">{{ row.roster.npm }}</td>
+                  <td class="fw-medium">{{ row.roster.student_name|default:"(Belum registrasi)" }}</td>
+                  <td>
+                    <input
+                      type="number"
+                      name="pending_score_{{ row.roster.id }}"
+                      value="{{ row.score_val }}"
+                      min="0"
+                      max="100"
+                      step="0.01"
+                      data-score-input
+                      aria-label="Nilai pra-registrasi {{ row.roster.npm }}"
+                      class="form-control form-control-sm sr-num {% if row.error %}is-invalid{% endif %}"
+                      placeholder="0 – 100"
+                    >
+                    {% if row.error %}
+                      <div class="invalid-feedback d-block">{{ row.error }}</div>
+                    {% endif %}
+                  </td>
+                  <td class="text-center">
+                    {% if row.pending %}
+                      <span class="sr-tag sr-tag-blue">Tersimpan</span>
+                    {% else %}
+                      <span class="sr-tag sr-tag-amber">Menunggu</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      name="pending_notes_{{ row.roster.id }}"
+                      value="{{ row.notes_val }}"
+                      maxlength="255"
+                      aria-label="Catatan pra-registrasi {{ row.roster.npm }}"
+                      class="form-control form-control-sm"
+                      placeholder="Catatan singkat (opsional)…"
+                    >
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
 
       <div class="sr-panel-header border-top border-bottom-0">
         <a href="{% url 'grades:class_detail' course_class.id %}" class="btn btn-sr-secondary btn-sm">Kembali ke kelas</a>

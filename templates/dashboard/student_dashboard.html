@@ -8,11 +8,20 @@
   <div>
     <h1 class="sr-page-title">Halo, {{ user.first_name|default:user.display_name }}</h1>
     <p class="sr-page-subtitle">
-      {% if user.npm %}<span class="sr-mono" translate="no">{{ user.npm }}</span> · {% endif %}{{ user.program_studi }}
+      {% if user.npm %}<span class="sr-mono" translate="no">{{ user.npm }}</span> · {% endif %}{{ user.program_studi }}{% if user.angkatan %} · Angkatan {{ user.angkatan }}{% endif %}
     </p>
   </div>
   <div class="d-flex flex-wrap align-items-center gap-2">
-    <form method="get" class="d-flex align-items-center">
+    <form method="get" class="d-flex flex-wrap align-items-center gap-2">
+      {% if available_semesters|length > 1 %}
+        <label for="semesterFilter" class="visually-hidden">Filter semester</label>
+        <select id="semesterFilter" name="semester" class="form-select form-select-sm" style="min-width: 155px;" data-auto-submit>
+          <option value="">Semua semester</option>
+          {% for sem in available_semesters %}
+            <option value="{{ sem }}" {% if selected_semester == sem %}selected{% endif %}>{{ sem }}</option>
+          {% endfor %}
+        </select>
+      {% endif %}
       <label for="classFilter" class="visually-hidden">Filter kelas</label>
       <select id="classFilter" name="course_class" class="form-select form-select-sm" style="min-width: 195px;" data-auto-submit>
         <option value="">Semua kelas ({{ enrolled_classes|length }})</option>

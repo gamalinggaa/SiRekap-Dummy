@@ -9,7 +9,8 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from grades.models import CourseClass
+from grades.models import ClassRoster, CourseClass
+from grades.services import sync_user_enrollments_and_pending_grades
 
 from .forms import JoinClassForm, LoginForm, ProfileUpdateForm, RegisterForm
 from .models import User
@@ -35,7 +36,16 @@ def login_view(request):
     if request.method == "POST" and form.is_valid():
         user = form.get_user()
         login(request, user)
-        messages.success(request, f"Selamat datang kembali, {user.display_name}.")
+        sync_info = sync_user_enrollments_and_pending_grades(user)
+        added_n = len(sync_info["classes_added"])
+        claimed_n = sync_info["grades_claimed"]
+        if added_n or claimed_n:
+            messages.success(
+                request,
+                f"Selamat datang, {user.display_name}! {added_n} kelas baru dan {claimed_n} nilai pra-registrasi untuk NPM Anda otomatis terhubung.",
+            )
+        else:
+            messages.success(request, f"Selamat datang kembali, {user.display_name}.")
         return redirect(_get_safe_redirect_url(request))
 
     demo_accounts = []
@@ -70,10 +80,24 @@ def register_view(request):
         if form.is_valid():
             user = form.save()
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+            sync_info = sync_user_enrollments_and_pending_grades(user)
+            added_n = len(sync_info["classes_added"])
+            claimed_n = sync_info["grades_claimed"]
+
             if user.is_asisten_dosen and form.matched_assistant_class:
+                extra = (
+                    f" Selain itu, {added_n} kelas mahasiswa dan {claimed_n} nilai untuk NPM Anda otomatis terhubung."
+                    if (added_n or claimed_n)
+                    else ""
+                )
                 messages.success(
                     request,
-                    f"Akun Asisten Dosen berhasil diverifikasi dan terhubung ke kelas {form.matched_assistant_class.class_name}.",
+                    f"Akun Asisten Dosen berhasil diverifikasi untuk kelas {form.matched_assistant_class.class_name}.{extra}",
+                )
+            elif added_n or claimed_n:
+                messages.success(
+                    request,
+                    f"Akun berhasil dibuat! Sistem otomatis mendeteksi {added_n} kelas dari roster SIAK NG dan menghubungkan {claimed_n} nilai untuk NPM {user.npm}.",
                 )
             elif form.matched_student_class:
                 messages.success(
@@ -90,12 +114,16 @@ def register_view(request):
         form = RegisterForm(initial={"account_type": requested_tab})
 
     demo_codes = []
+    demo_roster_npm = None
     if settings.DEBUG:
         demo_codes = list(
             CourseClass.objects.all().order_by("code", "class_name").values(
                 "class_name", "join_code", "assistant_invite_code"
-            )[:3]
+            )[:5]
         )
+        unclaimed = ClassRoster.objects.filter(claimed_user__isnull=True).order_by("npm").first()
+        if unclaimed:
+            demo_roster_npm = unclaimed.npm
 
     return render(
         request,
@@ -104,6 +132,7 @@ def register_view(request):
             "form": form,
             "active_tab": requested_tab,
             "demo_codes": demo_codes,
+            "demo_roster_npm": demo_roster_npm,
         },
     )
 
@@ -119,36 +148,59 @@ def logout_view(request):
 @login_required
 @require_POST
 def join_class_view(request):
-    """Allow logged-in Mahasiswa (via join_code) or Asisten Dosen (via assistant_invite_code) to join a class."""
+    """Allow logged-in users to join a class as student (join_code) or as assistant (assistant_invite_code for Asisten Dosen)."""
     form = JoinClassForm(request.POST)
-    fallback = "grades:assistant_classes" if request.user.is_asisten_dosen else "dashboard:student"
+    active_mode = request.session.get("active_mode")
+    fallback = (
+        "grades:assistant_classes"
+        if (request.user.is_asisten_dosen and active_mode != "student")
+        else "dashboard:student"
+    )
     if not form.is_valid():
         messages.error(request, "Masukkan kode kelas yang valid.")
         return redirect(fallback)
 
     raw_code = form.cleaned_data["code"].strip().upper()
 
+    # 1. Assistant invite code — strictly restricted to Asisten Dosen accounts
     if request.user.is_asisten_dosen:
-        cls = CourseClass.objects.filter(assistant_invite_code__iexact=raw_code).first()
-        if cls is None:
-            messages.error(
-                request,
-                f"Kode undangan asisten '{raw_code}' tidak ditemukan. Pastikan Anda memakai kode asisten resmi.",
-            )
-            return redirect(fallback)
-        if cls.assistants.filter(pk=request.user.pk).exists():
-            messages.info(request, f"Anda sudah terdaftar sebagai asisten pada kelas {cls.class_name}.")
-        else:
-            cls.assistants.add(request.user)
-            messages.success(request, f"Berhasil bergabung mengampu kelas {cls.class_name} ({cls.name}).")
-        return redirect("grades:class_detail", class_id=cls.id)
+        asst_cls = CourseClass.objects.filter(assistant_invite_code__iexact=raw_code).first()
+        if asst_cls is not None:
+            if asst_cls.students.filter(pk=request.user.pk).exists():
+                messages.error(
+                    request,
+                    f"Anda sudah terdaftar sebagai mahasiswa di kelas {asst_cls.class_name}, sehingga tidak dapat menjadi asisten pada kelas yang sama.",
+                )
+                return redirect(fallback)
+            if asst_cls.assistants.filter(pk=request.user.pk).exists():
+                messages.info(request, f"Anda sudah terdaftar sebagai asisten pada kelas {asst_cls.class_name}.")
+            else:
+                asst_cls.assistants.add(request.user)
+                messages.success(
+                    request,
+                    f"Berhasil bergabung mengampu kelas {asst_cls.class_name} ({asst_cls.name}).",
+                )
+            return redirect("grades:class_detail", class_id=asst_cls.id)
 
-    # Mahasiswa path: only matches CourseClass.join_code (never grants assistant access)
+    # 2. Student join_code — allowed for Mahasiswa AND kating Asisten Dosen taking other courses
     cls = CourseClass.objects.filter(join_code__iexact=raw_code).first()
     if cls is None:
+        if request.user.is_asisten_dosen:
+            messages.error(
+                request,
+                f"Kode '{raw_code}' tidak ditemukan. Gunakan kode asisten untuk mengampu kelas, atau kode kelas mahasiswa untuk mengambil mata kuliah lain.",
+            )
+        else:
+            messages.error(
+                request,
+                f"Kode kelas '{raw_code}' tidak ditemukan. Periksa kembali kode dari asisten dosen Anda.",
+            )
+        return redirect(fallback)
+
+    if cls.assistants.filter(pk=request.user.pk).exists():
         messages.error(
             request,
-            f"Kode kelas '{raw_code}' tidak ditemukan. Periksa kembali kode dari asisten dosen Anda.",
+            f"Anda adalah asisten dosen di kelas {cls.class_name} sehingga tidak dapat bergabung sebagai mahasiswa di kelas yang sama.",
         )
         return redirect(fallback)
 
@@ -156,8 +208,23 @@ def join_class_view(request):
         messages.info(request, f"Anda sudah terdaftar pada kelas {cls.class_name}.")
     else:
         cls.students.add(request.user)
+        sync_user_enrollments_and_pending_grades(request.user)
         messages.success(request, f"Berhasil bergabung ke kelas {cls.class_name} ({cls.name}).")
+        if request.user.is_dual_role:
+            request.session["active_mode"] = "student"
     return redirect("dashboard:student")
+
+
+@login_required
+def switch_mode_view(request, mode: str):
+    """Switch active workspace view for dual-role kating (Asisten Dosen who also take courses)."""
+    if mode == "student" and request.user.has_student_access:
+        request.session["active_mode"] = "student"
+        return redirect("dashboard:student")
+    if mode == "assistant" and request.user.has_assistant_access:
+        request.session["active_mode"] = "assistant"
+        return redirect("dashboard:assistant")
+    return redirect("dashboard:home")
 
 
 @login_required
@@ -170,17 +237,25 @@ def profile_view(request):
         messages.success(request, "Profil Anda berhasil diperbarui.")
         return redirect("accounts:profile")
 
-    if user.is_asisten_dosen:
-        related_classes = user.assisted_classes.all().order_by("code", "class_name")
-    else:
-        related_classes = user.enrolled_classes.all().order_by("code", "class_name")
+    assisted_classes = (
+        user.assisted_classes.all().order_by("semester", "code", "class_name")
+        if user.has_assistant_access
+        else []
+    )
+    enrolled_classes = (
+        user.enrolled_classes.all().order_by("semester", "code", "class_name")
+        if user.has_student_access
+        else []
+    )
 
     return render(
         request,
         "accounts/profile.html",
         {
             "form": form,
-            "related_classes": related_classes,
+            "assisted_classes": assisted_classes,
+            "enrolled_classes": enrolled_classes,
+            "related_classes": assisted_classes if user.is_asisten_dosen else enrolled_classes,
             "join_class_form": JoinClassForm(),
         },
     )

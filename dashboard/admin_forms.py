@@ -233,6 +233,18 @@ class AdminCourseClassForm(forms.ModelForm):
             is_active=True,
         ).order_by("first_name", "username")
         self.fields["students"].queryset = User.objects.filter(
-            role=User.Role.MAHASISWA,
             is_active=True,
+            is_superuser=False,
         ).order_by("npm", "first_name", "username")
+
+    def clean(self):
+        cleaned = super().clean()
+        assistants = set(cleaned.get("assistants") or [])
+        students = set(cleaned.get("students") or [])
+        overlap = assistants & students
+        if overlap:
+            names = ", ".join(u.display_name for u in overlap)
+            raise forms.ValidationError(
+                f"Pengguna tidak boleh menjadi Asisten Dosen sekaligus Mahasiswa pada kelas yang sama ({names})."
+            )
+        return cleaned

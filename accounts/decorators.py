@@ -27,13 +27,38 @@ def role_required(*allowed_roles):
 
 
 def mahasiswa_required(view_func):
-    """Restrict view exclusively to Mahasiswa accounts."""
-    return role_required(User.Role.MAHASISWA)(view_func)
+    """Allow Mahasiswa accounts and dual-role kating (Asisten Dosen enrolled in student courses)."""
+
+    @login_required
+    @wraps(view_func)
+    def _wrapped(request, *args, **kwargs):
+        if not request.user.has_student_access:
+            raise PermissionDenied(
+                "Anda tidak memiliki hak akses untuk membuka halaman mahasiswa ini."
+            )
+        return view_func(request, *args, **kwargs)
+
+    return _wrapped
 
 
 def asisten_required(view_func):
     """Restrict view exclusively to Asisten Dosen accounts."""
     return role_required(User.Role.ASISTEN_DOSEN)(view_func)
+
+
+def asisten_or_admin_required(view_func):
+    """Allow Asisten Dosen or SiRekap Administrator accounts (further scoped per class in view)."""
+
+    @login_required
+    @wraps(view_func)
+    def _wrapped(request, *args, **kwargs):
+        if not (request.user.is_asisten_dosen or request.user.is_admin_panel):
+            raise PermissionDenied(
+                "Halaman ini khusus untuk Asisten Dosen atau Administrator SiRekap."
+            )
+        return view_func(request, *args, **kwargs)
+
+    return _wrapped
 
 
 def admin_required(view_func):

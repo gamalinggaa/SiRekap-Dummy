@@ -11,8 +11,8 @@ import openpyxl
 
 from accounts.models import User
 from dashboard.services import calculate_target_grade_plan
-from grades.models import Assessment, CourseClass, Grade, GradeHistory
-from grades.services import upsert_grade
+from grades.models import Assessment, CourseClass, Grade, GradeHistory, PendingGrade
+from grades.services import add_roster_entry, upsert_grade
 
 
 class DashboardPlannerAndExcelTests(TestCase):
@@ -205,6 +205,78 @@ class DashboardPlannerAndExcelTests(TestCase):
         wb_out = openpyxl.load_workbook(BytesIO(class_xlsx.content))
         ws_out = wb_out["Rekap Kelas"]
         self.assertEqual(ws_out.cell(row=5, column=2).value, self.student.npm)
+
+    def test_excel_grade_import_creates_pending_grade_for_rostered_npm(self):
+        add_roster_entry(course_class=self.course, raw_npm="2406556677", student_name="Kating Roster")
+        self.client.force_login(self.asdos)
+
+        # Template should include unclaimed rostered NPM
+        tpl_resp = self.client.get(reverse("dashboard:download_import_template", args=[self.course.id]))
+        wb_tpl = openpyxl.load_workbook(BytesIO(tpl_resp.content))
+        ws_tpl = wb_tpl["Input Nilai"]
+        npms_in_tpl = [ws_tpl.cell(row=r, column=1).value for r in range(2, ws_tpl.max_row + 1)]
+        self.assertIn("2406556677", npms_in_tpl)
+
+        # Import score for unclaimed rostered NPM + completely unknown NPM
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.append(["NPM", "Nama Mahasiswa", "Nilai", "Catatan"])
+        ws.append(["2406556677", "Kating Roster", 91.5, "Pra-registrasi UTS"])
+        ws.append(["2606999999", "Tidak Ada", 80, "Harus ditolak"])
+        buf = BytesIO()
+        wb.save(buf)
+        buf.seek(0)
+
+        upload = SimpleUploadedFile(
+            "nilai_roster.xlsx",
+            buf.getvalue(),
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        resp = self.client.post(
+            reverse("dashboard:import_grades_excel"),
+            {"assessment": self.uts.id, "excel_file": upload},
+        )
+        self.assertEqual(resp.status_code, 200)
+        result = resp.context["import_result"]
+        self.assertEqual(result.pending_count, 1)
+        self.assertEqual(len(result.errors), 1)
+        pending = PendingGrade.objects.get(assessment=self.uts, npm="2406556677")
+        self.assertEqual(pending.score, Decimal("91.50"))
+
+    def test_semester_filtering_on_student_and_assistant_dashboards(self):
+        old_course = CourseClass.objects.create(
+            code="CSGE601010",
+            name="Matematika Diskret 1",
+            class_name="Matdis1 A",
+            semester="Genap 2025/2026",
+        )
+        old_course.assistants.add(self.asdos)
+        old_course.students.add(self.student)
+        old_quiz = Assessment.objects.create(
+            course_class=old_course,
+            title="Kuis Matdis",
+            assessment_type=Assessment.AssessmentType.KUIS,
+            date=date(2026, 3, 10),
+            weight=Decimal("20.00"),
+            created_by=self.asdos,
+        )
+        upsert_grade(assessment=old_quiz, student=self.student, raw_score="70.00", actor=self.asdos)
+
+        # Student dashboard semester filter
+        self.client.force_login(self.student)
+        resp_all = self.client.get(reverse("dashboard:student"))
+        self.assertEqual(resp_all.context["available_semesters"], ["Gasal 2026/2027", "Genap 2025/2026"])
+        self.assertEqual(resp_all.context["stats"]["total_classes"], 2)
+
+        resp_old = self.client.get(reverse("dashboard:student"), {"semester": "Genap 2025/2026"})
+        self.assertEqual(resp_old.context["stats"]["total_classes"], 1)
+        self.assertEqual(resp_old.context["stats"]["avg_score"], 70.0)
+
+        # Assistant dashboard semester filter
+        self.client.force_login(self.asdos)
+        resp_asst_old = self.client.get(reverse("dashboard:assistant"), {"semester": "Genap 2025/2026"})
+        self.assertEqual(resp_asst_old.context["stats"]["total_classes"], 1)
+        self.assertEqual(resp_asst_old.context["stats"]["avg_score"], 70.0)
 
 
 class IntegratedAdminPanelTests(TestCase):

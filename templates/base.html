@@ -44,7 +44,7 @@
 
           <div class="collapse navbar-collapse py-3 py-lg-0" id="csuiMainNav">
             <ul class="navbar-nav mx-lg-auto gap-1 mb-3 mb-lg-0">
-              {% if user.is_admin_panel %}
+              {% if ACTIVE_MODE == 'admin' %}
                 <li class="nav-item">
                   <a class="csui-nav-link {% if active_url == 'admin_overview' %}active{% endif %}" href="{% url 'dashboard:admin_overview' %}">Ringkasan</a>
                 </li>
@@ -52,7 +52,7 @@
                   <a class="csui-nav-link {% if active_url in 'admin_users,admin_user_create,admin_user_edit' %}active{% endif %}" href="{% url 'dashboard:admin_users' %}">Pengguna</a>
                 </li>
                 <li class="nav-item">
-                  <a class="csui-nav-link {% if active_url in 'admin_classes,admin_class_create,admin_class_edit' %}active{% endif %}" href="{% url 'dashboard:admin_classes' %}">Kelas</a>
+                  <a class="csui-nav-link {% if active_url in 'admin_classes,admin_class_create,admin_class_edit,class_roster' %}active{% endif %}" href="{% url 'dashboard:admin_classes' %}">Kelas</a>
                 </li>
                 <li class="nav-item">
                   <a class="csui-nav-link {% if active_url == 'admin_grades' %}active{% endif %}" href="{% url 'dashboard:admin_grades' %}">Semua Nilai</a>
@@ -60,12 +60,12 @@
                 <li class="nav-item">
                   <a class="csui-nav-link {% if active_url == 'grade_history' %}active{% endif %}" href="{% url 'grades:grade_history' %}">Log Audit</a>
                 </li>
-              {% elif user.is_asisten_dosen %}
+              {% elif ACTIVE_MODE == 'assistant' %}
                 <li class="nav-item">
                   <a class="csui-nav-link {% if active_url == 'assistant' %}active{% endif %}" href="{% url 'dashboard:assistant' %}">Ringkasan</a>
                 </li>
                 <li class="nav-item">
-                  <a class="csui-nav-link {% if active_url in 'assistant_classes,class_detail,assessment_create,assessment_edit,assessment_delete,grade_batch_input' %}active{% endif %}" href="{% url 'grades:assistant_classes' %}">Kelas &amp; Kuis</a>
+                  <a class="csui-nav-link {% if active_url in 'assistant_classes,class_detail,class_roster,assessment_create,assessment_edit,assessment_delete,grade_batch_input' %}active{% endif %}" href="{% url 'grades:assistant_classes' %}">Kelas &amp; Kuis</a>
                 </li>
                 <li class="nav-item">
                   <a class="csui-nav-link {% if active_url in 'grade_list,grade_edit' %}active{% endif %}" href="{% url 'grades:grade_list' %}">Daftar Nilai</a>
@@ -92,44 +92,78 @@
               {% endif %}
             </ul>
 
-            <div class="dropdown">
-              <button
-                type="button"
-                class="csui-user-trigger dropdown-toggle"
-                data-bs-toggle="dropdown"
-                aria-expanded="false"
-              >
-                <span class="sr-avatar" aria-hidden="true">{{ user.display_name|slice:":2"|upper }}</span>
-                <span class="d-inline-block text-truncate" style="max-width: 140px;">{{ user.first_name|default:user.username }}</span>
-                <span class="sr-tag sr-tag-neutral d-none d-xl-inline-flex">{{ user.role_label }}</span>
-              </button>
-              <ul class="dropdown-menu dropdown-menu-end shadow-sm border mt-2" style="min-width: 220px; border-radius: 12px;">
-                <li class="px-3 py-2 border-bottom">
-                  <div class="fw-semibold small">{{ user.display_name }}</div>
-                  <div class="small text-muted">{{ user.role_label }}{% if user.npm %} · <span class="sr-mono" translate="no">{{ user.npm }}</span>{% endif %}</div>
-                </li>
-                <li>
-                  <a class="dropdown-item small py-2" href="{% url 'accounts:profile' %}">
-                    <i class="bi bi-person me-2 text-muted" aria-hidden="true"></i>Profil &amp; Gabung Kelas
-                  </a>
-                </li>
-                {% if user.is_admin_panel and user.is_asisten_dosen %}
+            <div class="d-flex align-items-center gap-2">
+              {% if user.is_dual_role %}
+                <div class="csui-mode-switch" role="group" aria-label="Ganti mode tampilan">
+                  <a
+                    href="{% url 'accounts:switch_mode' 'assistant' %}"
+                    class="csui-mode-btn {% if ACTIVE_MODE == 'assistant' %}active{% endif %}"
+                    title="Kelola kelas yang Anda ampu sebagai Asisten Dosen"
+                  >Asisten</a>
+                  <a
+                    href="{% url 'accounts:switch_mode' 'student' %}"
+                    class="csui-mode-btn {% if ACTIVE_MODE == 'student' %}active{% endif %}"
+                    title="Lihat nilai mata kuliah yang Anda ambil sebagai Mahasiswa"
+                  >Mahasiswa</a>
+                </div>
+              {% endif %}
+
+              <div class="dropdown">
+                <button
+                  type="button"
+                  class="csui-user-trigger dropdown-toggle"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  <span class="sr-avatar" aria-hidden="true">{{ user.display_name|slice:":2"|upper }}</span>
+                  <span class="d-inline-block text-truncate" style="max-width: 140px;">{{ user.first_name|default:user.username }}</span>
+                  <span class="sr-tag sr-tag-neutral d-none d-xl-inline-flex">{{ user.role_label }}</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm border mt-2" style="min-width: 235px; border-radius: 12px;">
+                  <li class="px-3 py-2 border-bottom">
+                    <div class="fw-semibold small">{{ user.display_name }}</div>
+                    <div class="small text-muted">
+                      {{ user.role_label }}{% if user.angkatan %} · Angkatan {{ user.angkatan }}{% endif %}
+                    </div>
+                    {% if user.npm %}
+                      <div class="small text-muted sr-mono" translate="no">{{ user.npm }}</div>
+                    {% endif %}
+                  </li>
                   <li>
-                    <a class="dropdown-item small py-2" href="{% url 'dashboard:assistant' %}">
-                      <i class="bi bi-collection me-2 text-muted" aria-hidden="true"></i>Mode Asisten Dosen
+                    <a class="dropdown-item small py-2" href="{% url 'accounts:profile' %}">
+                      <i class="bi bi-person me-2 text-muted" aria-hidden="true"></i>Profil &amp; Gabung Kelas
                     </a>
                   </li>
-                {% endif %}
-                <li><hr class="dropdown-divider my-1"></li>
-                <li>
-                  <form method="post" action="{% url 'accounts:logout' %}">
-                    {% csrf_token %}
-                    <button type="submit" class="dropdown-item small py-2 text-danger">
-                      <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Keluar
-                    </button>
-                  </form>
-                </li>
-              </ul>
+                  {% if user.is_dual_role %}
+                    <li>
+                      {% if ACTIVE_MODE == 'assistant' %}
+                        <a class="dropdown-item small py-2" href="{% url 'accounts:switch_mode' 'student' %}">
+                          <i class="bi bi-mortarboard me-2 text-muted" aria-hidden="true"></i>Beralih ke Mode Mahasiswa
+                        </a>
+                      {% else %}
+                        <a class="dropdown-item small py-2" href="{% url 'accounts:switch_mode' 'assistant' %}">
+                          <i class="bi bi-collection me-2 text-muted" aria-hidden="true"></i>Beralih ke Mode Asisten
+                        </a>
+                      {% endif %}
+                    </li>
+                  {% elif user.is_admin_panel and user.is_asisten_dosen %}
+                    <li>
+                      <a class="dropdown-item small py-2" href="{% url 'dashboard:assistant' %}">
+                        <i class="bi bi-collection me-2 text-muted" aria-hidden="true"></i>Mode Asisten Dosen
+                      </a>
+                    </li>
+                  {% endif %}
+                  <li><hr class="dropdown-divider my-1"></li>
+                  <li>
+                    <form method="post" action="{% url 'accounts:logout' %}">
+                      {% csrf_token %}
+                      <button type="submit" class="dropdown-item small py-2 text-danger">
+                        <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Keluar
+                      </button>
+                    </form>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>

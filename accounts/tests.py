@@ -1,10 +1,14 @@
 """Tests for Login (NPM/Username/Email), Role-Verified Register, Join Class, RBAC & Security Headers."""
 
+from datetime import date
+from decimal import Decimal
+
 from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import User
-from grades.models import CourseClass
+from grades.models import Assessment, ClassRoster, CourseClass, Grade, GradeHistory, PendingGrade
+from grades.services import add_roster_entry, upsert_pending_grade
 
 
 class AccountsAuthAndSecurityTests(TestCase):
@@ -191,3 +195,107 @@ class AccountsAuthAndSecurityTests(TestCase):
         self.assertIn("Content-Security-Policy", resp)
         self.assertNotIn("'unsafe-inline'", resp["Content-Security-Policy"].split("style-src")[0])
         self.assertIn("no-store", resp["Cache-Control"])
+
+    def test_angkatan_inferred_automatically_from_npm(self):
+        self.assertEqual(self.student.angkatan, 2026)
+        self.assertEqual(self.assistant.angkatan, 2023)
+        self.assertEqual(User.infer_angkatan_from_npm("2406556677"), 2024)
+        self.assertIsNone(User.infer_angkatan_from_npm("invalid"))
+
+    def test_register_auto_catches_rostered_classes_and_claims_pending_grades(self):
+        basdat = CourseClass.objects.create(
+            code="CSGE602070",
+            name="Basis Data",
+            class_name="Basdat A",
+            semester="Gasal 2026/2027",
+            join_code="BASDATA-2026",
+            assistant_invite_code="ASDOS-BASDATA-2026",
+        )
+        asdos_basdat = User.objects.create_user(
+            username="asdos_basdat_t",
+            password="Password123!",
+            npm="2206112233",
+            role=User.Role.ASISTEN_DOSEN,
+        )
+        basdat.assistants.add(asdos_basdat)
+
+        k1_ddp = Assessment.objects.create(
+            course_class=self.course,
+            title="Kuis 1 DDP1",
+            assessment_type=Assessment.AssessmentType.KUIS,
+            date=date(2026, 9, 10),
+            weight=Decimal("10.00"),
+            created_by=self.assistant,
+        )
+        k1_bd = Assessment.objects.create(
+            course_class=basdat,
+            title="Kuis 1 Basdat",
+            assessment_type=Assessment.AssessmentType.KUIS,
+            date=date(2026, 9, 15),
+            weight=Decimal("15.00"),
+            created_by=asdos_basdat,
+        )
+
+        # Pre-enroll NPM 2406556677 in both classes & pre-record grades before account exists
+        add_roster_entry(course_class=self.course, raw_npm="2406556677", student_name="Salsabila")
+        add_roster_entry(course_class=basdat, raw_npm="2406556677", student_name="Salsabila")
+        upsert_pending_grade(assessment=k1_ddp, npm="2406556677", raw_score="90.00", actor=self.assistant)
+        upsert_pending_grade(assessment=k1_bd, npm="2406556677", raw_score="87.50", actor=asdos_basdat)
+
+        # Register WITHOUT providing any class_code
+        resp = self.client.post(
+            reverse("accounts:register"),
+            {
+                "account_type": User.Role.MAHASISWA,
+                "full_name": "Salsabila Rahma",
+                "npm": "2406556677",
+                "username": "salsabila.rahma",
+                "email": "salsabila@ui.ac.id",
+                "program_studi": "Ilmu Komputer",
+                "class_code": "",
+                "password1": "StrongPass2026!",
+                "password2": "StrongPass2026!",
+            },
+            follow=True,
+        )
+        self.assertRedirects(resp, reverse("dashboard:student"))
+        salsa = User.objects.get(username="salsabila.rahma")
+        self.assertEqual(salsa.angkatan, 2024)
+        self.assertTrue(self.course.students.filter(pk=salsa.pk).exists())
+        self.assertTrue(basdat.students.filter(pk=salsa.pk).exists())
+        self.assertEqual(Grade.objects.filter(student=salsa).count(), 2)
+        self.assertEqual(GradeHistory.objects.filter(grade__student=salsa).count(), 2)
+        self.assertEqual(PendingGrade.objects.filter(npm="2406556677").count(), 0)
+        self.assertEqual(ClassRoster.objects.filter(npm="2406556677", claimed_user=salsa).count(), 2)
+
+    def test_dual_role_kating_mode_switch_and_anti_self_grading_join(self):
+        basdat = CourseClass.objects.create(
+            code="CSGE602070",
+            name="Basis Data",
+            class_name="Basdat A",
+            semester="Gasal 2026/2027",
+            join_code="BASDATA-2026",
+            assistant_invite_code="ASDOS-BASDATA-2026",
+        )
+        self.client.force_login(self.assistant)
+
+        # Cannot join own assisted class (DDP1A-2026) as a student
+        self.client.post(reverse("accounts:join_class"), {"code": "DDP1A-2026"})
+        self.assertFalse(self.course.students.filter(pk=self.assistant.pk).exists())
+        self.assertFalse(self.assistant.is_dual_role)
+
+        # CAN join another course (BASDATA-2026) as a student -> becomes dual-role kating
+        resp_join = self.client.post(reverse("accounts:join_class"), {"code": "BASDATA-2026"}, follow=True)
+        self.assertRedirects(resp_join, reverse("dashboard:student"))
+        self.assertTrue(basdat.students.filter(pk=self.assistant.pk).exists())
+        self.assertTrue(self.assistant.is_dual_role)
+
+        # Mode switching between assistant and student persists in session
+        resp_asst = self.client.get(reverse("accounts:switch_mode", args=["assistant"]))
+        self.assertRedirects(resp_asst, reverse("dashboard:assistant"))
+        self.assertEqual(self.client.session.get("active_mode"), "assistant")
+
+        resp_std = self.client.get(reverse("accounts:switch_mode", args=["student"]))
+        self.assertRedirects(resp_std, reverse("dashboard:student"))
+        self.assertEqual(self.client.session.get("active_mode"), "student")
+        self.assertRedirects(self.client.get(reverse("dashboard:home")), reverse("dashboard:student"))
