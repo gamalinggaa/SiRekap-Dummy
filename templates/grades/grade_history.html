@@ -12,49 +12,150 @@
       {% elif ACTIVE_MODE == 'assistant' %}
         Jejak audit pencatatan dan revisi nilai pada kelas yang menjadi tanggung jawab Anda.
       {% else %}
-        Jejak transparansi setiap input dan pembaruan nilai kuis/ujian Anda.
+        Jejak transparansi setiap input awal dan revisi nilai kuis maupun ujian Anda.
       {% endif %}
     </p>
   </div>
 </div>
 
+<!-- Compact Filter Toolbar -->
+<div class="sr-toolbar">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label for="historyQuery" class="form-label">
+        {% if ACTIVE_MODE == 'assistant' or ACTIVE_MODE == 'admin' %}
+          Cari mahasiswa, NPM, komponen, atau alasan
+        {% else %}
+          Cari komponen, kelas, atau keterangan
+        {% endif %}
+      </label>
+      <input
+        id="historyQuery"
+        type="text"
+        name="q"
+        value="{{ query }}"
+        class="form-control"
+        placeholder="Contoh: Kuis 2, koreksi, DDP1…"
+      >
+    </div>
+    <div class="col-md-2">
+      <label for="historyClass" class="form-label">Kelas</label>
+      <select id="historyClass" name="course_class" class="form-select">
+        <option value="">Semua kelas</option>
+        {% for cls in available_classes %}
+          <option value="{{ cls.id }}" {% if selected_class_id == cls.id|stringformat:"s" %}selected{% endif %}>
+            {{ cls.class_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label for="historyType" class="form-label">Jenis aktivitas</label>
+      <select id="historyType" name="change_type" class="form-select">
+        <option value="">Semua</option>
+        <option value="revision" {% if selected_change_type == 'revision' %}selected{% endif %}>Revisi nilai</option>
+        <option value="initial" {% if selected_change_type == 'initial' %}selected{% endif %}>Input awal</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label for="historySource" class="form-label">Sumber</label>
+      <select id="historySource" name="source" class="form-select">
+        <option value="">Semua sumber</option>
+        {% for code, label in sources %}
+          <option value="{{ code }}" {% if selected_source == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-1">
+      <button type="submit" class="btn btn-sr-primary flex-grow-1">Filter</button>
+      <a href="{% url 'grades:grade_history' %}" class="btn btn-sr-secondary" aria-label="Reset filter" title="Reset filter">
+        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+      </a>
+    </div>
+  </form>
+</div>
+
+<!-- Summary Strip -->
+<section class="sr-metric-strip" style="grid-template-columns: repeat(3, minmax(0, 1fr));" aria-label="Ringkasan riwayat">
+  <div class="sr-metric-cell">
+    <div class="sr-metric-label">Total catatan</div>
+    <div class="sr-metric-value">{{ summary.total_count }}</div>
+  </div>
+  <div class="sr-metric-cell">
+    <div class="sr-metric-label">Input nilai awal</div>
+    <div class="sr-metric-value" style="color: var(--csui-blue);">{{ summary.initial_count }}</div>
+  </div>
+  <div class="sr-metric-cell">
+    <div class="sr-metric-label">Revisi / koreksi nilai</div>
+    <div class="sr-metric-value" style="color: var(--status-amber-fg);">{{ summary.revision_count }}</div>
+  </div>
+</section>
+
+<!-- Airy 5-Column Audit Ledger -->
 <section class="sr-panel">
   {% if history_records %}
     <div class="table-responsive">
       <table class="table table-ledger">
         <thead>
           <tr>
-            <th>Waktu</th>
-            {% if ACTIVE_MODE == 'assistant' or ACTIVE_MODE == 'admin' %}<th>Mahasiswa</th>{% endif %}
-            <th>Kelas</th>
-            <th>Komponen</th>
-            <th class="text-end sr-num">Perubahan nilai</th>
-            <th>Sumber</th>
-            <th>Diubah oleh</th>
-            <th>Keterangan</th>
+            <th style="width: 120px;">Waktu</th>
+            {% if ACTIVE_MODE == 'assistant' or ACTIVE_MODE == 'admin' %}
+              <th>Mahasiswa</th>
+            {% endif %}
+            <th>Komponen &amp; kelas</th>
+            <th>Perubahan nilai</th>
+            <th>Keterangan &amp; sumber</th>
           </tr>
         </thead>
         <tbody>
           {% for h in history_records %}
             <tr>
-              <td class="sr-num small text-muted text-nowrap">{{ h.changed_at|date:"d M Y H:i" }}</td>
+              <td class="sr-num text-nowrap">
+                <div class="fw-medium small">{{ h.changed_at|date:"d M Y" }}</div>
+                <div class="text-muted" style="font-size: 0.76rem;">{{ h.changed_at|date:"H:i" }} WIB</div>
+              </td>
               {% if ACTIVE_MODE == 'assistant' or ACTIVE_MODE == 'admin' %}
                 <td>
-                  <div class="fw-medium">{{ h.grade.student.display_name }}</div>
+                  <div class="fw-semibold">{{ h.grade.student.display_name }}</div>
                   <div class="sr-mono text-muted" translate="no">{{ h.grade.student.npm|default:h.grade.student.username }}</div>
                 </td>
               {% endif %}
-              <td>{{ h.grade.assessment.course_class.class_name }}</td>
-              <td class="fw-medium">{{ h.grade.assessment.title }}</td>
-              <td class="text-end sr-num text-nowrap">
-                {% if h.previous_score is not None %}
-                  <span class="text-muted">{{ h.previous_score|floatformat:2 }} →</span>
-                {% endif %}
-                <span class="fw-semibold">{{ h.new_score|floatformat:2 }}</span>
+              <td>
+                <div class="fw-semibold">{{ h.grade.assessment.title }}</div>
+                <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                  <span class="sr-mono text-muted" style="font-size: 0.75rem;">{{ h.grade.assessment.course_class.class_name }}</span>
+                  <span class="text-muted" aria-hidden="true">·</span>
+                  <span class="small text-muted">{{ h.grade.assessment.get_assessment_type_display }}</span>
+                </div>
               </td>
-              <td><span class="sr-tag sr-tag-neutral">{{ h.get_source_display }}</span></td>
-              <td class="small">{{ h.changed_by.display_name|default:"Sistem" }}</td>
-              <td class="small text-muted">{{ h.reason|default:"—" }}</td>
+              <td class="sr-num text-nowrap">
+                {% if h.is_revision %}
+                  <div class="d-inline-flex align-items-center gap-2">
+                    <span class="text-muted small">{{ h.previous_score|floatformat:2 }}</span>
+                    <i class="bi bi-arrow-right text-muted small" aria-hidden="true"></i>
+                    <span class="sr-score {{ h.grade.score_badge_class }}">{{ h.new_score|floatformat:2 }}</span>
+                    {% if h.delta > 0 %}
+                      <span class="sr-tag sr-tag-green">+{{ h.delta|floatformat:2 }}</span>
+                    {% elif h.delta < 0 %}
+                      <span class="sr-tag sr-tag-red">{{ h.delta|floatformat:2 }}</span>
+                    {% else %}
+                      <span class="sr-tag sr-tag-neutral">Tetap</span>
+                    {% endif %}
+                  </div>
+                {% else %}
+                  <div class="d-inline-flex align-items-center gap-2">
+                    <span class="sr-score {{ h.grade.score_badge_class }}">{{ h.new_score|floatformat:2 }}</span>
+                    <span class="sr-tag sr-tag-blue">Input awal</span>
+                  </div>
+                {% endif %}
+              </td>
+              <td>
+                <div class="small fw-medium">{{ h.reason|default:"Pencatatan nilai" }}</div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                  <span class="sr-tag {{ h.source_badge_class }}" style="font-size: 0.7rem;">{{ h.get_source_display }}</span>
+                  <span class="text-muted" style="font-size: 0.76rem;">oleh {{ h.changed_by.display_name|default:"Sistem" }}</span>
+                </div>
+              </td>
             </tr>
           {% endfor %}
         </tbody>
@@ -62,7 +163,7 @@
     </div>
   {% else %}
     <div class="sr-panel-body text-center py-5 text-muted small">
-      Belum ada catatan riwayat perubahan nilai.
+      Tidak ditemukan catatan riwayat perubahan nilai yang sesuai dengan filter.
     </div>
   {% endif %}
 </section>

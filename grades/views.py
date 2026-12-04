@@ -667,6 +667,7 @@ def grade_delete_view(request, grade_id: int):
 def grade_history_view(request):
     """Show grade revision audit history scoped strictly by user role, active mode, and ownership."""
     if request.user.is_admin_panel:
+        available_classes = CourseClass.objects.all().order_by("code", "class_name")
         history_qs = GradeHistory.objects.select_related(
             "grade__student",
             "grade__assessment__course_class",
@@ -675,6 +676,7 @@ def grade_history_view(request):
     elif request.user.is_asisten_dosen and not (
         request.user.is_dual_role and request.session.get("active_mode") == "student"
     ):
+        available_classes = request.user.assisted_classes.all().order_by("code", "class_name")
         history_qs = GradeHistory.objects.filter(
             grade__assessment__course_class__assistants=request.user
         ).select_related(
@@ -683,6 +685,7 @@ def grade_history_view(request):
             "changed_by",
         )
     else:
+        available_classes = request.user.enrolled_classes.all().order_by("code", "class_name")
         history_qs = GradeHistory.objects.filter(
             grade__student=request.user,
             grade__assessment__is_published=True,
@@ -692,11 +695,59 @@ def grade_history_view(request):
             "changed_by",
         )
 
+    query = request.GET.get("q", "").strip()
+    selected_class_id = request.GET.get("course_class", "").strip()
+    selected_change_type = request.GET.get("change_type", "").strip()
+    selected_source = request.GET.get("source", "").strip()
+
+    if selected_class_id.isdigit() and available_classes.filter(pk=int(selected_class_id)).exists():
+        history_qs = history_qs.filter(grade__assessment__course_class_id=int(selected_class_id))
+    else:
+        selected_class_id = ""
+
+    if selected_change_type == "revision":
+        history_qs = history_qs.filter(previous_score__isnull=False)
+    elif selected_change_type == "initial":
+        history_qs = history_qs.filter(previous_score__isnull=True)
+    else:
+        selected_change_type = ""
+
+    if selected_source in dict(GradeHistory.Source.choices):
+        history_qs = history_qs.filter(source=selected_source)
+    else:
+        selected_source = ""
+
+    if query:
+        history_qs = history_qs.filter(
+            Q(grade__assessment__title__icontains=query)
+            | Q(grade__assessment__course_class__class_name__icontains=query)
+            | Q(grade__assessment__course_class__name__icontains=query)
+            | Q(grade__student__first_name__icontains=query)
+            | Q(grade__student__last_name__icontains=query)
+            | Q(grade__student__npm__icontains=query)
+            | Q(reason__icontains=query)
+        )
+
+    total_count = history_qs.count()
+    revision_count = history_qs.filter(previous_score__isnull=False).count()
+    initial_count = total_count - revision_count
+
     return render(
         request,
         "grades/grade_history.html",
         {
             "history_records": history_qs[:100],
+            "available_classes": available_classes,
+            "sources": GradeHistory.Source.choices,
+            "query": query,
+            "selected_class_id": selected_class_id,
+            "selected_change_type": selected_change_type,
+            "selected_source": selected_source,
+            "summary": {
+                "total_count": total_count,
+                "initial_count": initial_count,
+                "revision_count": revision_count,
+            },
         },
     )
 

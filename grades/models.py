@@ -359,6 +359,22 @@ class GradeHistory(models.Model):
         verbose_name_plural = "Riwayat Perubahan Nilai"
         ordering = ["-changed_at", "-id"]
 
+    @property
+    def is_revision(self) -> bool:
+        return self.previous_score is not None
+
+    @property
+    def delta(self) -> Decimal | None:
+        if self.previous_score is None:
+            return None
+        return (self.new_score - self.previous_score).quantize(Decimal("0.01"))
+
+    @property
+    def source_badge_class(self) -> str:
+        if self.source == self.Source.EXCEL:
+            return "sr-tag-blue"
+        return "sr-tag-neutral"
+
     def __str__(self) -> str:
         prev = "-" if self.previous_score is None else f"{self.previous_score}"
         return f"{self.grade.student.display_name} ({self.grade.assessment.title}): {prev} → {self.new_score}"

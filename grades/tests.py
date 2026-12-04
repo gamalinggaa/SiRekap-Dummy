@@ -276,12 +276,17 @@ class GradesManagementAndAccessControlTests(TestCase):
         self.assertContains(hist_asdos, "Rafi Kusuma")
         self.assertNotContains(hist_asdos, "Citra")
 
-        # Student history shows own records only
+        # Student history shows own records only and supports revision filter
         self.client.force_login(self.student_a)
         hist_student = self.client.get(reverse("grades:grade_history"))
         self.assertEqual(hist_student.status_code, 200)
         self.assertContains(hist_student, "Revisi nilai")
+        self.assertContains(hist_student, "+3,75")
         self.assertNotContains(hist_student, "Kuis 1 Kelas B")
+
+        hist_rev = self.client.get(reverse("grades:grade_history"), {"change_type": "revision"})
+        self.assertEqual(hist_rev.context["summary"]["revision_count"], 1)
+        self.assertEqual(hist_rev.context["summary"]["initial_count"], 0)
 
     def test_class_roster_views_rbac_excel_import_and_delete(self):
         roster_url = reverse("grades:class_roster", args=[self.class_a.id])

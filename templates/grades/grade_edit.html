@@ -64,21 +64,37 @@
             <thead>
               <tr>
                 <th>Waktu</th>
-                <th class="text-end sr-num">Perubahan</th>
-                <th>Sumber &amp; alasan</th>
+                <th>Perubahan nilai</th>
+                <th>Keterangan &amp; sumber</th>
               </tr>
             </thead>
             <tbody>
               {% for h in history %}
                 <tr>
-                  <td class="sr-num small text-muted text-nowrap">{{ h.changed_at|date:"d M Y H:i" }}</td>
-                  <td class="text-end sr-num text-nowrap fw-medium">
-                    {% if h.previous_score is not None %}<span class="text-muted">{{ h.previous_score|floatformat:2 }} →</span>{% endif %}
-                    {{ h.new_score|floatformat:2 }}
+                  <td class="sr-num text-nowrap">
+                    <div class="small fw-medium">{{ h.changed_at|date:"d M Y" }}</div>
+                    <div class="text-muted" style="font-size: 0.74rem;">{{ h.changed_at|date:"H:i" }} WIB</div>
                   </td>
-                  <td class="small">
-                    <span class="sr-tag sr-tag-neutral me-1">{{ h.get_source_display }}</span>
-                    <span class="text-muted">{{ h.changed_by.display_name|default:"Sistem" }}{% if h.reason %} — {{ h.reason }}{% endif %}</span>
+                  <td class="sr-num text-nowrap">
+                    {% if h.is_revision %}
+                      <span class="small text-muted">{{ h.previous_score|floatformat:2 }} →</span>
+                      <span class="fw-semibold">{{ h.new_score|floatformat:2 }}</span>
+                      {% if h.delta > 0 %}
+                        <span class="sr-tag sr-tag-green ms-1">+{{ h.delta|floatformat:2 }}</span>
+                      {% elif h.delta < 0 %}
+                        <span class="sr-tag sr-tag-red ms-1">{{ h.delta|floatformat:2 }}</span>
+                      {% endif %}
+                    {% else %}
+                      <span class="fw-semibold">{{ h.new_score|floatformat:2 }}</span>
+                      <span class="sr-tag sr-tag-blue ms-1">Awal</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div class="small fw-medium">{{ h.reason|default:"Pencatatan nilai" }}</div>
+                    <div class="d-flex flex-wrap align-items-center gap-1 mt-1">
+                      <span class="sr-tag {{ h.source_badge_class }}" style="font-size: 0.68rem;">{{ h.get_source_display }}</span>
+                      <span class="text-muted" style="font-size: 0.74rem;">{{ h.changed_by.display_name|default:"Sistem" }}</span>
+                    </div>
                   </td>
                 </tr>
               {% endfor %}

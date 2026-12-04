@@ -7,7 +7,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from accounts.models import User
-from grades.models import Assessment, ClassRoster, CourseClass, GradeHistory, Notification
+from grades.models import Assessment, ClassRoster, CourseClass, Grade, GradeHistory, Notification
 from grades.services import add_roster_entry, upsert_grade, upsert_pending_grade
 
 
@@ -279,8 +279,8 @@ class Command(BaseCommand):
                     raw_score=score_str,
                     actor=asdos_a,
                     notes=note,
-                    source=GradeHistory.Source.MANUAL,
-                    reason="Seed data awal DDP1 A",
+                    source=GradeHistory.Source.BATCH,
+                    reason=f"Publikasi nilai {title}",
                     notify=False,
                 )
 
@@ -327,8 +327,8 @@ class Command(BaseCommand):
                     raw_score=score_str,
                     actor=asdos_a,
                     notes=note,
-                    source=GradeHistory.Source.MANUAL,
-                    reason="Seed data awal PSD A",
+                    source=GradeHistory.Source.BATCH,
+                    reason=f"Publikasi nilai {title}",
                     notify=False,
                 )
 
@@ -351,8 +351,8 @@ class Command(BaseCommand):
             raw_score="89.00",
             actor=asdos_b,
             notes="Sangat baik pada kelas B.",
-            source=GradeHistory.Source.MANUAL,
-            reason="Seed data awal DDP1 B",
+            source=GradeHistory.Source.BATCH,
+            reason="Publikasi nilai Kuis 1 DDP1 B",
             notify=False,
         )
 
@@ -393,8 +393,8 @@ class Command(BaseCommand):
                 raw_score=score_str,
                 actor=asdos_basdat,
                 notes=note,
-                source=GradeHistory.Source.MANUAL,
-                reason="Seed data awal Basdat A (kating dual-role)",
+                source=GradeHistory.Source.BATCH,
+                reason=f"Publikasi nilai {title}",
                 notify=False,
             )
 
@@ -426,8 +426,8 @@ class Command(BaseCommand):
                 raw_score=score_str,
                 actor=asdos_basdat,
                 notes=note,
-                source=GradeHistory.Source.MANUAL,
-                reason="Seed data semester sebelumnya Matdis1 A",
+                source=GradeHistory.Source.BATCH,
+                reason=f"Publikasi nilai {title}",
                 notify=False,
             )
 
@@ -476,6 +476,27 @@ class Command(BaseCommand):
                     actor=asdos_a,
                     notes="Nilai pra-registrasi dari roster SATU UI / SLCM.",
                 )
+
+        # Clean up legacy seed history wording & ensure 1 realistic revision record exists for demo
+        for hist in GradeHistory.objects.filter(reason__startswith="Seed data "):
+            hist.reason = f"Publikasi nilai {hist.grade.assessment.title}"
+            hist.source = GradeHistory.Source.BATCH
+            hist.save(update_fields=["reason", "source"])
+
+        gama_k2 = Grade.objects.filter(
+            student=gama,
+            assessment__course_class=ddp1_a,
+            assessment__title="Kuis 2: Percabangan & Perulangan",
+        ).first()
+        if gama_k2 and gama_k2.history.count() == 1:
+            GradeHistory.objects.create(
+                grade=gama_k2,
+                previous_score=Decimal("79.00"),
+                new_score=Decimal("82.00"),
+                changed_by=asdos_a,
+                source=GradeHistory.Source.MANUAL,
+                reason="Koreksi ulang soal tracing loop nomor 3",
+            )
 
         # 10. Seed sample unread grade notifications (idempotent: only if user has none yet)
         if not Notification.objects.filter(recipient=gama).exists():
