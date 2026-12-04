@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Masuk — SiRekap{% endblock %}
+
+{% block content %}
+<div class="sr-auth-shell">
+  <div class="row g-4 align-items-stretch w-100 justify-content-center">
+    <div class="col-lg-6">
+      <div class="sr-auth-banner p-4 p-lg-5 h-100 d-flex flex-column justify-content-between">
+        <div>
+          <span class="badge bg-warning text-dark fw-bold mb-3 px-3 py-2">
+            <i class="bi bi-mortarboard-fill me-1"></i>Universitas Indonesia &bull; OKTO_Kelompok5
+          </span>
+          <h1 class="display-6 fw-bold mb-3">Pantau &amp; Kelola Nilai Kuis Tanpa Repot ke Sekretariat</h1>
+          <p class="text-white-50 fs-6 mb-4">
+            SiRekap memusatkan pencatatan nilai kuis, UTS, dan UAS dari asisten dosen secara transparan, aman, dan dapat dipantau kapan saja oleh mahasiswa.
+          </p>
+
+          <div class="row g-3 mt-2">
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-white bg-opacity-10 h-100">
+                <i class="bi bi-shield-check text-warning fs-4"></i>
+                <h2 class="h6 fw-bold mt-2 mb-1">SSO UI &amp; Hak Akses Ketat</h2>
+                <p class="small text-white-50 mb-0">Mahasiswa hanya melihat nilai pribadi; asisten dosen khusus kelas yang diampu.</p>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-white bg-opacity-10 h-100">
+                <i class="bi bi-graph-up-arrow text-warning fs-4"></i>
+                <h2 class="h6 fw-bold mt-2 mb-1">Statistik &amp; Target Nilai</h2>
+                <p class="small text-white-50 mb-0">Grafik perkembangan nilai, simulasi target kuis berikutnya, dan ekspor/impor Excel.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-top border-white border-opacity-25 small text-white-50">
+          Tugas Proyek Kelompok DDP1 A &mdash; Gama Lingga Mahardhika, Rafi Kusuma Purwanto, Rheisya Andhini Saswanto.
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="sr-card p-4 p-lg-5 h-100">
+        <div class="mb-4">
+          <h2 class="h4 fw-bold mb-1">Masuk ke SiRekap</h2>
+          <p class="text-muted small mb-0">Gunakan akun SSO Universitas Indonesia atau akun lokal yang terdaftar.</p>
+        </div>
+
+        <a href="{% url 'accounts:sso_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="btn btn-ui-gold btn-lg w-100 mb-3 shadow-sm">
+          <i class="bi bi-key-fill me-2"></i>Masuk dengan SSO UI
+        </a>
+        {% if SSO_UI_MODE == 'mock' %}
+          <p class="text-center small text-muted mb-3">
+            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">Mode Simulasi SSO UI Aktif</span>
+            untuk pengujian lokal &amp; demo
+          </p>
+        {% endif %}
+
+        <div class="d-flex align-items-center my-3">
+          <hr class="flex-grow-1">
+          <span class="px-3 text-muted small">atau masuk dengan akun lokal</span>
+          <hr class="flex-grow-1">
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger py-2 small">
+              {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold small">{{ form.username.label }}</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+              <div class="text-danger small mt-1">{{ form.username.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-4">
+            <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold small">{{ form.password.label }}</label>
+            {{ form.password }}
+            {% if form.password.errors %}
+              <div class="text-danger small mt-1">{{ form.password.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+
+          <button type="submit" class="btn btn-ui-navy btn-lg w-100">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Masuk
+          </button>
+        </form>
+
+        {% if demo_accounts %}
+          <div class="mt-4 pt-3 border-top">
+            <div class="small fw-semibold text-muted mb-2">
+              <i class="bi bi-lightning-charge me-1 text-warning"></i>Akun Demo Cepat (Password: <code>sirekap123</code>):
+            </div>
+            <div class="d-flex flex-wrap gap-1">
+              {% for acc in demo_accounts %}
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary"
+                  data-fill-target="#id_username"
+                  data-fill-value="{{ acc.username }}"
+                  data-fill-pass-target="#id_password"
+                  data-fill-pass-value="sirekap123"
+                >
+                  {{ acc.username }} <span class="badge bg-light text-dark ms-1">{% if acc.is_asisten_dosen %}Asdos{% else %}Mhs{% endif %}</span>
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

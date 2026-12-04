@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course_class.class_name }} — Kelola Kuis & Nilai | SiRekap{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
+  <div>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb small mb-1">
+        <li class="breadcrumb-item"><a href="{% url 'grades:assistant_classes' %}">Kelas Saya</a></li>
+        <li class="breadcrumb-item active">{{ course_class.class_name }}</li>
+      </ol>
+    </nav>
+    <h1 class="h3 fw-bold mb-1">{{ course_class.class_name }} — {{ course_class.name }}</h1>
+    <p class="text-muted mb-0">
+      {{ course_class.code }} &bull; {{ course_class.semester }} &bull; Dosen: {{ course_class.lecturer|default:"-" }}
+    </p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'grades:assessment_create' course_class.id %}" class="btn btn-ui-navy">
+      <i class="bi bi-plus-lg me-1"></i>Tambah Kuis / UTS / UAS
+    </a>
+    <a href="{% url 'dashboard:download_import_template' course_class.id %}" class="btn btn-outline-secondary">
+      <i class="bi bi-file-earmark-arrow-down me-1"></i>Template Excel
+    </a>
+    <a href="{% url 'dashboard:export_class_excel' course_class.id %}" class="btn btn-success">
+      <i class="bi bi-file-earmark-excel me-1"></i>Ekspor Rekap Kelas
+    </a>
+  </div>
+</div>
+
+<!-- Ringkasan Kelas -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="sr-card p-3">
+      <div class="small text-muted">Mahasiswa Terdaftar</div>
+      <div class="fs-3 fw-bold text-dark">{{ total_students }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="sr-card p-3">
+      <div class="small text-muted">Komponen Penilaian</div>
+      <div class="fs-3 fw-bold text-primary">{{ assessments|length }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="sr-card p-3">
+      <div class="small text-muted">Rata-Rata Kelas</div>
+      <div class="fs-3 fw-bold text-success">
+        {% if class_summary.avg_score is not None %}{{ class_summary.avg_score|floatformat:2 }}{% else %}-{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="sr-card p-3">
+      <div class="small text-muted">Rentang Nilai</div>
+      <div class="fs-3 fw-bold text-dark">
+        {% if class_summary.min_score is not None %}
+          {{ class_summary.min_score|floatformat:0 }}–{{ class_summary.max_score|floatformat:0 }}
+        {% else %}-{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Daftar Kuis & Ujian -->
+<div class="sr-card p-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <h2 class="h5 fw-bold mb-0">Daftar Kuis, UTS, UAS &amp; Tugas</h2>
+    <a href="{% url 'dashboard:import_grades_excel' %}" class="btn btn-sm btn-outline-success">
+      <i class="bi bi-upload me-1"></i>Impor Nilai via Excel
+    </a>
+  </div>
+
+  {% if assessments %}
+    <div class="table-responsive">
+      <table class="table table-hover table-sirekap mb-0">
+        <thead>
+          <tr>
+            <th>Judul Komponen</th>
+            <th>Jenis</th>
+            <th>Tanggal</th>
+            <th class="text-center">Bobot</th>
+            <th class="text-center">Dinilai</th>
+            <th class="text-center">Rata-Rata</th>
+            <th class="text-center">Status</th>
+            <th class="text-end">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in assessments %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ a.title }}</div>
+                {% if a.description %}
+                  <div class="small text-muted">{{ a.description|truncatechars:60 }}</div>
+                {% endif %}
+              </td>
+              <td><span class="badge {{ a.type_badge_class }}">{{ a.get_assessment_type_display }}</span></td>
+              <td class="small text-muted">{{ a.date|date:"d M Y" }}</td>
+              <td class="text-center small">{{ a.weight|floatformat:0 }}%</td>
+              <td class="text-center small">{{ a.graded_count }} / {{ total_students }}</td>
+              <td class="text-center fw-bold">
+                {% if a.avg_score is not None %}{{ a.avg_score|floatformat:2 }}{% else %}-{% endif %}
+              </td>
+              <td class="text-center">
+                {% if a.is_published %}
+                  <span class="badge bg-success-subtle text-success">Publik</span>
+                {% else %}
+                  <span class="badge bg-secondary-subtle text-secondary">Draft</span>
+                {% endif %}
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="{% url 'grades:grade_batch_input' a.id %}" class="btn btn-sm btn-ui-gold">
+                  <i class="bi bi-pencil-square me-1"></i>Input Nilai
+                </a>
+                <a href="{% url 'dashboard:import_grades_excel' %}?assessment={{ a.id }}" class="btn btn-sm btn-outline-success" title="Impor Excel">
+                  <i class="bi bi-file-earmark-spreadsheet"></i>
+                </a>
+                <a href="{% url 'grades:assessment_edit' a.id %}" class="btn btn-sm btn-outline-primary" title="Edit Komponen">
+                  <i class="bi bi-gear"></i>
+                </a>
+                <a href="{% url 'grades:assessment_delete' a.id %}" class="btn btn-sm btn-outline-danger" title="Hapus Komponen">
+                  <i class="bi bi-trash"></i>
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-center py-4 text-muted">
+      Belum ada kuis atau ujian pada kelas ini. Klik <strong>Tambah Kuis / UTS / UAS</strong> untuk memulai.
+    </div>
+  {% endif %}
+</div>
+
+<!-- Daftar Mahasiswa di Kelas -->
+<div class="sr-card p-4">
+  <h2 class="h5 fw-bold mb-3">Daftar Mahasiswa Terdaftar ({{ total_students }})</h2>
+  {% if students %}
+    <div class="table-responsive">
+      <table class="table table-hover table-sirekap mb-0">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>NPM</th>
+            <th>Nama Mahasiswa</th>
+            <th>SSO UI</th>
+            <th class="text-center">Komponen Dinilai</th>
+            <th class="text-center">Rata-Rata</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td><code>{{ s.npm|default:"-" }}</code></td>
+              <td class="fw-semibold">{{ s.display_name }}</td>
+              <td class="small text-muted">{{ s.sso_username|default:s.username }}</td>
+              <td class="text-center">{{ s.graded_count }} / {{ assessments|length }}</td>
+              <td class="text-center fw-bold">
+                {% if s.avg_score is not None %}{{ s.avg_score|floatformat:2 }}{% else %}-{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted small mb-0">Belum ada mahasiswa yang terdaftar pada kelas ini.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,330 @@
+"""Database models for Course Classes, Assessments (Quiz/UTS/UAS), Grades, and History."""
+
+from decimal import Decimal
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+from django.db.models import Q
+
+from accounts.models import User
+
+
+class CourseClass(models.Model):
+    """Represents a course class (e.g., DDP1 A) with assigned assistants and enrolled students."""
+
+    code = models.CharField(max_length=30, verbose_name="Kode Mata Kuliah")
+    name = models.CharField(max_length=150, verbose_name="Nama Mata Kuliah")
+    class_name = models.CharField(max_length=50, verbose_name="Nama Kelas")
+    semester = models.CharField(
+        max_length=50,
+        default="Gasal 2026/2027",
+        verbose_name="Semester",
+    )
+    lecturer = models.CharField(
+        max_length=150,
+        blank=True,
+        verbose_name="Dosen Pengampu",
+    )
+    description = models.TextField(blank=True, verbose_name="Deskripsi Kelas")
+    assistants = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        related_name="assisted_classes",
+        limit_choices_to={"role": User.Role.ASISTEN_DOSEN},
+        blank=True,
+        verbose_name="Asisten Dosen",
+    )
+    students = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        related_name="enrolled_classes",
+        limit_choices_to={"role": User.Role.MAHASISWA},
+        blank=True,
+        verbose_name="Mahasiswa Terdaftar",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Kelas Mata Kuliah"
+        verbose_name_plural = "Kelas Mata Kuliah"
+        ordering = ["code", "class_name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["code", "class_name", "semester"],
+                name="unique_course_class_semester",
+            )
+        ]
+
+    @property
+    def full_label(self) -> str:
+        return f"{self.class_name} — {self.name}"
+
+    def is_assistant(self, user: User) -> bool:
+        if not user or not user.is_authenticated or not user.is_asisten_dosen:
+            return False
+        return self.assistants.filter(pk=user.pk).exists()
+
+    def is_student(self, user: User) -> bool:
+        if not user or not user.is_authenticated or not user.is_mahasiswa:
+            return False
+        return self.students.filter(pk=user.pk).exists()
+
+    def __str__(self) -> str:
+        return f"{self.code} ({self.class_name}) - {self.semester}"
+
+
+class Assessment(models.Model):
+    """Quiz, Midterm (UTS), Final Exam (UAS), or Assignment within a CourseClass."""
+
+    class AssessmentType(models.TextChoices):
+        KUIS = "KUIS", "Kuis"
+        UTS = "UTS", "Ujian Tengah Semester (UTS)"
+        UAS = "UAS", "Ujian Akhir Semester (UAS)"
+        TUGAS = "TUGAS", "Tugas / Lab"
+
+    course_class = models.ForeignKey(
+        CourseClass,
+        on_delete=models.CASCADE,
+        related_name="assessments",
+        verbose_name="Kelas",
+    )
+    title = models.CharField(max_length=150, verbose_name="Judul Penilaian")
+    assessment_type = models.CharField(
+        max_length=10,
+        choices=AssessmentType.choices,
+        default=AssessmentType.KUIS,
+        db_index=True,
+        verbose_name="Jenis Komponen",
+    )
+    date = models.DateField(verbose_name="Tanggal Pelaksanaan")
+    weight = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("10.00"),
+        validators=[
+            MinValueValidator(Decimal("0.00")),
+            MaxValueValidator(Decimal("100.00")),
+        ],
+        verbose_name="Bobot (%)",
+    )
+    is_published = models.BooleanField(
+        default=True,
+        verbose_name="Publikasikan ke Mahasiswa",
+    )
+    description = models.TextField(blank=True, verbose_name="Keterangan / Topik")
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_assessments",
+        verbose_name="Dibuat Oleh",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Komponen Penilaian"
+        verbose_name_plural = "Komponen Penilaian"
+        ordering = ["date", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["course_class", "title"],
+                name="unique_assessment_per_class",
+            ),
+            models.CheckConstraint(
+                condition=Q(weight__gte=Decimal("0.00")) & Q(weight__lte=Decimal("100.00")),
+                name="assessment_weight_between_0_and_100",
+            ),
+        ]
+
+    @property
+    def type_badge_class(self) -> str:
+        mapping = {
+            self.AssessmentType.KUIS: "bg-primary-subtle text-primary border border-primary-subtle",
+            self.AssessmentType.UTS: "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
+            self.AssessmentType.UAS: "bg-danger-subtle text-danger border border-danger-subtle",
+            self.AssessmentType.TUGAS: "bg-info-subtle text-info-emphasis border border-info-subtle",
+        }
+        return mapping.get(self.assessment_type, "bg-secondary-subtle text-secondary")
+
+    def __str__(self) -> str:
+        return f"{self.title} [{self.course_class.class_name}]"
+
+
+class Grade(models.Model):
+    """Individual student grade for an Assessment, strictly validated between 0 and 100."""
+
+    assessment = models.ForeignKey(
+        Assessment,
+        on_delete=models.CASCADE,
+        related_name="grades",
+        verbose_name="Komponen Penilaian",
+    )
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="grades",
+        limit_choices_to={"role": User.Role.MAHASISWA},
+        verbose_name="Mahasiswa",
+    )
+    score = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        validators=[
+            MinValueValidator(
+                Decimal("0.00"),
+                message="Nilai tidak boleh kurang dari 0.",
+            ),
+            MaxValueValidator(
+                Decimal("100.00"),
+                message="Nilai tidak boleh lebih dari 100.",
+            ),
+        ],
+        verbose_name="Nilai (0-100)",
+    )
+    notes = models.CharField(
+        max_length=255,
+        blank=True,
+        verbose_name="Catatan Asisten",
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="graded_records",
+        verbose_name="Terakhir Diperbarui Oleh",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Nilai Mahasiswa"
+        verbose_name_plural = "Nilai Mahasiswa"
+        ordering = ["-assessment__date", "assessment__title", "student__first_name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["assessment", "student"],
+                name="unique_grade_per_student_assessment",
+            ),
+            models.CheckConstraint(
+                condition=Q(score__gte=Decimal("0.00")) & Q(score__lte=Decimal("100.00")),
+                name="grade_score_between_0_and_100",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.score is not None:
+            if self.score < Decimal("0.00") or self.score > Decimal("100.00"):
+                raise ValidationError(
+                    {"score": "Nilai harus berada dalam rentang 0 hingga 100."}
+                )
+        if self.student_id and not self.student.is_mahasiswa:
+            raise ValidationError(
+                {"student": "Nilai hanya dapat diberikan kepada pengguna dengan peran Mahasiswa."}
+            )
+        if self.assessment_id and self.student_id:
+            if not self.assessment.course_class.students.filter(pk=self.student_id).exists():
+                raise ValidationError(
+                    {
+                        "student": (
+                            f"Mahasiswa {self.student.display_name} tidak terdaftar pada kelas "
+                            f"{self.assessment.course_class.class_name}."
+                        )
+                    }
+                )
+
+    @property
+    def letter_grade(self) -> str:
+        """Convert numerical score (0-100) to Universitas Indonesia letter grade scale."""
+        val = float(self.score)
+        if val >= 85:
+            return "A"
+        if val >= 80:
+            return "A-"
+        if val >= 75:
+            return "B+"
+        if val >= 70:
+            return "B"
+        if val >= 65:
+            return "B-"
+        if val >= 60:
+            return "C+"
+        if val >= 55:
+            return "C"
+        if val >= 40:
+            return "D"
+        return "E"
+
+    @property
+    def score_badge_class(self) -> str:
+        val = float(self.score)
+        if val >= 80:
+            return "bg-success-subtle text-success border border-success-subtle"
+        if val >= 65:
+            return "bg-primary-subtle text-primary border border-primary-subtle"
+        if val >= 55:
+            return "bg-warning-subtle text-warning-emphasis border border-warning-subtle"
+        return "bg-danger-subtle text-danger border border-danger-subtle"
+
+    def __str__(self) -> str:
+        return f"{self.student.display_name} — {self.assessment.title}: {self.score}"
+
+
+class GradeHistory(models.Model):
+    """Audit trail recording every grade creation and score update."""
+
+    class Source(models.TextChoices):
+        MANUAL = "manual", "Input Manual"
+        BATCH = "batch", "Input Massal"
+        EXCEL = "excel", "Impor Excel"
+
+    grade = models.ForeignKey(
+        Grade,
+        on_delete=models.CASCADE,
+        related_name="history",
+        verbose_name="Data Nilai",
+    )
+    previous_score = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        verbose_name="Nilai Sebelumnya",
+    )
+    new_score = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        verbose_name="Nilai Baru",
+    )
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="grade_changes",
+        verbose_name="Diubah Oleh",
+    )
+    source = models.CharField(
+        max_length=20,
+        choices=Source.choices,
+        default=Source.MANUAL,
+        verbose_name="Sumber Perubahan",
+    )
+    reason = models.CharField(
+        max_length=255,
+        blank=True,
+        verbose_name="Alasan / Keterangan",
+    )
+    changed_at = models.DateTimeField(auto_now_add=True, verbose_name="Waktu Perubahan")
+
+    class Meta:
+        verbose_name = "Riwayat Perubahan Nilai"
+        verbose_name_plural = "Riwayat Perubahan Nilai"
+        ordering = ["-changed_at", "-id"]
+
+    def __str__(self) -> str:
+        prev = "-" if self.previous_score is None else f"{self.previous_score}"
+        return f"{self.grade.student.display_name} ({self.grade.assessment.title}): {prev} → {self.new_score}"

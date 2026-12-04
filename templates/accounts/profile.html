@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Profil Pengguna — SiRekap{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Profil Pengguna</h1>
+    <p class="text-muted mb-0">Informasi identitas akademik, status SSO UI, dan hak akses Anda.</p>
+  </div>
+  <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Kembali ke Dashboard
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="sr-card p-4 h-100">
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="sr-brand-mark" style="width:56px;height:56px;font-size:1.4rem;">
+          {{ user.display_name|slice:":2"|upper }}
+        </div>
+        <div>
+          <h2 class="h5 fw-bold mb-1">{{ user.display_name }}</h2>
+          <span class="badge {% if user.is_asisten_dosen %}bg-warning text-dark{% else %}bg-primary-subtle text-primary border border-primary-subtle{% endif %}">
+            {{ user.role_label }}
+          </span>
+          {% if user.is_sso_linked %}
+            <span class="badge bg-success-subtle text-success border border-success-subtle ms-1">
+              <i class="bi bi-patch-check-fill me-1"></i>SSO UI Terhubung
+            </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <dl class="row small mb-4">
+        <dt class="col-5 text-muted">Username</dt>
+        <dd class="col-7 fw-semibold"><code>{{ user.username }}</code></dd>
+
+        <dt class="col-5 text-muted">Username SSO UI</dt>
+        <dd class="col-7 fw-semibold">{{ user.sso_username|default:"-" }}</dd>
+
+        <dt class="col-5 text-muted">NPM / NIP</dt>
+        <dd class="col-7 fw-semibold">{{ user.npm|default:"-" }}</dd>
+
+        <dt class="col-5 text-muted">Fakultas</dt>
+        <dd class="col-7">{{ user.fakultas|default:"-" }}</dd>
+
+        <dt class="col-5 text-muted">Program Studi</dt>
+        <dd class="col-7">{{ user.program_studi|default:"-" }}</dd>
+
+        <dt class="col-5 text-muted">Metode Sesi</dt>
+        <dd class="col-7">
+          {% if auth_method == 'sso_ui_cas' %}
+            SSO UI (CAS 2.0 Live)
+          {% elif auth_method == 'sso_ui_mock' %}
+            SSO UI (Simulasi Lokal)
+          {% else %}
+            Login Lokal Django
+          {% endif %}
+        </dd>
+      </dl>
+
+      <div class="border-top pt-3">
+        <h3 class="h6 fw-bold mb-2">
+          {% if user.is_asisten_dosen %}
+            Kelas yang Menjadi Tanggung Jawab
+          {% else %}
+            Kelas yang Diikuti
+          {% endif %}
+        </h3>
+        {% if related_classes %}
+          <ul class="list-group list-group-flush">
+            {% for cls in related_classes %}
+              <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="fw-semibold">{{ cls.class_name }} &mdash; {{ cls.name }}</div>
+                  <div class="small text-muted">{{ cls.code }} &bull; {{ cls.semester }}</div>
+                </div>
+                {% if user.is_asisten_dosen %}
+                  <a href="{% url 'grades:class_detail' cls.id %}" class="btn btn-sm btn-outline-primary">Kelola</a>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="small text-muted mb-0">Belum terdaftar pada kelas mana pun.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="sr-card p-4">
+      <h2 class="h5 fw-bold mb-1">Perbarui Informasi Profil</h2>
+      <p class="text-muted small mb-4">
+        Peran (role), NPM, dan identitas SSO UI dikelola oleh sistem untuk menjaga integritas hak akses.
+      </p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="{{ form.first_name.id_for_label }}" class="form-label fw-semibold small">{{ form.first_name.label }}</label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ form.last_name.id_for_label }}" class="form-label fw-semibold small">{{ form.last_name.label }}</label>
+            {{ form.last_name }}
+            {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold small">{{ form.email.label }}</label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="col-md-6">
+            <label for="{{ form.program_studi.id_for_label }}" class="form-label fw-semibold small">{{ form.program_studi.label }}</label>
+            {{ form.program_studi }}
+            {% if form.program_studi.errors %}<div class="text-danger small mt-1">{{ form.program_studi.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="col-12">
+            <label for="{{ form.bio.id_for_label }}" class="form-label fw-semibold small">{{ form.bio.label }}</label>
+            {{ form.bio }}
+            {% if form.bio.errors %}<div class="text-danger small mt-1">{{ form.bio.errors|join:", " }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end">
+          <button type="submit" class="btn btn-ui-navy px-4">
+            <i class="bi bi-check2-circle me-1"></i>Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

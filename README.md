@@ -1,0 +1,131 @@
+# SiRekap — Sistem Pengelolaan & Pemantauan Nilai Kuis Mahasiswa
+
+Proyek Kelompok **OKTO_Kelompok5** — Kelas **DDP1 A** (Dasar-Dasar Pemrograman 1, Fakultas Ilmu Komputer Universitas Indonesia).
+
+## Anggota Kelompok & Pembagian Tugas
+
+| No | Nama | GitHub | NPM | Tanggung Jawab Modul |
+|---:|------|--------|-----|----------------------|
+| 1 | **Gama Lingga Mahardhika** | `@gamalinggaa` | `2606887784` | **Authentication & User Management** (`accounts`): Login/logout Django, integrasi SSO UI (CAS 2.0 + mode simulasi lokal), manajemen pengguna & role (`mahasiswa` / `asisten_dosen`), hak akses (RBAC), profil pengguna, serta pengujian autentikasi & keamanan. |
+| 2 | **Rafi Kusuma Purwanto** | `@fikusuma` | `2606748843` | **Quiz & Grade Management** (`grades`): Desain database kelas, kuis, UTS/UAS & nilai, CRUD komponen penilaian, input/edit nilai massal & satuan, validasi ketat `0–100`, pencarian nilai mahasiswa, audit riwayat perubahan nilai, serta pengujian pengelolaan nilai. |
+| 3 | **Rheisya Andhini Saswanto** | `@rheisyaand` | `2606806875` | **Dashboard & Data Management** (`dashboard`, `templates`, `static`): Dashboard mahasiswa & asisten dosen, statistik nilai & visualisasi **Chart.js**, **Perencanaan & Target Nilai**, impor & ekspor Excel menggunakan **openpyxl**, tampilan responsif **Bootstrap 5**, serta pengujian dashboard & pengolahan data. |
+
+---
+
+## Latar Belakang
+
+Mahasiswa sering kali harus mengambil lembar kuis secara fisik di sekretariat hanya untuk mengetahui nilainya, yang rentan tercecer atau hilang. Bertanya langsung ke asisten dosen secara berulang juga kurang efisien dan membebani asisten dosen. **SiRekap** hadir sebagai platform web terpusat agar asisten dosen dapat memasukkan dan memperbarui nilai kuis/ujian dengan rapi, sementara mahasiswa dapat memantau perkembangan nilainya kapan saja.
+
+---
+
+## Fitur yang Diimplementasikan
+
+### Fitur Utama
+1. **Login SSO Universitas Indonesia & Login Lokal Django**
+   - Mendukung integrasi **CAS 2.0** (`https://sso.ui.ac.id/cas2/serviceValidate`) secara langsung maupun mode simulasi lokal (`SSO_UI_MODE=mock`) menggunakan tiket bertanda tangan (`TimestampSigner`) untuk demo dan pengembangan lokal.
+   - Penentuan peran (`Mahasiswa` / `Asisten Dosen`) dikendalikan di sisi database server agar tidak dapat dimanipulasi dari klien.
+2. **Dashboard Berbasis Peran Pengguna**
+   - **Dashboard Mahasiswa**: Ringkasan rata-rata, median, nilai tertinggi/terendah, rata-rata kuis vs ujian, grafik tren perkembangan nilai dibandingkan rata-rata kelas, dan tabel nilai terbaru.
+   - **Dashboard Asisten Dosen**: Ringkasan kelas yang diampu, statistik rata-rata per kuis/ujian, distribusi rentang nilai mahasiswa, akses cepat pengelolaan kelas, dan log aktivitas nilai.
+3. **Pengelolaan & Input Nilai Kuis oleh Asisten Dosen**
+   - Tambah, edit, dan hapus komponen penilaian per kelas.
+   - Input nilai massal satu kuis untuk seluruh mahasiswa dalam satu halaman maupun edit satuan, disertai pencatatan **Riwayat Perubahan Nilai** (*audit trail*).
+   - Pencarian & filter nilai berdasarkan nama mahasiswa, NPM, kelas, dan jenis komponen.
+4. **Pemantauan Nilai oleh Mahasiswa**
+   - Halaman rekap nilai pribadi dengan filter kelas/komponen, pencarian, konversi huruf mutu UI (`A` hingga `E`), catatan asisten, dan riwayat pembaruan nilai.
+
+### Fitur Pengembangan Tambahan
+- **Statistik Nilai Kuis (Chart.js)**: Rata-rata, median, nilai tertinggi, nilai terendah, grafik garis tren nilai vs rata-rata kelas, grafik batang per kelas/komponen, dan grafik donat distribusi nilai.
+- **Perencanaan & Target Nilai**: Membantu mahasiswa mensimulasikan nilai minimal yang perlu dicapai pada kuis/komponen berikutnya (mode rata-rata maupun bobot nilai akhir `%`) lengkap dengan tabel acuan huruf mutu UI (`A`, `A-`, `B+`, `B`).
+- **Pengelolaan Nilai Ujian (UTS, UAS, & Tugas)**: Cakupan komponen penilaian tidak terbatas pada Kuis, melainkan juga UTS, UAS, dan Tugas/Lab beserta bobot masing-masing.
+- **Ekspor Nilai Pribadi ke Excel (`openpyxl`)**: Mahasiswa dapat mengunduh rekap nilai pribadi berformat `.xlsx` rapi (termasuk ringkasan per kelas & proteksi *Excel formula injection*). Asisten dosen juga dapat mengekspor matriks rekap satu kelas penuh.
+- **Impor Nilai dari Excel (`openpyxl`)**: Asisten dosen dapat mengunduh template `.xlsx` yang sudah berisi daftar NPM mahasiswa di kelasnya, lalu mengunggah file nilai dengan validasi otomatis rentang `0–100`, cek keanggotaan kelas, dan laporan detail baris berhasil/gagal.
+
+### Batasan & Keamanan Sistem
+- **Pembatasan Hak Akses (RBAC & Isolasi Kelas)**:
+  - Mahasiswa hanya dapat melihat nilai miliknya sendiri yang telah dipublikasikan.
+  - Asisten dosen hanya dapat melihat, menambah, mengubah, mengimpor, dan mengekspor nilai pada kelas yang menjadi tanggung jawabnya (akses lintas peran/kelas ditolak dengan `403 Forbidden`).
+  - Formulir profil menerapkan *allowlist* ketat sehingga pengguna tidak dapat memanipulasi `role`, `npm`, atau status staff.
+- **Validasi Input Nilai Ketat (`0–100`)**: Ditegakkan di lapisan database (`CheckConstraint`), model Django, form, input massal, dan impor Excel.
+- **Hardening HTTP Headers**: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy` tanpa `unsafe-inline` pada `script-src`, serta `Cache-Control: no-store` untuk halaman terautentikasi.
+
+---
+
+## Tech Stack
+
+- **Bahasa & Framework**: Python 3.11+, Django 5.2
+- **Database**: SQLite (bawaan Django)
+- **Frontend**: HTML5, CSS3, JavaScript, Django Templates, **Bootstrap 5**, **Bootstrap Icons**, **Chart.js 4**
+- **Pengolahan Excel**: `openpyxl`
+- **Deployment Ready**: `whitenoise`, `python-dotenv`, contoh konfigurasi WSGI untuk **PythonAnywhere**
+
+---
+
+## Cara Menjalankan di Lokal
+
+```bash
+# 1. Clone repositori
+git clone <url-repositori>
+cd SiRekap
+
+# 2. Buat & aktifkan virtual environment
+python -m venv .venv
+# Windows (PowerShell):
+.\.venv\Scripts\Activate.ps1
+# Linux / macOS:
+# source .venv/bin/activate
+
+# 3. Instal dependensi
+pip install -r requirements.txt
+
+# 4. (Opsional) Salin konfigurasi environment
+copy .env.example .env
+
+# 5. Jalankan migrasi database & isi data demo
+python manage.py makemigrations
+python manage.py migrate
+python manage.py seed_sirekap
+
+# 6. Jalankan server pengembangan
+python manage.py runserver
+```
+
+Buka browser dan kunjungi `http://127.0.0.1:8000/`.
+
+### Akun Demo (Hasil `seed_sirekap`)
+
+| Peran | Username | SSO UI (Simulasi) | Password | Kelas Terkait |
+|---|---|---|---|---|
+| **Mahasiswa** | `gamalinggaa` | `gama.lingga` | `sirekap123` | DDP1 A, PSD A |
+| **Mahasiswa** | `fikusuma` | `rafi.kusuma` | `sirekap123` | DDP1 A, PSD A |
+| **Mahasiswa** | `rheisyaand` | `rheisya.andhini` | `sirekap123` | DDP1 A, PSD A |
+| **Mahasiswa** | `budi.santoso` | `budi.santoso` | `sirekap123` | DDP1 A |
+| **Mahasiswa** | `citra.dewi` | `citra.dewi` | `sirekap123` | DDP1 B |
+| **Asisten Dosen** | `asdos_ddp1a` | `asdos.ddp1a` | `sirekap123` | Mengampu DDP1 A & PSD A |
+| **Asisten Dosen** | `asdos_ddp1b` | `asdos.ddp1b` | `sirekap123` | Mengampu DDP1 B |
+| **Admin Django** | `admin` | — | `admin123` | `/admin/` |
+
+---
+
+## Pengujian Otomatis
+
+Jalankan seluruh unit & integration tests (autentikasi, SSO UI, RBAC, validasi `0–100`, target planner, impor/ekspor Excel, dan security headers):
+
+```bash
+python manage.py test -v 2
+```
+
+---
+
+## Konfigurasi SSO UI Production & Deployment ke PythonAnywhere
+
+1. Upload/clone proyek ke PythonAnywhere (`/home/<username>/SiRekap`) dan buat virtualenv Python 3.11+.
+2. Instal dependensi: `pip install -r requirements.txt`.
+3. Buat file `.env` dari `.env.example` dan atur:
+   - `DJANGO_DEBUG=False`
+   - `DJANGO_SECRET_KEY=<kunci-acak-kuat>`
+   - `DJANGO_ALLOWED_HOSTS=<username>.pythonanywhere.com`
+   - `DJANGO_CSRF_TRUSTED_ORIGINS=https://<username>.pythonanywhere.com`
+   - Untuk mengaktifkan CAS SSO UI asli: ubah `SSO_UI_MODE=cas` dan sesuaikan `SSO_UI_SERVICE_URL=https://<username>.pythonanywhere.com/accounts/sso/callback/`.
+4. Jalankan `python manage.py migrate`, `python manage.py seed_sirekap` (opsional), dan `python manage.py collectstatic --noinput`.
+5. Gunakan [`pythonanywhere_wsgi.py.example`](pythonanywhere_wsgi.py.example) sebagai acuan file WSGI pada tab **Web** di PythonAnywhere dan arahkan static files `/static/` ke `/home/<username>/SiRekap/staticfiles/`.

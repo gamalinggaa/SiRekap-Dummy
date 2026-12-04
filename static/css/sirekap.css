@@ -1,0 +1,227 @@
+/* ==========================================================================
+   SiRekap — Universitas Indonesia Academic Theme (Bootstrap 5 Enhanced)
+   OKTO_Kelompok5 — DDP1 A
+   ========================================================================== */
+
+:root {
+  --sr-navy: #0b2545;
+  --sr-navy-dark: #071930;
+  --sr-navy-soft: #133c6e;
+  --sr-gold: #ffcd00;
+  --sr-gold-hover: #f2be00;
+  --sr-bg: #f4f7fb;
+  --sr-surface: #ffffff;
+  --sr-border: #e2e8f0;
+  --sr-text: #1e293b;
+  --sr-muted: #64748b;
+  --sr-radius: 0.9rem;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--sr-bg);
+  color: var(--sr-text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Navbar */
+.sr-navbar {
+  background: linear-gradient(135deg, var(--sr-navy-dark) 0%, var(--sr-navy) 65%, var(--sr-navy-soft) 100%);
+  box-shadow: 0 4px 20px rgba(7, 25, 48, 0.16);
+}
+
+.sr-brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: var(--sr-gold);
+  color: var(--sr-navy-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.05rem;
+  box-shadow: 0 2px 8px rgba(255, 205, 0, 0.35);
+}
+
+.sr-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.82);
+  font-weight: 500;
+  border-radius: 0.55rem;
+  padding: 0.45rem 0.85rem;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.sr-navbar .nav-link:hover,
+.sr-navbar .nav-link.active {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.sr-role-pill {
+  background-color: rgba(255, 205, 0, 0.18);
+  color: var(--sr-gold);
+  border: 1px solid rgba(255, 205, 0, 0.42);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+/* Buttons */
+.btn-ui-gold {
+  background-color: var(--sr-gold);
+  border-color: var(--sr-gold);
+  color: var(--sr-navy-dark);
+  font-weight: 700;
+}
+
+.btn-ui-gold:hover,
+.btn-ui-gold:focus {
+  background-color: var(--sr-gold-hover);
+  border-color: var(--sr-gold-hover);
+  color: var(--sr-navy-dark);
+}
+
+.btn-ui-navy {
+  background-color: var(--sr-navy);
+  border-color: var(--sr-navy);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-ui-navy:hover,
+.btn-ui-navy:focus {
+  background-color: var(--sr-navy-soft);
+  border-color: var(--sr-navy-soft);
+  color: #ffffff;
+}
+
+/* Cards & Surfaces */
+.sr-card {
+  background-color: var(--sr-surface);
+  border: 1px solid var(--sr-border);
+  border-radius: var(--sr-radius);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sr-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(11, 37, 69, 0.08);
+}
+
+.sr-hero {
+  background: linear-gradient(135deg, var(--sr-navy-dark) 0%, var(--sr-navy) 60%, #164785 100%);
+  color: #ffffff;
+  border-radius: var(--sr-radius);
+  position: relative;
+  overflow: hidden;
+}
+
+.sr-hero::after {
+  content: "";
+  position: absolute;
+  right: -60px;
+  top: -60px;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 205, 0, 0.22) 0%, rgba(255, 205, 0, 0) 70%);
+  pointer-events: none;
+}
+
+.sr-kpi-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.sr-kpi-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--sr-navy);
+}
+
+/* Login & SSO Portal */
+.sr-auth-shell {
+  min-height: calc(100vh - 140px);
+  display: flex;
+  align-items: center;
+  padding: 2rem 0;
+}
+
+.sr-auth-banner {
+  background: linear-gradient(155deg, var(--sr-navy-dark) 0%, var(--sr-navy) 60%, var(--sr-navy-soft) 100%);
+  color: #ffffff;
+  border-radius: var(--sr-radius);
+}
+
+.sr-sso-header {
+  background: linear-gradient(135deg, #1b1b1b 0%, #2f2f2f 100%);
+  border-bottom: 4px solid var(--sr-gold);
+  color: #ffffff;
+}
+
+/* Tables */
+.table-sirekap thead th {
+  background-color: #f1f5f9;
+  color: var(--sr-navy);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom-width: 1px;
+}
+
+.table-sirekap tbody td {
+  vertical-align: middle;
+}
+
+.sr-score-pill {
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.55rem;
+  display: inline-block;
+  min-width: 56px;
+  text-align: center;
+}
+
+/* Chart containers */
+.sr-chart-box {
+  position: relative;
+  height: 290px;
+  width: 100%;
+}
+
+.sr-chart-box-sm {
+  position: relative;
+  height: 250px;
+  width: 100%;
+}
+
+/* Target Planner Highlight */
+.sr-target-result {
+  border-left: 5px solid var(--sr-navy);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+}
+
+/* Footer */
+.sr-footer {
+  background-color: #ffffff;
+  border-top: 1px solid var(--sr-border);
+  color: var(--sr-muted);
+  font-size: 0.875rem;
+}

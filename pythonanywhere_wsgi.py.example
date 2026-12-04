@@ -1,0 +1,22 @@
+"""
+Contoh konfigurasi WSGI untuk deployment SiRekap di PythonAnywhere.
+Salin isi file ini ke file WSGI pada tab Web di dashboard PythonAnywhere,
+lalu sesuaikan <username> dengan username PythonAnywhere Anda.
+"""
+
+import os
+import sys
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+PROJECT_HOME = Path("/home/<username>/SiRekap")
+if str(PROJECT_HOME) not in sys.path:
+    sys.path.insert(0, str(PROJECT_HOME))
+
+load_dotenv(PROJECT_HOME / ".env")
+os.environ["DJANGO_SETTINGS_MODULE"] = "sirekap.settings"
+
+from django.core.wsgi import get_wsgi_application  # noqa: E402
+
+application = get_wsgi_application()

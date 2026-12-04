@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Impor Nilai dari Excel — SiRekap{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h1 class="h3 fw-bold mb-1"><i class="bi bi-file-earmark-spreadsheet text-success me-2"></i>Impor Nilai dari Excel</h1>
+    <p class="text-muted mb-0">Unggah file <code>.xlsx</code> untuk memasukkan nilai seluruh mahasiswa dalam satu kuis/ujian secara efisien.</p>
+  </div>
+  <a href="{% url 'dashboard:assistant' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Dashboard
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="sr-card p-4">
+      <h2 class="h5 fw-bold mb-3">Unggah File Nilai (.xlsx)</h2>
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label for="{{ form.assessment.id_for_label }}" class="form-label fw-semibold">{{ form.assessment.label }}</label>
+          {{ form.assessment }}
+          {% if form.assessment.errors %}
+            <div class="text-danger small mt-1">{{ form.assessment.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-4">
+          <label for="{{ form.excel_file.id_for_label }}" class="form-label fw-semibold">{{ form.excel_file.label }}</label>
+          {{ form.excel_file }}
+          <div class="form-text">{{ form.excel_file.help_text }}</div>
+          {% if form.excel_file.errors %}
+            <div class="text-danger small mt-1">{{ form.excel_file.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn btn-ui-navy btn-lg px-4">
+          <i class="bi bi-cloud-arrow-up me-2"></i>Proses Impor Nilai
+        </button>
+      </form>
+    </div>
+
+    {% if import_result %}
+      <div class="sr-card p-4 mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <h2 class="h5 fw-bold mb-0">Laporan Hasil Impor — {{ target_assessment.title }}</h2>
+          <a href="{% url 'grades:grade_batch_input' target_assessment.id %}" class="btn btn-sm btn-outline-primary">
+            Lihat Daftar Nilai Komponen
+          </a>
+        </div>
+
+        <div class="row g-2 mb-3 text-center">
+          <div class="col-4">
+            <div class="p-3 rounded-3 bg-success-subtle text-success">
+              <div class="fs-4 fw-bold">{{ import_result.created_count }}</div>
+              <div class="small fw-semibold">Nilai Baru</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 rounded-3 bg-primary-subtle text-primary">
+              <div class="fs-4 fw-bold">{{ import_result.updated_count }}</div>
+              <div class="small fw-semibold">Diperbarui</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 rounded-3 bg-secondary-subtle text-secondary">
+              <div class="fs-4 fw-bold">{{ import_result.skipped_count }}</div>
+              <div class="small fw-semibold">Kosong/Dilewati</div>
+            </div>
+          </div>
+        </div>
+
+        {% if import_result.errors %}
+          <h3 class="h6 fw-bold text-danger mb-2">Baris yang Gagal Validasi ({{ import_result.errors|length }})</h3>
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered mb-0">
+              <thead class="table-danger">
+                <tr>
+                  <th>Baris Excel</th>
+                  <th>NPM</th>
+                  <th>Alasan Penolakan</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for err in import_result.errors %}
+                  <tr>
+                    <td>Baris {{ err.row }}</td>
+                    <td><code>{{ err.npm }}</code></td>
+                    <td>{{ err.message }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="alert alert-success border-0 mb-0 small">
+            <i class="bi bi-check-circle-fill me-2"></i>Seluruh baris bernilai pada file Excel lolos validasi (0–100 &amp; mahasiswa terdaftar) dan telah disimpan.
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    <div class="sr-card p-4 mb-4">
+      <h2 class="h6 fw-bold mb-2"><i class="bi bi-download me-2 text-primary"></i>Unduh Template Excel per Kelas</h2>
+      <p class="small text-muted mb-3">
+        Template sudah otomatis berisi daftar NPM &amp; Nama mahasiswa yang terdaftar di kelas Anda sehingga minim risiko salah ketik.
+      </p>
+      <div class="d-grid gap-2">
+        {% for cls in assigned_classes %}
+          <a href="{% url 'dashboard:download_import_template' cls.id %}" class="btn btn-outline-success text-start d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-file-earmark-excel me-2"></i>Template {{ cls.class_name }} — {{ cls.name }}</span>
+            <i class="bi bi-download"></i>
+          </a>
+        {% empty %}
+          <div class="small text-muted">Belum ada kelas yang menjadi tanggung jawab Anda.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="sr-card p-4">
+      <h2 class="h6 fw-bold mb-2"><i class="bi bi-shield-check me-2 text-warning"></i>Ketentuan Validasi Impor</h2>
+      <ul class="small text-muted ps-3 mb-0">
+        <li class="mb-2">Baris pertama wajib memiliki header kolom <code>NPM</code> dan <code>Nilai</code> (opsional: <code>Catatan</code>).</li>
+        <li class="mb-2">Nilai hanya diterima jika berada pada rentang <strong>0 sampai 100</strong>.</li>
+        <li class="mb-2">Mahasiswa pada file Excel wajib terdaftar pada kelas dari komponen yang dipilih.</li>
+        <li>Setiap perubahan nilai yang berhasil diimpor tercatat otomatis pada <strong>Riwayat Perubahan Nilai</strong>.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

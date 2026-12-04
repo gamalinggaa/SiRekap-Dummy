@@ -1,0 +1,207 @@
+"""Tests for Dashboards, Chart.js stats, Target Grade Planner, and Excel Import/Export."""
+
+from datetime import date
+from decimal import Decimal
+from io import BytesIO
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
+from django.urls import reverse
+import openpyxl
+
+from accounts.models import User
+from dashboard.services import calculate_target_grade_plan
+from grades.models import Assessment, CourseClass, Grade, GradeHistory
+from grades.services import upsert_grade
+
+
+class DashboardPlannerAndExcelTests(TestCase):
+    def setUp(self):
+        self.asdos = User.objects.create_user(
+            username="asdos_ddp1a",
+            password="Password123!",
+            first_name="Fajar",
+            last_name="Pratama",
+            npm="2306123456",
+            role=User.Role.ASISTEN_DOSEN,
+        )
+        self.student = User.objects.create_user(
+            username="rheisyaand",
+            password="Password123!",
+            first_name="Rheisya Andhini",
+            last_name="Saswanto",
+            npm="2606806875",
+            role=User.Role.MAHASISWA,
+        )
+        self.other_student = User.objects.create_user(
+            username="other_mhs",
+            password="Password123!",
+            first_name="Mahasiswa",
+            last_name="Lain",
+            npm="2606111111",
+            role=User.Role.MAHASISWA,
+        )
+
+        self.course = CourseClass.objects.create(
+            code="CSGE601020",
+            name="Dasar-Dasar Pemrograman 1",
+            class_name="DDP1 A",
+            semester="Gasal 2026/2027",
+        )
+        self.course.assistants.add(self.asdos)
+        self.course.students.add(self.student)
+
+        self.k1 = Assessment.objects.create(
+            course_class=self.course,
+            title="Kuis 1",
+            assessment_type=Assessment.AssessmentType.KUIS,
+            date=date(2026, 9, 10),
+            weight=Decimal("20.00"),
+            created_by=self.asdos,
+        )
+        self.k2 = Assessment.objects.create(
+            course_class=self.course,
+            title="Kuis 2",
+            assessment_type=Assessment.AssessmentType.KUIS,
+            date=date(2026, 9, 24),
+            weight=Decimal("20.00"),
+            created_by=self.asdos,
+        )
+        self.uts = Assessment.objects.create(
+            course_class=self.course,
+            title="UTS",
+            assessment_type=Assessment.AssessmentType.UTS,
+            date=date(2026, 10, 20),
+            weight=Decimal("30.00"),
+            created_by=self.asdos,
+        )
+
+        upsert_grade(
+            assessment=self.k1,
+            student=self.student,
+            raw_score="80.00",
+            actor=self.asdos,
+            notes="=SUM(1,2) formula test",
+        )
+        upsert_grade(
+            assessment=self.k2,
+            student=self.student,
+            raw_score="90.00",
+            actor=self.asdos,
+            notes="Sangat baik",
+        )
+
+    def test_student_dashboard_stats_and_charts_render(self):
+        self.client.force_login(self.student)
+        resp = self.client.get(reverse("dashboard:student"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.context["stats"]["avg_score"], 85.0)
+        self.assertEqual(resp.context["stats"]["median_score"], 85.0)
+        self.assertContains(resp, "student-chart-data")
+        self.assertContains(resp, "studentTrendChart")
+
+    def test_assistant_dashboard_stats_and_charts_render(self):
+        self.client.force_login(self.asdos)
+        resp = self.client.get(reverse("dashboard:assistant"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.context["stats"]["total_classes"], 1)
+        self.assertEqual(resp.context["stats"]["avg_score"], 85.0)
+        self.assertContains(resp, "assistant-chart-data")
+        self.assertContains(resp, "assistantDistributionChart")
+
+    def test_target_grade_planner_average_and_weighted_modes(self):
+        # Current scores: 80 and 90 (sum=170, count=2). Target 88 across 2 upcoming -> (88*4 - 170)/2 = 91.0
+        plan_avg = calculate_target_grade_plan(
+            student=self.student,
+            course_class=self.course,
+            target_score=Decimal("88.00"),
+            upcoming_count=2,
+            calculation_mode="average",
+        )
+        self.assertEqual(plan_avg["required_score"], 91.0)
+        self.assertEqual(plan_avg["status"], "challenging")
+
+        # Weighted: earned = 80*0.2 + 90*0.2 = 34.0, remaining weight = 60%. Target 85 -> (85-34)/0.6 = 85.0
+        plan_w = calculate_target_grade_plan(
+            student=self.student,
+            course_class=self.course,
+            target_score=Decimal("85.00"),
+            upcoming_count=2,
+            calculation_mode="weighted",
+        )
+        self.assertEqual(plan_w["required_score"], 85.0)
+        self.assertEqual(plan_w["status"], "moderate")
+
+        # View loads cleanly for student
+        self.client.force_login(self.student)
+        resp = self.client.get(
+            reverse("dashboard:target_planner"),
+            {
+                "course_class": self.course.id,
+                "target_score": "85",
+                "upcoming_count": "2",
+                "calculation_mode": "average",
+                "component_scope": "ALL",
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "85.00")
+
+    def test_student_personal_excel_export_sanitizes_formulas(self):
+        self.client.force_login(self.student)
+        resp = self.client.get(reverse("dashboard:export_student_excel"))
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("spreadsheetml.sheet", resp["Content-Type"])
+
+        wb = openpyxl.load_workbook(BytesIO(resp.content))
+        ws = wb["Rekap Nilai Pribadi"]
+        # Row 9 is first grade (Kuis 1), column 11 is Catatan
+        note_cell = ws.cell(row=9, column=11).value
+        self.assertTrue(str(note_cell).startswith("'="))
+        self.assertEqual(ws.cell(row=9, column=9).value, 80.0)
+        self.assertEqual(ws.cell(row=10, column=9).value, 90.0)
+
+    def test_assistant_excel_template_export_and_import_validation(self):
+        self.client.force_login(self.asdos)
+
+        # Download template
+        tpl_resp = self.client.get(reverse("dashboard:download_import_template", args=[self.course.id]))
+        self.assertEqual(tpl_resp.status_code, 200)
+
+        # Build test workbook with 1 valid row, 1 out-of-range row, and 1 unenrolled NPM
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.append(["NPM", "Nama Mahasiswa", "Nilai", "Catatan"])
+        ws.append([self.student.npm, self.student.display_name, 94.5, "Impor UTS"])
+        ws.append([self.other_student.npm, "Mahasiswa Lain", 85, "Tidak terdaftar"])
+        ws.append([self.student.npm, self.student.display_name, 120, "Melebihi 100"])
+        buf = BytesIO()
+        wb.save(buf)
+        buf.seek(0)
+
+        upload = SimpleUploadedFile(
+            "nilai_uts.xlsx",
+            buf.getvalue(),
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        resp = self.client.post(
+            reverse("dashboard:import_grades_excel"),
+            {"assessment": self.uts.id, "excel_file": upload},
+        )
+        self.assertEqual(resp.status_code, 200)
+        result = resp.context["import_result"]
+        self.assertEqual(result.created_count, 1)
+        self.assertEqual(len(result.errors), 2)
+
+        grade = Grade.objects.get(assessment=self.uts, student=self.student)
+        self.assertEqual(grade.score, Decimal("94.50"))
+        self.assertTrue(
+            GradeHistory.objects.filter(grade=grade, source=GradeHistory.Source.EXCEL).exists()
+        )
+
+        # Export class recap Excel
+        class_xlsx = self.client.get(reverse("dashboard:export_class_excel", args=[self.course.id]))
+        self.assertEqual(class_xlsx.status_code, 200)
+        wb_out = openpyxl.load_workbook(BytesIO(class_xlsx.content))
+        ws_out = wb_out["Rekap Kelas"]
+        self.assertEqual(ws_out.cell(row=5, column=2).value, self.student.npm)
