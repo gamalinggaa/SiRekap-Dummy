@@ -69,7 +69,7 @@
 
         <div class="sr-panel-body">
           {% if import_result.errors %}
-            <h3 class="sr-section-title mb-2" style="color: var(--status-danger-fg);">Baris ditolak ({{ import_result.errors|length }})</h3>
+            <h3 class="sr-section-title mb-2" style="color: var(--status-red-fg);">Baris ditolak ({{ import_result.errors|length }})</h3>
             <div class="table-responsive">
               <table class="table table-ledger">
                 <thead>
@@ -91,7 +91,7 @@
               </table>
             </div>
           {% else %}
-            <div class="small" style="color: var(--status-success-fg);">
+            <div class="small" style="color: var(--status-green-fg);">
               Seluruh baris bernilai lolos validasi (0–100 dan terdaftar pada kelas) serta telah disimpan ke database.
             </div>
           {% endif %}

@@ -5,6 +5,10 @@
    ========================================================================== */
 
 :root {
+  /* Typography Tokens */
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
   /* Official Fasilkom UI Brand Palette (from cs.ui.ac.id) */
   --csui-blue: #163269;
   --csui-blue-hover: #0f244d;
@@ -19,19 +23,20 @@
   --bg-page: #f6f8fc;
   --bg-card: #ffffff;
   --bg-subtle: #f9fafd;
-  --bg-hover: #f2f5fb;
+  --bg-hover: #f1f5fc;
 
-  /* Typography Ink */
-  --ink-primary: #141e30;
-  --ink-secondary: #344054;
-  --ink-muted: #53607a;
-  --ink-faint: #7b879e;
+  /* Typography Ink (WCAG AA+ Contrast) */
+  --ink-primary: #111b2e;
+  --ink-secondary: #334155;
+  --ink-muted: #526079;
+  --ink-faint: #6f7d95;
 
   /* Borders & Subtle Depth */
-  --line-hairline: #e4e9f2;
-  --line-strong: #cfd8e8;
-  --shadow-card: 0 1px 2px rgba(22, 50, 105, 0.04), 0 8px 24px -12px rgba(22, 50, 105, 0.09);
-  --shadow-hover: 0 4px 12px rgba(22, 50, 105, 0.08), 0 14px 28px -12px rgba(22, 50, 105, 0.12);
+  --line-hairline: #e5eaf3;
+  --line-strong: #cdd7e7;
+  --shadow-card: 0 1px 2px rgba(17, 27, 46, 0.03), 0 6px 20px -12px rgba(22, 50, 105, 0.08);
+  --shadow-hover: 0 4px 12px rgba(17, 27, 46, 0.06), 0 14px 28px -12px rgba(22, 50, 105, 0.12);
+  --shadow-dropdown: 0 12px 32px -8px rgba(17, 27, 46, 0.14), 0 2px 6px rgba(17, 27, 46, 0.04);
 
   /* Semantic Status */
   --status-green-fg: #0f766e;
@@ -66,12 +71,15 @@ html {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 0.9375rem;
-  line-height: 1.55;
+  font-family: var(--font-sans);
+  font-size: 0.915rem;
+  line-height: 1.58;
+  letter-spacing: -0.006em;
+  font-feature-settings: "cv02" 1, "cv03" 1, "cv04" 1;
   color: var(--ink-primary);
   background-color: var(--bg-page);
   caret-color: var(--csui-blue);
@@ -80,6 +88,10 @@ body {
   display: flex;
   flex-direction: column;
   margin: 0;
+}
+
+.text-muted {
+  color: var(--ink-muted) !important;
 }
 
 :focus-visible {
@@ -105,7 +117,7 @@ body {
   left: 0.75rem;
 }
 
-/* Typography */
+/* Unified Editorial Typography Hierarchy */
 h1,
 h2,
 h3,
@@ -114,35 +126,39 @@ h4,
 .sr-page-title,
 .sr-section-title,
 .sr-kpi-num {
-  font-family: "Outfit", "Plus Jakarta Sans", sans-serif;
-  letter-spacing: -0.02em;
+  font-family: var(--font-sans);
+  letter-spacing: -0.026em;
   text-wrap: balance;
 }
 
 .sr-page-title {
-  font-size: 1.65rem;
+  font-size: clamp(1.375rem, 1.2rem + 0.65vw, 1.625rem);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.22;
   color: var(--ink-primary);
   margin: 0;
 }
 
 .sr-page-subtitle {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
   color: var(--ink-muted);
-  margin: 0.25rem 0 0;
-  max-width: 66ch;
+  margin: 0.3rem 0 0;
+  max-width: 68ch;
 }
 
 .sr-section-title {
-  font-size: 1.025rem;
-  font-weight: 600;
+  font-size: 0.96rem;
+  font-weight: 700;
+  letter-spacing: -0.016em;
+  line-height: 1.3;
   color: var(--ink-primary);
   margin: 0;
 }
 
 .sr-section-sub {
-  font-size: 0.8125rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
   color: var(--ink-muted);
   margin: 0.15rem 0 0;
 }
@@ -150,12 +166,14 @@ h4,
 .sr-num,
 .table-ledger td.sr-num,
 .table-ledger th.sr-num {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
 }
 
 .sr-mono {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.8125rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -215,11 +233,11 @@ h4,
 }
 
 .csui-app-title {
-  font-family: "Outfit", sans-serif;
-  font-weight: 700;
-  font-size: 1.1rem;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 1.06rem;
   color: var(--csui-blue);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   line-height: 1;
 }
 
@@ -347,7 +365,7 @@ h4,
   font-variant-numeric: tabular-nums;
 }
 
-.csui-notif-menu {
+.dropdown-menu.csui-notif-menu {
   width: 320px;
   max-width: calc(100vw - 2rem);
   border-radius: 12px;
@@ -414,9 +432,10 @@ h4,
   border-radius: 50%;
   background-color: var(--csui-blue);
   color: #ffffff;
-  font-family: "Outfit", sans-serif;
-  font-weight: 600;
-  font-size: 0.78rem;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.74rem;
+  letter-spacing: -0.01em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -545,23 +564,25 @@ h4,
 }
 
 .sr-kpi-label {
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-size: 0.78rem;
+  font-weight: 600;
   color: var(--ink-muted);
+  letter-spacing: -0.005em;
 }
 
 .sr-kpi-num {
-  font-size: 1.85rem;
-  font-weight: 700;
+  font-size: 1.75rem;
+  font-weight: 800;
   line-height: 1.12;
+  letter-spacing: -0.032em;
   color: var(--ink-primary);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .sr-kpi-sub {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--ink-muted);
-  margin-top: 0.3rem;
+  margin-top: 0.35rem;
 }
 
 /* Light-Theme SVG Radial Score Ring */
@@ -603,17 +624,21 @@ h4,
 }
 
 .sr-ring-grade {
-  font-family: "Outfit", sans-serif;
-  font-size: 1.55rem;
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
   font-weight: 800;
+  letter-spacing: -0.03em;
   line-height: 1;
   color: var(--csui-blue);
 }
 
 .sr-ring-caption {
-  font-size: 0.68rem;
-  color: var(--ink-muted);
-  margin-top: 2px;
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-faint);
+  margin-top: 3px;
 }
 
 /* Score Bullet Bar */
@@ -665,18 +690,19 @@ h4,
 }
 
 .sr-metric-label {
-  font-size: 0.79rem;
+  font-size: 0.76rem;
   color: var(--ink-muted);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .sr-metric-value {
-  font-family: "Outfit", sans-serif;
-  font-size: 1.6rem;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   color: var(--ink-primary);
-  font-variant-numeric: tabular-nums;
-  margin-top: 0.2rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  margin-top: 0.22rem;
 }
 
 .sr-metric-note {
@@ -770,26 +796,83 @@ h4,
 }
 
 .form-label {
-  font-size: 0.8125rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--ink-secondary);
   margin-bottom: 0.35rem;
 }
 
+.form-text {
+  font-size: 0.775rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  margin-top: 0.35rem;
+}
+
 .form-control,
 .form-select {
-  font-size: 0.875rem;
+  font-size: 0.865rem;
   color: var(--ink-primary);
   border-color: var(--line-strong);
   border-radius: 9px;
   background-color: #ffffff;
-  padding: 0.54rem 0.82rem;
+  padding: 0.52rem 0.82rem;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.form-control-sm,
+.form-select-sm {
+  font-size: 0.825rem;
+  padding: 0.38rem 0.7rem;
+  border-radius: 8px;
+}
+
+.form-control::placeholder {
+  color: var(--ink-faint);
 }
 
 .form-control:focus,
 .form-select:focus {
   border-color: var(--csui-blue);
-  box-shadow: 0 0 0 3px rgba(22, 50, 105, 0.12);
+  box-shadow: 0 0 0 3px rgba(22, 50, 105, 0.13);
+}
+
+.form-check-input:checked {
+  background-color: var(--csui-blue);
+  border-color: var(--csui-blue);
+}
+
+.form-check-input:focus {
+  border-color: var(--csui-blue);
+  box-shadow: 0 0 0 3px rgba(22, 50, 105, 0.15);
+}
+
+.form-range::-webkit-slider-thumb {
+  background-color: var(--csui-blue);
+}
+
+.form-range::-moz-range-thumb {
+  background-color: var(--csui-blue);
+}
+
+.dropdown-menu {
+  border: 1px solid var(--line-hairline) !important;
+  box-shadow: var(--shadow-dropdown) !important;
+  padding: 0.35rem;
+  font-size: 0.84rem;
+}
+
+.dropdown-item {
+  border-radius: 7px;
+  font-weight: 500;
+  color: var(--ink-primary);
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+  background-color: var(--bg-hover);
+  color: var(--csui-blue);
 }
 
 /* Segmented Role Switcher on Register Page */
@@ -831,25 +914,28 @@ h4,
    ========================================================================== */
 .table-ledger {
   margin-bottom: 0;
-  font-size: 0.875rem;
+  font-size: 0.865rem;
   border-color: var(--line-hairline);
 }
 
 .table-ledger thead th {
   background-color: var(--bg-subtle);
-  color: var(--ink-muted);
-  font-weight: 600;
-  font-size: 0.78rem;
+  color: var(--ink-faint);
+  font-weight: 700;
+  font-size: 0.71rem;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
   border-bottom: 1px solid var(--line-hairline);
   padding: 0.72rem 1.2rem;
   white-space: nowrap;
 }
 
 .table-ledger tbody td {
-  padding: 0.85rem 1.2rem;
+  padding: 0.82rem 1.2rem;
   vertical-align: middle;
   border-bottom: 1px solid var(--line-hairline);
   color: var(--ink-primary);
+  line-height: 1.45;
 }
 
 .table-ledger tbody tr:last-child td {
@@ -904,13 +990,13 @@ h4,
 
 .sr-score {
   display: inline-block;
-  min-width: 58px;
+  min-width: 60px;
   text-align: center;
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  font-size: 0.84rem;
-  padding: 0.22rem 0.6rem;
+  font-size: 0.8125rem;
+  padding: 0.22rem 0.58rem;
   border-radius: 7px;
   border: 1px solid transparent;
 }
@@ -1003,9 +1089,20 @@ h4,
   background-color: var(--csui-blue-soft);
   color: var(--csui-blue);
   border: 1px solid #d5e0f4;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
   font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.csui-code-chip:hover {
+  background-color: #e2eaf8;
+  border-color: #b7c8e8;
+}
+
+.csui-code-chip:active {
+  transform: scale(0.98);
 }
 
 /* Flash Alerts */

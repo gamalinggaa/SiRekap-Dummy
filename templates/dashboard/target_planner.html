@@ -13,7 +13,8 @@
 {% if not has_classes %}
   <div class="sr-panel">
     <div class="sr-panel-body py-5 text-center text-muted small">
-      Anda belum terdaftar pada kelas mata kuliah mana pun. Gabung kelas menggunakan kode kelas di Dashboard terlebih dahulu.
+      Anda belum terdaftar pada kelas mata kuliah mana pun.
+      <a href="{% url 'accounts:join_class' %}" class="fw-semibold text-decoration-none" style="color: var(--csui-blue);">Gabung kelas sekarang →</a>
     </div>
   </div>
 {% else %}
@@ -180,7 +181,7 @@
                   {% for g in plan.grades %}
                     <tr>
                       <td class="fw-medium">{{ g.assessment.title }}</td>
-                      <td><span class="sr-tag {{ g.assessment.type_badge_class }}">{{ g.assessment.assessment_type }}</span></td>
+                      <td><span class="sr-tag {{ g.assessment.type_badge_class }}">{{ g.assessment.get_assessment_type_display }}</span></td>
                       <td class="text-end sr-num text-muted">{{ g.assessment.weight|floatformat:0 }}%</td>
                       <td class="text-end sr-num fw-semibold">{{ g.score|floatformat:2 }}</td>
                     </tr>

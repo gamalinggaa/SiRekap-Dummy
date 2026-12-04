@@ -21,13 +21,18 @@
   function applyChartDefaults() {
     if (typeof Chart === "undefined") return;
     Chart.defaults.font.family = FONT_FAMILY;
-    Chart.defaults.font.size = 12;
+    Chart.defaults.font.size = 11.5;
+    Chart.defaults.font.weight = "500";
     Chart.defaults.color = TICK_COLOR;
-    Chart.defaults.plugins.tooltip.backgroundColor = "#163269";
+    Chart.defaults.plugins.tooltip.backgroundColor = "#111b2e";
     Chart.defaults.plugins.tooltip.titleColor = "#ffffff";
+    Chart.defaults.plugins.tooltip.titleFont = { family: FONT_FAMILY, size: 12, weight: "600" };
     Chart.defaults.plugins.tooltip.bodyColor = "#e2e8f0";
-    Chart.defaults.plugins.tooltip.padding = 10;
-    Chart.defaults.plugins.tooltip.cornerRadius = 8;
+    Chart.defaults.plugins.tooltip.bodyFont = { family: FONT_FAMILY, size: 11.5, weight: "500" };
+    Chart.defaults.plugins.tooltip.padding = 11;
+    Chart.defaults.plugins.tooltip.cornerRadius = 9;
+    Chart.defaults.plugins.tooltip.displayColors = true;
+    Chart.defaults.plugins.tooltip.boxPadding = 4;
   }
 
   function renderStudentCharts() {

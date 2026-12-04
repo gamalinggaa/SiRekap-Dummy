@@ -45,7 +45,7 @@
   </div>
   <div class="sr-metric-cell">
     <div class="sr-metric-label">Tertinggi</div>
-    <div class="sr-metric-value" style="color: var(--status-success-fg);">{% if summary.max_score is not None %}{{ summary.max_score|floatformat:2 }}{% else %}—{% endif %}</div>
+    <div class="sr-metric-value" style="color: var(--status-green-fg);">{% if summary.max_score is not None %}{{ summary.max_score|floatformat:2 }}{% else %}—{% endif %}</div>
   </div>
   <div class="sr-metric-cell">
     <div class="sr-metric-label">Terendah</div>
@@ -78,7 +78,7 @@
               </td>
               <td>{{ g.assessment.course_class.class_name }}</td>
               <td class="fw-medium">{{ g.assessment.title }}</td>
-              <td><span class="sr-tag {{ g.assessment.type_badge_class }}">{{ g.assessment.assessment_type }}</span></td>
+              <td><span class="sr-tag {{ g.assessment.type_badge_class }}">{{ g.assessment.get_assessment_type_display }}</span></td>
               <td class="text-end sr-num"><span class="sr-score {{ g.score_badge_class }}">{{ g.score|floatformat:2 }}</span></td>
               <td class="text-center fw-semibold">{{ g.letter_grade }}</td>
               <td class="small text-muted">{{ g.notes|default:"—" }}</td>
