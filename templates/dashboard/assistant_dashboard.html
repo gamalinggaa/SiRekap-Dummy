@@ -4,145 +4,159 @@
 {% block title %}Beranda Asisten — SiRekap{% endblock %}
 
 {% block content %}
-<div class="sr-page-header">
-  <div>
-    <h1 class="sr-page-title">Halo, {{ user.first_name|default:user.display_name }}</h1>
-    <div class="sr-meta-row">
-      <span class="sr-meta-chip"><i class="bi bi-easel2" aria-hidden="true"></i>Asisten Dosen</span>
-      {% if user.npm %}
-        <span class="sr-meta-chip"><i class="bi bi-person-badge" aria-hidden="true"></i><span class="sr-mono" translate="no">{{ user.npm }}</span></span>
-      {% endif %}
-      <span class="sr-meta-chip"><i class="bi bi-collection" aria-hidden="true"></i>{{ assigned_classes|length }} Kelas Diampu</span>
-    </div>
-  </div>
-
-  <div class="d-flex flex-wrap align-items-center gap-2">
-    <form method="get" class="d-flex flex-wrap align-items-center gap-2">
-      {% if available_semesters|length > 1 %}
-        <label for="assistantSemesterFilter" class="visually-hidden">Filter semester</label>
-        <select id="assistantSemesterFilter" name="semester" class="form-select form-select-sm" style="min-width: 155px;" data-auto-submit>
-          <option value="">Semua Semester</option>
-          {% for sem in available_semesters %}
-            <option value="{{ sem }}" {% if selected_semester == sem %}selected{% endif %}>{{ sem }}</option>
-          {% endfor %}
-        </select>
-      {% endif %}
-      <label for="assistantClassFilter" class="visually-hidden">Filter kelas</label>
-      <select id="assistantClassFilter" name="course_class" class="form-select form-select-sm" style="min-width: 195px;" data-auto-submit>
-        <option value="">Semua Kelas ({{ assigned_classes|length }})</option>
-        {% for cls in assigned_classes %}
-          <option value="{{ cls.id }}" {% if selected_class_id == cls.id %}selected{% endif %}>
-            {{ cls.class_name }} — {{ cls.name }}
-          </option>
-        {% endfor %}
-      </select>
-    </form>
-    <a href="{% url 'dashboard:import_grades_excel' %}" class="btn btn-sr-secondary btn-sm">
-      <i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i>Impor Nilai
-    </a>
-    <a href="{% url 'grades:assistant_classes' %}" class="btn btn-sr-primary btn-sm">
-      <i class="bi bi-sliders2 me-1" aria-hidden="true"></i>Kelola Kuis &amp; Nilai
-    </a>
-  </div>
-</div>
-
-<!-- Row 1: CS UI Assistant Score Hero + 3-Column Teaching Metrics -->
-<div class="row g-4 mb-4">
-  <div class="col-lg-5">
-    <section class="csui-highlight-card h-100 d-flex flex-column justify-content-between">
-      <div class="d-flex justify-content-between align-items-center gap-2">
-        <span class="small fw-semibold text-muted">Rata-Rata Kelas Diampu</span>
+<!-- Flagship Fasilkom UI Hero Banner (Asisten Dosen) -->
+<section class="csui-hero-banner" aria-label="Ringkasan pengajaran asisten dosen">
+  <div class="csui-hero-glow" aria-hidden="true"></div>
+  <div class="csui-hero-inner">
+    <div class="csui-hero-topbar">
+      <div class="csui-hero-kicker">
+        <span class="csui-hero-dot" aria-hidden="true"></span>
+        <span>Beranda Asisten Dosen</span>
         {% if selected_semester %}
-          <span class="sr-tag sr-tag-blue">{{ selected_semester }}</span>
-        {% else %}
-          <span class="sr-tag sr-tag-neutral sr-num">{{ stats.total_grades }} Entri</span>
+          <span class="opacity-50">/</span>
+          <span>{{ selected_semester }}</span>
         {% endif %}
       </div>
 
-      <div class="d-flex align-items-center gap-4 my-3">
-        <div class="sr-ring-box">
-          <svg class="sr-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
-            <defs>
-              <linearGradient id="csuiAsstRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#163269"></stop>
-                <stop offset="100%" stop-color="#274c94"></stop>
-              </linearGradient>
-            </defs>
-            <circle class="sr-ring-track" cx="60" cy="60" r="50"></circle>
-            <circle
-              class="sr-ring-progress"
-              cx="60"
-              cy="60"
-              r="50"
-              stroke="url(#csuiAsstRingGrad)"
-              data-ring-score="{% if stats.avg_score is not None %}{{ stats.avg_score|stringformat:'0.2f' }}{% else %}0{% endif %}"
-            ></circle>
-          </svg>
-          <div class="sr-ring-center">
-            <span class="sr-ring-grade">{{ stats.letter_grade }}</span>
-            <span class="sr-ring-caption">Rata Kelas</span>
-          </div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <form method="get" class="d-flex flex-wrap align-items-center gap-2">
+          {% if available_semesters|length > 1 %}
+            <label for="assistantSemesterFilter" class="visually-hidden">Filter semester</label>
+            <select id="assistantSemesterFilter" name="semester" class="form-select form-select-sm csui-hero-select" style="min-width: 150px;" data-auto-submit>
+              <option value="">Semua Semester</option>
+              {% for sem in available_semesters %}
+                <option value="{{ sem }}" {% if selected_semester == sem %}selected{% endif %}>{{ sem }}</option>
+              {% endfor %}
+            </select>
+          {% endif %}
+          <label for="assistantClassFilter" class="visually-hidden">Filter kelas</label>
+          <select id="assistantClassFilter" name="course_class" class="form-select form-select-sm csui-hero-select" style="min-width: 185px;" data-auto-submit>
+            <option value="">Semua Kelas ({{ assigned_classes|length }})</option>
+            {% for cls in assigned_classes %}
+              <option value="{{ cls.id }}" {% if selected_class_id == cls.id %}selected{% endif %}>
+                {{ cls.class_name }} — {{ cls.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </form>
+
+        <a href="{% url 'dashboard:import_grades_excel' %}" class="btn btn-hero-ghost btn-sm">
+          <i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i>Impor Nilai
+        </a>
+        <a href="{% url 'grades:assistant_classes' %}" class="btn btn-hero-light btn-sm">
+          <i class="bi bi-sliders2 me-1" aria-hidden="true"></i>Kelola Kuis &amp; Nilai
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <h1 class="csui-hero-title">Halo, {{ user.first_name|default:user.display_name }}</h1>
+        <div class="csui-hero-chips">
+          <span class="csui-hero-chip"><i class="bi bi-easel2" aria-hidden="true"></i>Asisten Dosen</span>
+          {% if user.npm %}
+            <span class="csui-hero-chip"><i class="bi bi-person-badge" aria-hidden="true"></i><span class="sr-mono" translate="no">{{ user.npm }}</span></span>
+          {% endif %}
+          <span class="csui-hero-chip"><i class="bi bi-collection" aria-hidden="true"></i>{{ assigned_classes|length }} Kelas Diampu</span>
         </div>
 
-        <div class="min-w-0">
-          <div class="sr-display fw-bold sr-num" style="font-size: 2.35rem; line-height: 1.05; color: var(--csui-blue);">
-            {% if stats.avg_score is not None %}{{ stats.avg_score|floatformat:2 }}{% else %}—{% endif %}
+        <div class="csui-hero-mini-grid">
+          <div class="csui-hero-mini-tile">
+            <div class="csui-hero-mini-label">Median Kelas</div>
+            <div class="csui-hero-mini-val">{% if stats.median_score is not None %}{{ stats.median_score|floatformat:2 }}{% else %}—{% endif %}</div>
           </div>
-          <div class="small text-muted mt-1">Skala 0–100 · Akumulasi nilai</div>
-          {% if stats.min_score is not None %}
-            <div class="mt-2">
-              <span class="csui-delta-pill csui-delta-pos">
-                Rentang {{ stats.min_score|floatformat:0 }}–{{ stats.max_score|floatformat:0 }}
-              </span>
-            </div>
-          {% endif %}
+          <div class="csui-hero-mini-tile">
+            <div class="csui-hero-mini-label">Rentang Skor</div>
+            <div class="csui-hero-mini-val">{% if stats.min_score is not None %}{{ stats.min_score|floatformat:0 }}–{{ stats.max_score|floatformat:0 }}{% else %}—{% endif %}</div>
+          </div>
+          <div class="csui-hero-mini-tile">
+            <div class="csui-hero-mini-label">Entri Nilai</div>
+            <div class="csui-hero-mini-val">{{ stats.total_grades }}</div>
+          </div>
         </div>
       </div>
 
-      <div class="csui-hero-footer">
-        <div>
-          <div class="csui-hero-stat-label">Median</div>
-          <div class="csui-hero-stat-val">{% if stats.median_score is not None %}{{ stats.median_score|floatformat:2 }}{% else %}—{% endif %}</div>
+      <div class="col-lg-5">
+        <div class="csui-hero-score-box">
+          <div class="sr-ring-box">
+            <svg class="sr-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <linearGradient id="csuiAsstGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fde047"></stop>
+                  <stop offset="100%" stop-color="#f5b700"></stop>
+                </linearGradient>
+              </defs>
+              <circle class="csui-hero-ring-track" cx="60" cy="60" r="50"></circle>
+              <circle
+                class="csui-hero-ring-progress"
+                cx="60"
+                cy="60"
+                r="50"
+                stroke="url(#csuiAsstGoldGrad)"
+                data-ring-score="{% if stats.avg_score is not None %}{{ stats.avg_score|stringformat:'0.2f' }}{% else %}0{% endif %}"
+              ></circle>
+            </svg>
+            <div class="sr-ring-center">
+              <span class="csui-hero-ring-grade">{{ stats.letter_grade }}</span>
+              <span class="csui-hero-ring-caption">Rata Kelas</span>
+            </div>
+          </div>
+
+          <div class="min-w-0">
+            <div class="small" style="color: rgba(255, 255, 255, 0.74);">Rata-Rata Kelas Diampu</div>
+            <div class="csui-hero-score-num mt-1">
+              {% if stats.avg_score is not None %}{{ stats.avg_score|floatformat:2 }}{% else %}—{% endif %}
+            </div>
+            <div class="small mt-2" style="color: rgba(255, 255, 255, 0.72);">
+              Skala 0–100 · {{ stats.total_assessments }} komponen penilaian
+            </div>
+          </div>
         </div>
-        <div>
-          <div class="csui-hero-stat-label">Tertinggi</div>
-          <div class="csui-hero-stat-val">{% if stats.max_score is not None %}{{ stats.max_score|floatformat:1 }}{% else %}—{% endif %}</div>
-        </div>
-        <div>
-          <div class="csui-hero-stat-label">Terendah</div>
-          <div class="csui-hero-stat-val">{% if stats.min_score is not None %}{{ stats.min_score|floatformat:1 }}{% else %}—{% endif %}</div>
-        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Row 1: Elevated Bento KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <section class="csui-bento-card">
+      <div class="sr-kpi-head">
+        <span class="sr-kpi-label">Kelas Diampu</span>
+        <span class="sr-kpi-icon sr-kpi-icon-blue" aria-hidden="true"><i class="bi bi-easel2"></i></span>
+      </div>
+      <div class="sr-kpi-num my-2">{{ stats.total_classes }}</div>
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="sr-kpi-sub mt-0">Penugasan aktif Anda</span>
+        <a href="{% url 'grades:assistant_classes' %}" class="csui-bento-link mt-0">Kelola Kelas <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
       </div>
     </section>
   </div>
 
-  <div class="col-lg-7">
-    <section class="sr-stat-group" aria-label="Ringkasan pengajaran">
-      <div class="sr-stat-col">
-        <div class="sr-kpi-head">
-          <span class="sr-kpi-label">Kelas Diampu</span>
-          <span class="sr-kpi-icon sr-kpi-icon-blue" aria-hidden="true"><i class="bi bi-easel2"></i></span>
-        </div>
-        <div class="sr-kpi-num my-2">{{ stats.total_classes }}</div>
-        <div class="sr-kpi-sub">Penugasan aktif Anda</div>
+  <div class="col-md-4">
+    <section class="csui-bento-card">
+      <div class="sr-kpi-head">
+        <span class="sr-kpi-label">Mahasiswa Terdaftar</span>
+        <span class="sr-kpi-icon sr-kpi-icon-green" aria-hidden="true"><i class="bi bi-people"></i></span>
       </div>
-
-      <div class="sr-stat-col">
-        <div class="sr-kpi-head">
-          <span class="sr-kpi-label">Mahasiswa</span>
-          <span class="sr-kpi-icon sr-kpi-icon-green" aria-hidden="true"><i class="bi bi-people"></i></span>
-        </div>
-        <div class="sr-kpi-num my-2">{{ stats.total_students }}</div>
-        <div class="sr-kpi-sub">Peserta terdaftar unik</div>
+      <div class="sr-kpi-num my-2">{{ stats.total_students }}</div>
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="sr-kpi-sub mt-0">Peserta unik pada kelas</span>
+        <a href="{% url 'grades:grade_list' %}" class="csui-bento-link mt-0">Daftar Nilai <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
       </div>
+    </section>
+  </div>
 
-      <div class="sr-stat-col">
-        <div class="sr-kpi-head">
-          <span class="sr-kpi-label">Komponen Nilai</span>
-          <span class="sr-kpi-icon sr-kpi-icon-amber" aria-hidden="true"><i class="bi bi-clipboard2-data"></i></span>
-        </div>
-        <div class="sr-kpi-num my-2">{{ stats.total_assessments }}</div>
-        <div class="sr-kpi-sub">Kuis, UTS, UAS, Tugas</div>
+  <div class="col-md-4">
+    <section class="csui-bento-card">
+      <div class="sr-kpi-head">
+        <span class="sr-kpi-label">Komponen Penilaian</span>
+        <span class="sr-kpi-icon sr-kpi-icon-amber" aria-hidden="true"><i class="bi bi-clipboard2-data"></i></span>
+      </div>
+      <div class="sr-kpi-num my-2">{{ stats.total_assessments }}</div>
+      <div class="d-flex justify-content-between align-items-center">
+        <span class="sr-kpi-sub mt-0">Kuis, UTS, UAS, Tugas</span>
+        <a href="{% url 'dashboard:import_grades_excel' %}" class="csui-bento-link mt-0">Impor Nilai <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
       </div>
     </section>
   </div>
@@ -155,7 +169,7 @@
       <div class="sr-panel-header">
         <div>
           <h2 class="sr-section-title">Rata-Rata Nilai per Komponen</h2>
-          <p class="sr-section-sub">Perbandingan capaian kelas pada setiap komponen penilaian.</p>
+          <p class="sr-section-sub">Perbandingan capaian kelas pada setiap kuis, ujian, dan tugas.</p>
         </div>
       </div>
       <div class="sr-panel-body">
@@ -196,7 +210,7 @@
   <div class="sr-panel-header">
     <div>
       <h2 class="sr-section-title">Kelas yang Anda Ampu</h2>
-      <p class="sr-section-sub">Kelola komponen penilaian, roster NPM, dan ekspor rekap Excel kelas.</p>
+      <p class="sr-section-sub">Kelola komponen penilaian, roster SATU UI / SLCM, dan ekspor rekap Excel kelas.</p>
     </div>
     <a href="{% url 'grades:grade_list' %}" class="btn btn-sr-secondary btn-sm">Cari Nilai Mahasiswa</a>
   </div>
@@ -258,5 +272,5 @@
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="{% static 'js/charts.js' %}?v=2"></script>
+<script src="{% static 'js/charts.js' %}?v=3"></script>
 {% endblock %}

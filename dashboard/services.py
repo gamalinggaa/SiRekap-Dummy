@@ -208,6 +208,9 @@ def compute_student_dashboard_data(
         reverse=True,
     )[:8]
 
+    quiz_avg = round(sum(quiz_scores) / len(quiz_scores), 2) if quiz_scores else None
+    exam_avg = round(sum(exam_scores) / len(exam_scores), 2) if exam_scores else None
+
     return {
         "enrolled_classes": enrolled_classes,
         "available_semesters": available_semesters,
@@ -220,8 +223,14 @@ def compute_student_dashboard_data(
             "avg_score": avg_score,
             "letter_grade": _letter_from_score(avg_score),
             "median_score": median_score,
-            "quiz_avg": round(sum(quiz_scores) / len(quiz_scores), 2) if quiz_scores else None,
-            "exam_avg": round(sum(exam_scores) / len(exam_scores), 2) if exam_scores else None,
+            "quiz_avg": quiz_avg,
+            "quiz_letter": _letter_from_score(quiz_avg),
+            "quiz_badge_class": _score_tag_class(quiz_avg),
+            "quiz_count": len(quiz_scores),
+            "exam_avg": exam_avg,
+            "exam_letter": _letter_from_score(exam_avg),
+            "exam_badge_class": _score_tag_class(exam_avg),
+            "exam_count": len(exam_scores),
             "highest_grade": highest_grade,
             "lowest_grade": lowest_grade,
             "total_grades": len(grades),

@@ -40,6 +40,59 @@
     return val.toFixed(2).replace(".", ",");
   }
 
+  // Subtle horizontal reference line at y = 85 ("Batas A") for score charts
+  const threshold85Plugin = {
+    id: "csuiThreshold85",
+    afterDatasetsDraw: function (chart) {
+      const yScale = chart.scales && chart.scales.y;
+      const area = chart.chartArea;
+      if (!yScale || !area) return;
+      const yPos = yScale.getPixelForValue(85);
+      if (yPos < area.top || yPos > area.bottom) return;
+
+      const ctx = chart.ctx;
+      ctx.save();
+      ctx.beginPath();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "rgba(214, 27, 35, 0.42)";
+      ctx.lineWidth = 1.25;
+      ctx.moveTo(area.left, yPos);
+      ctx.lineTo(area.right, yPos);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.font = "600 10.5px " + FONT_FAMILY;
+      ctx.fillStyle = "rgba(185, 28, 28, 0.85)";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "bottom";
+      ctx.fillText("Batas A (85)", area.right - 4, yPos - 4);
+      ctx.restore();
+    },
+  };
+
+  // Center total label inside assistant doughnut distribution chart
+  const doughnutCenterPlugin = {
+    id: "csuiDoughnutCenter",
+    afterDraw: function (chart) {
+      const total = chart.options && chart.options.plugins && chart.options.plugins.csuiCenterTotal;
+      if (typeof total !== "number" || !chart.chartArea) return;
+      const area = chart.chartArea;
+      const cx = (area.left + area.right) / 2;
+      const cy = (area.top + area.bottom) / 2;
+      const ctx = chart.ctx;
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "800 22px " + FONT_FAMILY;
+      ctx.fillStyle = "#163269";
+      ctx.fillText(String(total), cx, cy - 7);
+      ctx.font = "500 11px " + FONT_FAMILY;
+      ctx.fillStyle = "#526079";
+      ctx.fillText("Entri Nilai", cx, cy + 13);
+      ctx.restore();
+    },
+  };
+
   function renderStudentCharts() {
     const payload = readJsonScript("student-chart-data");
     if (!payload || typeof Chart === "undefined") return;
@@ -53,6 +106,7 @@
 
       new Chart(trendCanvas, {
         type: "line",
+        plugins: [threshold85Plugin],
         data: {
           labels: payload.trend.labels,
           datasets: [
@@ -132,6 +186,7 @@
       const gradedCounts = payload.assessments.gradedCounts || [];
       new Chart(avgCanvas, {
         type: "bar",
+        plugins: [threshold85Plugin],
         data: {
           labels: payload.assessments.labels,
           datasets: [
@@ -186,6 +241,7 @@
     if (distCanvas && totalDist > 0) {
       new Chart(distCanvas, {
         type: "doughnut",
+        plugins: [doughnutCenterPlugin],
         data: {
           labels: payload.distribution.labels,
           datasets: [
@@ -206,8 +262,9 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: "66%",
+          cutout: "68%",
           plugins: {
+            csuiCenterTotal: totalDist,
             legend: {
               position: "bottom",
               labels: { boxWidth: 10, padding: 12, usePointStyle: true },

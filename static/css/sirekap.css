@@ -1328,6 +1328,350 @@ h4,
   }
 }
 
+  /* ==========================================================================
+     Flagship Fasilkom UI Beranda Hero Banner & Elevated Bento KPI Cards
+     ========================================================================== */
+.csui-hero-banner {
+  position: relative;
+  border-radius: 20px;
+  padding: 1.75rem 2rem 1.85rem;
+  color: #ffffff;
+  background: linear-gradient(135deg, #0f2450 0%, #163269 52%, #1f448a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 40px -22px rgba(15, 36, 80, 0.55), 0 4px 12px -4px rgba(15, 36, 80, 0.22);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.csui-hero-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.csui-hero-banner::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--csui-gold) 0%, var(--csui-gold) 32%, var(--csui-red) 32%, var(--csui-red) 100%);
+  pointer-events: none;
+}
+
+.csui-hero-glow {
+  position: absolute;
+  top: -90px;
+  right: -60px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 183, 0, 0.16) 0%, rgba(39, 76, 148, 0.08) 48%, rgba(22, 50, 105, 0) 72%);
+  pointer-events: none;
+}
+
+.csui-hero-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.csui-hero-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.35rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.csui-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.csui-hero-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--csui-gold);
+  box-shadow: 0 0 0 3px rgba(245, 183, 0, 0.22);
+}
+
+.csui-hero-title {
+  font-size: clamp(1.5rem, 1.25rem + 0.9vw, 1.95rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+  color: #ffffff;
+  margin: 0;
+}
+
+.csui-hero-sub {
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.78);
+  margin: 0.35rem 0 0;
+  max-width: 56ch;
+}
+
+.csui-hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+
+.csui-hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.24rem 0.68rem;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.77rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.94);
+  line-height: 1.35;
+}
+
+.csui-hero-chip i {
+  font-size: 0.74rem;
+  color: var(--csui-gold);
+}
+
+.csui-hero-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-top: 1.35rem;
+}
+
+.csui-hero-mini-tile {
+  padding: 0.72rem 0.9rem;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.csui-hero-mini-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.csui-hero-mini-val {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-top: 0.12rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Frosted Standing Score Panel on right side of Hero Banner */
+.csui-hero-score-box {
+  background-color: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  padding: 1.25rem 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  height: 100%;
+}
+
+.csui-hero-ring-track {
+  fill: rgba(15, 36, 80, 0.28);
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 8.5;
+}
+
+.csui-hero-ring-progress {
+  fill: none;
+  stroke: var(--csui-gold);
+  stroke-width: 8.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.85s var(--ease-out);
+}
+
+.csui-hero-ring-grade {
+  font-family: var(--font-sans);
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.csui-hero-ring-caption {
+  font-size: 0.69rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.74);
+  margin-top: 3px;
+}
+
+.csui-hero-score-num {
+  font-size: clamp(2.1rem, 1.85rem + 0.8vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.csui-hero-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.55rem;
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.csui-hero-delta-pos {
+  background-color: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(110, 231, 183, 0.38);
+  color: #a7f3d0;
+}
+
+.csui-hero-delta-neg {
+  background-color: rgba(239, 68, 68, 0.22);
+  border: 1px solid rgba(252, 165, 165, 0.38);
+  color: #fecaca;
+}
+
+/* Controls inside Hero Banner */
+.csui-hero-select {
+  background-color: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.38rem 2rem 0.38rem 0.75rem;
+  border-radius: 8px;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+.csui-hero-select:focus {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
+}
+
+.csui-hero-select option {
+  color: var(--ink-primary);
+  background-color: #ffffff;
+}
+
+.btn-hero-ghost {
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.btn-hero-ghost:hover,
+.btn-hero-ghost:focus-visible {
+  background-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #ffffff;
+}
+
+.btn-hero-light {
+  background-color: #ffffff;
+  border: 1px solid #ffffff;
+  color: var(--csui-blue);
+}
+
+.btn-hero-light:hover,
+.btn-hero-light:focus-visible {
+  background-color: #eef3fc;
+  border-color: #eef3fc;
+  color: var(--csui-blue-hover);
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.35);
+}
+
+/* Elevated Bento KPI Cards (Separate Airy Cards below Hero) */
+.csui-bento-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--line-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 1.3rem 1.4rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.csui-bento-card:hover {
+  border-color: #cdd9ee;
+  box-shadow: var(--shadow-hover);
+}
+
+.csui-bento-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: var(--csui-blue);
+  text-decoration: none;
+  margin-top: 0.45rem;
+}
+
+.csui-bento-link:hover {
+  color: var(--csui-blue-hover);
+  text-decoration: underline;
+}
+
+.csui-bento-range {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.48rem 0.72rem;
+  border-radius: 9px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--line-hairline);
+  font-size: 0.78rem;
+  margin-top: 0.7rem;
+}
+
+@media (max-width: 767.98px) {
+  .csui-hero-banner {
+    padding: 1.35rem 1.25rem 1.45rem;
+    border-radius: 16px;
+  }
+  .csui-hero-score-box {
+    flex-direction: row;
+    padding: 1.05rem 1.1rem;
+    gap: 1rem;
+  }
+  .csui-hero-mini-grid {
+    gap: 0.5rem;
+  }
+  .csui-hero-mini-tile {
+    padding: 0.6rem 0.7rem;
+  }
+}
+
 /* ==========================================================================
    Beranda Interactive Course List & Target Nilai Simulator Components
    ========================================================================== */
