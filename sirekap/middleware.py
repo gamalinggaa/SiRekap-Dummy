@@ -31,7 +31,7 @@ class SecurityHeadersMiddleware:
                 "connect-src 'self'",
                 "object-src 'none'",
                 "base-uri 'self'",
-                f"form-action 'self' {cas_origin}",
+                f"form-action 'self' https://accounts.google.com {cas_origin}",
                 "frame-ancestors 'none'",
             ]
             response.setdefault("Content-Security-Policy", "; ".join(csp_directives))

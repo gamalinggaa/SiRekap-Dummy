@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Daftar Akun — SiRekap Fasilkom UI{% endblock %}
+{% block body_class %}sr-auth-body{% endblock %}
+
+{% block auth_content %}
+<div class="sr-auth-center" data-enter>
+  <div class="sr-auth-card sr-auth-card-wide">
+    <div class="d-flex flex-column align-items-center text-center mb-4">
+      <img src="{% static 'img/fasilkom-ui-color.png' %}" alt="Fakultas Ilmu Komputer Universitas Indonesia" class="sr-fasilkom-logo-light mb-3">
+      <h1 class="h4 fw-bold mb-1">Buat akun SiRekap</h1>
+      <p class="small text-muted mb-0">Daftar sebagai mahasiswa atau gunakan akun Google Anda</p>
+    </div>
+
+    <a href="{% url 'accounts:google_login' %}" class="btn btn-sr-google btn-lg w-100 mb-3">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+      </svg>
+      <span>Daftar dengan Google</span>
+    </a>
+
+    <div class="d-flex align-items-center gap-3 my-3">
+      <hr class="flex-grow-1 m-0" style="border-color: var(--line-hairline);">
+      <span class="small text-muted">atau isi formulir</span>
+      <hr class="flex-grow-1 m-0" style="border-color: var(--line-hairline);">
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="sr-alert sr-alert-danger" role="alert">
+          <span>{{ form.non_field_errors|join:", " }}</span>
+        </div>
+      {% endif %}
+
+      <div class="mb-3">
+        <label for="{{ form.full_name.id_for_label }}" class="form-label">{{ form.full_name.label }}</label>
+        {{ form.full_name }}
+        {% if form.full_name.errors %}<div class="text-danger small mt-1">{{ form.full_name.errors|join:", " }}</div>{% endif %}
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+          <label for="{{ form.username.id_for_label }}" class="form-label">{{ form.username.label }}</label>
+          {{ form.username }}
+          {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="col-sm-6">
+          <label for="{{ form.npm.id_for_label }}" class="form-label">{{ form.npm.label }}</label>
+          {{ form.npm }}
+          {% if form.npm.errors %}<div class="text-danger small mt-1">{{ form.npm.errors|join:", " }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+          <label for="{{ form.email.id_for_label }}" class="form-label">{{ form.email.label }}</label>
+          {{ form.email }}
+          {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="col-sm-6">
+          <label for="{{ form.program_studi.id_for_label }}" class="form-label">{{ form.program_studi.label }}</label>
+          {{ form.program_studi }}
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6">
+          <label for="{{ form.password1.id_for_label }}" class="form-label">{{ form.password1.label }}</label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}<div class="text-danger small mt-1">{{ form.password1.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="col-sm-6">
+          <label for="{{ form.password2.id_for_label }}" class="form-label">{{ form.password2.label }}</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}<div class="text-danger small mt-1">{{ form.password2.errors|join:", " }}</div>{% endif %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-sr-primary btn-lg w-100">Buat akun</button>
+    </form>
+
+    <div class="text-center mt-4 pt-3 border-top small text-muted">
+      Sudah punya akun?
+      <a href="{% url 'accounts:login' %}" class="fw-semibold text-decoration-none" style="color: var(--ink-primary);">Masuk</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

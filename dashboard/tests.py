@@ -246,7 +246,7 @@ class IntegratedAdminPanelTests(TestCase):
     def test_admin_login_redirects_to_integrated_admin_panel(self):
         resp = self.client.post(
             reverse("accounts:login"),
-            {"username": "admin_panel", "password": "Password123!"},
+            {"identifier": "admin_panel", "password": "Password123!"},
             follow=True,
         )
         self.assertRedirects(resp, reverse("dashboard:admin_overview"))

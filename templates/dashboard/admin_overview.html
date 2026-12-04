@@ -5,34 +5,26 @@
 {% block content %}
 <div class="sr-page-header">
   <div>
-    <h1 class="sr-page-title">Panel kontrol SiRekap</h1>
-    <p class="sr-page-subtitle">Kelola pengguna, peran akademik, kelas mata kuliah, dan audit nilai langsung dari satu tempat.</p>
+    <h1 class="sr-page-title">Panel admin</h1>
+    <p class="sr-page-subtitle">Kelola pengguna, peran akademik, dan kelas mata kuliah dari satu tempat.</p>
   </div>
   <div class="d-flex flex-wrap gap-2">
-    <a href="{% url 'dashboard:admin_user_create' %}" class="btn btn-sr-secondary btn-sm">
-      <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Tambah pengguna
-    </a>
-    <a href="{% url 'dashboard:admin_class_create' %}" class="btn btn-sr-makara btn-sm">
-      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Buat kelas baru
-    </a>
+    <a href="{% url 'dashboard:admin_user_create' %}" class="btn btn-sr-secondary btn-sm">Tambah pengguna</a>
+    <a href="{% url 'dashboard:admin_class_create' %}" class="btn btn-sr-makara btn-sm">Buat kelas baru</a>
   </div>
 </div>
 
-<!-- Asymmetric Bento Top Row -->
-<div class="row g-3 mb-4">
+<!-- Row 1: Calm 2-Panel Top -->
+<div class="row g-4 mb-4">
   <div class="col-lg-5">
     <section class="sr-bento-obsidian h-100 d-flex flex-column justify-content-between">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <span class="small fw-medium" style="color: #94a3b8;">Populasi akun aktif</span>
-        <span class="sr-tag sr-tag-dark-gold">Panel Admin Terintegrasi</span>
-      </div>
-      <div>
-        <div class="sr-display fw-bold text-white sr-num" style="font-size: 2.6rem; line-height: 1.05;">
+      <div class="small" style="color: #94a3b8;">Total pengguna terdaftar</div>
+      <div class="my-2">
+        <div class="sr-display fw-bold text-white sr-num" style="font-size: 2.5rem; line-height: 1.05;">
           {{ metrics.total_users }}
         </div>
-        <div class="small mt-1" style="color: #94a3b8;">Total pengguna terdaftar di database SiRekap</div>
       </div>
-      <div class="row g-2 pt-3 mt-4" style="border-top: 1px solid rgba(255,255,255,0.1);">
+      <div class="row g-2 pt-3 mt-2" style="border-top: 1px solid rgba(255,255,255,0.1);">
         <div class="col-4">
           <div class="small" style="color: #94a3b8;">Mahasiswa</div>
           <div class="sr-display fw-bold text-white sr-num fs-5">{{ metrics.total_students }}</div>
@@ -50,61 +42,30 @@
   </div>
 
   <div class="col-lg-7">
-    <div class="row g-3 h-100">
-      <div class="col-sm-6">
-        <a href="{% url 'dashboard:admin_classes' %}" class="sr-bento-tile h-100 d-flex flex-column justify-content-between">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="sr-kpi-label">Kelas mata kuliah</span>
-            <span class="sr-tag sr-tag-blue">Semester aktif</span>
-          </div>
-          <div class="sr-kpi-num">{{ metrics.total_classes }}</div>
-          <div class="sr-kpi-sub">Atur asisten pengampu &amp; daftar peserta</div>
-        </a>
+    <section class="sr-stat-group" aria-label="Ringkasan sistem">
+      <div class="sr-stat-col">
+        <span class="sr-kpi-label">Kelas aktif</span>
+        <div class="sr-kpi-num mt-2">{{ metrics.total_classes }}</div>
+        <a href="{% url 'dashboard:admin_classes' %}" class="sr-kpi-sub text-decoration-none fw-medium" style="color: var(--teal-hover);">Atur kelas →</a>
       </div>
-      <div class="col-sm-6">
-        <a href="{% url 'dashboard:admin_grades' %}" class="sr-bento-tile h-100 d-flex flex-column justify-content-between">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="sr-kpi-label">Komponen penilaian</span>
-            <span class="sr-tag sr-tag-amber">Kuis · UTS · UAS</span>
-          </div>
-          <div class="sr-kpi-num">{{ metrics.total_assessments }}</div>
-          <div class="sr-kpi-sub">Seluruh komponen lintas kelas</div>
-        </a>
+      <div class="sr-stat-col">
+        <span class="sr-kpi-label">Komponen nilai</span>
+        <div class="sr-kpi-num mt-2">{{ metrics.total_assessments }}</div>
+        <div class="sr-kpi-sub">Kuis, UTS, UAS, Tugas</div>
       </div>
-      <div class="col-sm-6">
-        <a href="{% url 'dashboard:admin_grades' %}" class="sr-bento-tile h-100 d-flex flex-column justify-content-between">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="sr-kpi-label">Entri nilai tersimpan</span>
-            <span class="sr-tag sr-tag-green">Valid 0–100</span>
-          </div>
-          <div class="sr-kpi-num">{{ metrics.total_grades }}</div>
-          <div class="sr-kpi-sub">Tercatat lengkap dengan audit log</div>
-        </a>
+      <div class="sr-stat-col">
+        <span class="sr-kpi-label">Entri nilai</span>
+        <div class="sr-kpi-num mt-2">{{ metrics.total_grades }}</div>
+        <a href="{% url 'dashboard:admin_grades' %}" class="sr-kpi-sub text-decoration-none fw-medium" style="color: var(--teal-hover);">Pantau nilai →</a>
       </div>
-      <div class="col-sm-6">
-        <a href="{% url 'dashboard:admin_users' %}" class="sr-bento-tile h-100 d-flex flex-column justify-content-between">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="sr-kpi-label">Manajemen pengguna</span>
-            <span class="sr-tag sr-tag-neutral">RBAC</span>
-          </div>
-          <div class="fw-semibold" style="font-family: 'Outfit', sans-serif; font-size: 1.15rem;">Atur peran &amp; SSO UI</div>
-          <div class="d-flex justify-content-between align-items-center sr-kpi-sub mt-2">
-            <span>Kelola akun</span>
-            <span class="fw-semibold" style="color: var(--teal-hover);">Buka <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
-          </div>
-        </a>
-      </div>
-    </div>
+    </section>
   </div>
 </div>
 
-<!-- Classes Overview Table -->
-<section class="sr-panel mb-4">
+<!-- Row 2: Active Classes -->
+<section class="sr-panel">
   <div class="sr-panel-header">
-    <div>
-      <h2 class="sr-section-title">Kelas aktif</h2>
-      <p class="sr-section-sub">Kelola penugasan asisten dosen, pendaftaran mahasiswa, atau unduh rekap Excel.</p>
-    </div>
+    <h2 class="sr-section-title">Kelas aktif</h2>
     <a href="{% url 'dashboard:admin_classes' %}" class="btn btn-sr-secondary btn-sm">Kelola semua kelas</a>
   </div>
   {% if classes %}
@@ -113,7 +74,6 @@
         <thead>
           <tr>
             <th>Kelas</th>
-            <th>Semester &amp; Dosen</th>
             <th class="text-end sr-num">Asisten</th>
             <th class="text-end sr-num">Mahasiswa</th>
             <th class="text-end sr-num">Komponen</th>
@@ -126,11 +86,7 @@
             <tr>
               <td>
                 <div class="fw-semibold">{{ cls.class_name }} — {{ cls.name }}</div>
-                <div class="sr-mono text-muted" translate="no">{{ cls.code }}</div>
-              </td>
-              <td class="small text-muted">
-                <div>{{ cls.semester }}</div>
-                <div>{{ cls.lecturer|default:"—" }}</div>
+                <div class="small text-muted"><span class="sr-mono" translate="no">{{ cls.code }}</span> · {{ cls.semester }}</div>
               </td>
               <td class="text-end sr-num">{{ cls.assistant_count }}</td>
               <td class="text-end sr-num">{{ cls.student_count }}</td>
@@ -151,53 +107,6 @@
     </div>
   {% else %}
     <div class="sr-panel-body small text-muted">Belum ada kelas terdaftar.</div>
-  {% endif %}
-</section>
-
-<!-- Recent Audit Activity -->
-<section class="sr-panel">
-  <div class="sr-panel-header">
-    <div>
-      <h2 class="sr-section-title">Log audit nilai terbaru</h2>
-      <p class="sr-section-sub">Perubahan nilai terakhir di seluruh kelas.</p>
-    </div>
-    <a href="{% url 'grades:grade_history' %}" class="btn btn-sr-secondary btn-sm">Lihat semua log</a>
-  </div>
-  {% if recent_history %}
-    <div class="table-responsive">
-      <table class="table table-ledger">
-        <thead>
-          <tr>
-            <th>Waktu</th>
-            <th>Mahasiswa</th>
-            <th>Kelas &amp; Komponen</th>
-            <th class="text-end sr-num">Perubahan</th>
-            <th>Sumber</th>
-            <th>Oleh</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for h in recent_history %}
-            <tr>
-              <td class="sr-num small text-muted text-nowrap">{{ h.changed_at|date:"d M Y H:i" }}</td>
-              <td class="fw-medium">{{ h.grade.student.display_name }}</td>
-              <td>
-                <span class="fw-medium">{{ h.grade.assessment.title }}</span>
-                <span class="text-muted small">({{ h.grade.assessment.course_class.class_name }})</span>
-              </td>
-              <td class="text-end sr-num text-nowrap">
-                {% if h.previous_score is not None %}<span class="text-muted">{{ h.previous_score|floatformat:2 }} →</span>{% endif %}
-                <span class="fw-semibold">{{ h.new_score|floatformat:2 }}</span>
-              </td>
-              <td><span class="sr-tag sr-tag-neutral">{{ h.get_source_display }}</span></td>
-              <td class="small text-muted">{{ h.changed_by.display_name|default:"Sistem" }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <div class="sr-panel-body small text-muted">Belum ada catatan perubahan nilai.</div>
   {% endif %}
 </section>
 {% endblock %}

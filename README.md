@@ -21,12 +21,13 @@ Mahasiswa sering kali harus mengambil lembar kuis secara fisik di sekretariat ha
 ## Fitur yang Diimplementasikan
 
 ### Fitur Utama
-1. **Login SSO Universitas Indonesia & Login Lokal Django**
-   - Mendukung integrasi **CAS 2.0** (`https://sso.ui.ac.id/cas2/serviceValidate`) secara langsung maupun mode simulasi lokal (`SSO_UI_MODE=mock`) menggunakan tiket bertanda tangan (`TimestampSigner`) untuk demo dan pengembangan lokal.
-   - Penentuan peran (`Mahasiswa` / `Asisten Dosen`) dikendalikan di sisi database server agar tidak dapat dimanipulasi dari klien.
-2. **Dashboard Berbasis Peran Pengguna**
-   - **Dashboard Mahasiswa**: Ringkasan rata-rata, median, nilai tertinggi/terendah, rata-rata kuis vs ujian, grafik tren perkembangan nilai dibandingkan rata-rata kelas, dan tabel nilai terbaru.
-   - **Dashboard Asisten Dosen**: Ringkasan kelas yang diampu, statistik rata-rata per kuis/ujian, distribusi rentang nilai mahasiswa, akses cepat pengelolaan kelas, dan log aktivitas nilai.
+1. **Login, Registrasi Mandiri & Masuk dengan Google (Google OAuth 2.0)**
+   - Mahasiswa dapat mendaftar akun sendiri di `/accounts/register/` atau langsung masuk menggunakan **Google OAuth 2.0** (`/accounts/google/login/`). Jika kredensial Google Cloud belum diisi di `.env`, tombol Google otomatis memakai mode demo lokal agar langsung bisa diuji.
+   - Penentuan peran (`Mahasiswa` / `Asisten Dosen` / `Admin`) dikendalikan penuh di database server agar tidak dapat dimanipulasi dari klien.
+2. **Dashboard Berbasis Peran & Panel Admin Terintegrasi**
+   - **Dashboard Mahasiswa**: Ringkasan performa dengan cincin skor SVG, rata-rata kuis vs ujian, grafik tren perkembangan nilai dibandingkan rata-rata kelas, progres per kelas, dan tabel nilai terbaru.
+   - **Dashboard Asisten Dosen**: Ringkasan kelas yang diampu, statistik rata-rata per kuis/ujian, distribusi rentang nilai mahasiswa, dan akses cepat pengelolaan kelas.
+   - **Panel Admin Terintegrasi (`/panel-admin/`)**: Kelola pengguna, ubah peran, buat/edit kelas, tugaskan asisten dosen & mahasiswa, serta pantau nilai global langsung di dalam aplikasi tanpa perlu membuka Django Admin.
 3. **Pengelolaan & Input Nilai Kuis oleh Asisten Dosen**
    - Tambah, edit, dan hapus komponen penilaian per kelas.
    - Input nilai massal satu kuis untuk seluruh mahasiswa dalam satu halaman maupun edit satuan, disertai pencatatan **Riwayat Perubahan Nilai** (*audit trail*).

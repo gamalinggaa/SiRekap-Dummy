@@ -44,6 +44,17 @@ class User(AbstractUser):
         default=False,
         verbose_name="Terhubung SSO UI",
     )
+    google_sub = models.CharField(
+        max_length=255,
+        unique=True,
+        null=True,
+        blank=True,
+        verbose_name="Google Account ID",
+    )
+    is_google_linked = models.BooleanField(
+        default=False,
+        verbose_name="Terhubung Google",
+    )
     fakultas = models.CharField(
         max_length=120,
         blank=True,

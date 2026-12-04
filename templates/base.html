@@ -5,7 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#11141b">
-  <title>{% block title %}SiRekap — Pengelolaan Nilai Kuis{% endblock %}</title>
+  <title>{% block title %}SiRekap — Fasilkom UI{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{% static 'img/fasilkom-favicon.png' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,9 +21,8 @@
   {% if user.is_authenticated %}
     <!-- Mobile Top Bar -->
     <header class="sr-mobile-bar d-lg-none">
-      <a href="{% url 'dashboard:home' %}" class="d-flex align-items-center gap-2 text-decoration-none text-white" translate="no">
-        <span class="sr-mark" aria-hidden="true">SR</span>
-        <span class="sr-brand-name">SiRekap</span>
+      <a href="{% url 'dashboard:home' %}" class="d-flex align-items-center text-decoration-none" aria-label="SiRekap Fasilkom UI">
+        <img src="{% static 'img/fasilkom-ui-white.png' %}" alt="Fasilkom UI" class="sr-fasilkom-logo-dark" style="height: 28px;">
       </a>
       <button
         type="button"
@@ -37,14 +37,10 @@
     </header>
 
     <!-- Mobile Offcanvas Drawer -->
-    <div class="offcanvas offcanvas-start d-lg-none text-white" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel" style="width: 272px; background-color: var(--obsidian);">
+    <div class="offcanvas offcanvas-start d-lg-none text-white" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel" style="width: 268px; background-color: var(--obsidian);">
       <div class="offcanvas-header border-bottom" style="border-color: var(--obsidian-border) !important;">
-        <div class="d-flex align-items-center gap-2" id="mobileSidebarLabel" translate="no">
-          <span class="sr-mark" aria-hidden="true">SR</span>
-          <div>
-            <div class="sr-brand-name">SiRekap</div>
-            <div class="sr-brand-term">Gasal 2026/2027</div>
-          </div>
+        <div id="mobileSidebarLabel">
+          <img src="{% static 'img/fasilkom-ui-white.png' %}" alt="Fasilkom UI" class="sr-fasilkom-logo-dark" style="height: 30px;">
         </div>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Tutup menu"></button>
       </div>
@@ -56,11 +52,11 @@
     <div class="sr-app-shell">
       <!-- Desktop Fixed Obsidian Sidebar -->
       <aside class="sr-sidebar d-none d-lg-flex" aria-label="Navigasi utama">
-        <a href="{% url 'dashboard:home' %}" class="sr-sidebar-brand" translate="no">
-          <span class="sr-mark" aria-hidden="true">SR</span>
-          <div>
-            <div class="sr-brand-name">SiRekap</div>
-            <div class="sr-brand-term">Fasilkom UI · Gasal 2026/2027</div>
+        <a href="{% url 'dashboard:home' %}" class="sr-sidebar-brand">
+          <img src="{% static 'img/fasilkom-ui-white.png' %}" alt="Fakultas Ilmu Komputer Universitas Indonesia" class="sr-fasilkom-logo-dark">
+          <div class="sr-brand-sub" translate="no">
+            <span class="sr-brand-dot" aria-hidden="true"></span>
+            <span>SiRekap · Gasal 2026/2027</span>
           </div>
         </a>
         {% include "partials/sidebar_nav.html" %}
@@ -87,7 +83,7 @@
         </main>
 
         <footer class="sr-foot-note">
-          <span><strong class="text-dark" translate="no">SiRekap</strong> — Sistem Rekapitulasi Nilai Kuis</span>
+          <span><strong class="text-dark" translate="no">SiRekap</strong> — Fakultas Ilmu Komputer Universitas Indonesia</span>
           <span>{{ SIREKAP_TEAM }}</span>
         </footer>
       </div>

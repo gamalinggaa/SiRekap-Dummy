@@ -6,7 +6,7 @@
 <div class="sr-page-header">
   <div>
     <h1 class="sr-page-title">Profil pengguna</h1>
-    <p class="sr-page-subtitle">Identitas akademik, koneksi SSO UI, dan daftar kelas yang terkait dengan akun Anda.</p>
+    <p class="sr-page-subtitle">Identitas akademik dan daftar kelas yang terkait dengan akun Anda.</p>
   </div>
 </div>
 
@@ -20,14 +20,7 @@
           </span>
           <div>
             <h2 class="sr-section-title">{{ user.display_name }}</h2>
-            <div class="d-flex gap-1 mt-1">
-              <span class="sr-tag {% if user.is_admin_panel %}sr-tag-amber{% elif user.is_asisten_dosen %}sr-tag-blue{% else %}sr-tag-neutral{% endif %}">
-                {{ user.role_label }}
-              </span>
-              {% if user.is_sso_linked %}
-                <span class="sr-tag sr-tag-green">SSO UI terhubung</span>
-              {% endif %}
-            </div>
+            <div class="small text-muted">{{ user.role_label }}{% if user.is_google_linked %} · Google terhubung{% endif %}</div>
           </div>
         </div>
       </div>
@@ -37,8 +30,8 @@
           <dt class="col-5 text-muted fw-medium py-1">Username</dt>
           <dd class="col-7 sr-mono py-1 mb-0" translate="no">{{ user.username }}</dd>
 
-          <dt class="col-5 text-muted fw-medium py-1">Username SSO UI</dt>
-          <dd class="col-7 sr-mono py-1 mb-0" translate="no">{{ user.sso_username|default:"—" }}</dd>
+          <dt class="col-5 text-muted fw-medium py-1">Email</dt>
+          <dd class="col-7 py-1 mb-0 text-truncate">{{ user.email|default:"—" }}</dd>
 
           <dt class="col-5 text-muted fw-medium py-1">NPM / NIP</dt>
           <dd class="col-7 sr-mono py-1 mb-0" translate="no">{{ user.npm|default:"—" }}</dd>
@@ -48,13 +41,6 @@
 
           <dt class="col-5 text-muted fw-medium py-1">Program Studi</dt>
           <dd class="col-7 py-1 mb-0">{{ user.program_studi|default:"—" }}</dd>
-
-          <dt class="col-5 text-muted fw-medium py-1">Metode Sesi</dt>
-          <dd class="col-7 py-1 mb-0">
-            {% if auth_method == 'sso_ui_cas' %}SSO UI (CAS 2.0)
-            {% elif auth_method == 'sso_ui_mock' %}SSO UI (Simulasi lokal)
-            {% else %}Login lokal{% endif %}
-          </dd>
         </dl>
 
         <div class="border-top pt-3">
@@ -64,7 +50,7 @@
           {% if related_classes %}
             <div class="d-flex flex-column gap-2">
               {% for cls in related_classes %}
-                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                <div class="d-flex justify-content-between align-items-center py-2 {% if not forloop.last %}border-bottom{% endif %}">
                   <div>
                     <div class="fw-medium small">{{ cls.class_name }} — {{ cls.name }}</div>
                     <div class="small text-muted sr-mono" translate="no">{{ cls.code }} · {{ cls.semester }}</div>
@@ -87,8 +73,8 @@
     <div class="sr-panel">
       <div class="sr-panel-header">
         <div>
-          <h2 class="sr-section-title">Perbarui detail profil</h2>
-          <p class="sr-section-sub">Peran, NPM, dan status SSO UI dikelola oleh administrator sistem.</p>
+          <h2 class="sr-section-title">Perbarui profil</h2>
+          <p class="sr-section-sub">Peran dan NPM dikelola oleh administrator sistem.</p>
         </div>
       </div>
       <div class="sr-panel-body">

@@ -82,7 +82,7 @@ body {
 }
 
 body.sr-auth-body {
-  background-color: var(--obsidian);
+  background-color: var(--bg-paper);
   min-height: 100vh;
 }
 
@@ -187,13 +187,44 @@ h4,
 }
 
 .sr-sidebar-brand {
-  padding: 1.35rem 1.25rem 1.15rem;
+  padding: 1.25rem 1.2rem 1.1rem;
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
   text-decoration: none;
   color: #ffffff;
   border-bottom: 1px solid var(--obsidian-border);
+}
+
+.sr-fasilkom-logo-dark {
+  height: 36px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.sr-fasilkom-logo-light {
+  height: 44px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.sr-brand-sub {
+  font-size: 0.74rem;
+  color: var(--obsidian-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sr-brand-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--makara);
+  display: inline-block;
 }
 
 .sr-mark {
@@ -457,27 +488,115 @@ a.sr-bento-tile:hover,
 .sr-bento-obsidian {
   background-color: var(--obsidian);
   color: #ffffff;
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-obsidian);
-  padding: 1.65rem 1.75rem;
-  position: relative;
-  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 24px -8px rgba(17, 20, 27, 0.28);
+  padding: 1.55rem 1.7rem;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.sr-bento-obsidian::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-  background-size: 18px 18px;
-  opacity: 0.45;
-  pointer-events: none;
+/* Calm Divided Stat Panel (replaces 4 busy separate boxes) */
+.sr-stat-group {
+  background-color: var(--bg-card);
+  border: 1px solid var(--line-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-bento);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+  height: 100%;
 }
 
-.sr-bento-obsidian > * {
-  position: relative;
-  z-index: 1;
+.sr-stat-col {
+  padding: 1.45rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid var(--line-hairline);
+  min-width: 0;
+}
+
+.sr-stat-col:last-child {
+  border-right: none;
+}
+
+@media (max-width: 767.98px) {
+  .sr-stat-group {
+    grid-template-columns: 1fr;
+  }
+  .sr-stat-col {
+    border-right: none;
+    border-bottom: 1px solid var(--line-hairline);
+  }
+  .sr-stat-col:last-child {
+    border-bottom: none;
+  }
+}
+
+/* Clean Centered Auth Card */
+.sr-auth-center {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.sr-auth-card {
+  width: 100%;
+  max-width: 420px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--line-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-bento);
+  padding: 2.25rem 2rem;
+}
+
+.sr-auth-card-wide {
+  max-width: 480px;
+}
+
+.btn-sr-google {
+  background-color: #ffffff;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-primary);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.btn-sr-google:hover,
+.btn-sr-google:focus-visible {
+  background-color: #f8f9fa;
+  border-color: rgba(17, 20, 27, 0.28);
+  color: var(--ink-primary);
+  transform: translateY(-1px);
+}
+
+.sr-demo-details {
+  margin-top: 1.25rem;
+  width: 100%;
+  max-width: 420px;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+}
+
+.sr-demo-details summary {
+  cursor: pointer;
+  list-style: none;
+  text-align: center;
+  padding: 0.4rem;
+  user-select: none;
+}
+
+.sr-demo-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.sr-demo-details summary:hover {
+  color: var(--ink-primary);
 }
 
 .sr-kpi-label {

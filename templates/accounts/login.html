@@ -1,179 +1,104 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Masuk — SiRekap{% endblock %}
+{% block title %}Masuk — SiRekap Fasilkom UI{% endblock %}
 {% block body_class %}sr-auth-body{% endblock %}
 
 {% block auth_content %}
-<div class="sr-auth-layout">
-  <!-- Left: Obsidian Showcase with Real Product UI Preview (design-taste-frontend) -->
-  <section class="sr-auth-showcase" data-enter>
-    <div class="d-flex align-items-center justify-content-between gap-2">
-      <div class="d-flex align-items-center gap-2" translate="no">
-        <span class="sr-mark" aria-hidden="true">SR</span>
-        <div>
-          <div class="sr-brand-name text-white">SiRekap</div>
-          <div class="sr-brand-term">Universitas Indonesia · Fasilkom</div>
-        </div>
+<div class="sr-auth-center" data-enter>
+  <div class="sr-auth-card">
+    <div class="d-flex flex-column align-items-center text-center mb-4">
+      <img src="{% static 'img/fasilkom-ui-color.png' %}" alt="Fakultas Ilmu Komputer Universitas Indonesia" class="sr-fasilkom-logo-light mb-3">
+      <h1 class="h4 fw-bold mb-1">Masuk ke SiRekap</h1>
+      <p class="small text-muted mb-0">Sistem rekap nilai kuis &amp; ujian Fasilkom UI</p>
+    </div>
+
+    {% if messages %}
+      <div aria-live="polite" class="mb-3">
+        {% for message in messages %}
+          <div class="sr-alert sr-alert-{{ message.tags }}" role="alert">
+            <span>{{ message }}</span>
+            <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Tutup"></button>
+          </div>
+        {% endfor %}
       </div>
-      <span class="sr-tag sr-tag-dark-gold">DDP1 A · OKTO_Kelompok5</span>
+    {% endif %}
+
+    <a href="{% url 'accounts:google_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="btn btn-sr-google btn-lg w-100 mb-3">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+      </svg>
+      <span>Lanjutkan dengan Google</span>
+    </a>
+
+    <div class="d-flex align-items-center gap-3 my-3">
+      <hr class="flex-grow-1 m-0" style="border-color: var(--line-hairline);">
+      <span class="small text-muted">atau</span>
+      <hr class="flex-grow-1 m-0" style="border-color: var(--line-hairline);">
     </div>
 
-    <div class="my-4 my-lg-5" style="max-width: 540px;">
-      <h1 class="display-6 fw-bold text-white mb-3" style="line-height: 1.12;">
-        Rekap nilai kuis &amp; ujian dalam satu ruang yang jelas.
-      </h1>
-      <p class="mb-4" style="color: #94a3b8; font-size: 0.96rem; max-width: 48ch;">
-        Asisten dosen menginput dan mengimpor nilai dengan validasi 0–100. Mahasiswa memantau perkembangan skor, grafik kelas, dan simulasi target nilai tanpa perlu mencari lembar kuis di sekretariat.
-      </p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
 
-      <!-- Live HTML Product Preview Frame -->
-      <div class="sr-app-frame" aria-label="Pratinjau antarmuka SiRekap">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <div class="sr-frame-dots mb-0" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </div>
-          <span class="sr-mono" style="color: #94a3b8; font-size: 0.74rem;" translate="no">DDP1 A · Gasal 2026/2027</span>
+      {% if form.non_field_errors %}
+        <div class="sr-alert sr-alert-danger" role="alert">
+          <span>{% for error in form.non_field_errors %}{{ error }}{% endfor %}</span>
         </div>
+      {% endif %}
 
-        <div class="d-flex align-items-center gap-3 pb-3 mb-3" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
-          <div class="sr-ring-box" style="width: 82px; height: 82px;">
-            <svg class="sr-ring-svg" viewBox="0 0 120 120" style="width: 82px; height: 82px;" aria-hidden="true">
-              <circle class="sr-ring-track" cx="60" cy="60" r="48"></circle>
-              <circle class="sr-ring-progress" cx="60" cy="60" r="48" data-ring-score="87.8"></circle>
-            </svg>
-            <div class="sr-ring-center">
-              <span class="sr-ring-grade" style="font-size: 1.25rem;">A</span>
-            </div>
-          </div>
-          <div class="min-w-0 flex-grow-1">
-            <div class="small" style="color: #94a3b8;">Rata-rata kumulatif</div>
-            <div class="sr-display fw-bold text-white sr-num" style="font-size: 1.65rem; line-height: 1.1;">87,80</div>
-            <div class="small mt-1" style="color: #5eead4;">
-              <i class="bi bi-arrow-up-right me-1" aria-hidden="true"></i>+4,2 di atas rata-rata kelas
-            </div>
-          </div>
-        </div>
-
-        <div class="sr-frame-row">
-          <div>
-            <div class="fw-medium text-white">Kuis 3: Fungsi &amp; Rekursi</div>
-            <div style="font-size: 0.75rem; color: #94a3b8;">Bobot 10% · Dipublikasikan</div>
-          </div>
-          <span class="sr-mono fw-semibold px-2 py-1 rounded" style="background: rgba(13,148,136,0.2); color: #5eead4;">91,00</span>
-        </div>
-        <div class="sr-frame-row">
-          <div>
-            <div class="fw-medium text-white">Ujian Tengah Semester (UTS)</div>
-            <div style="font-size: 0.75rem; color: #94a3b8;">Bobot 30% · Dipublikasikan</div>
-          </div>
-          <span class="sr-mono fw-semibold px-2 py-1 rounded" style="background: rgba(250,204,21,0.16); color: #facc15;">85,00</span>
-        </div>
-        <div class="sr-frame-row">
-          <div>
-            <div class="fw-medium text-white">Kuis 4: List, Dict &amp; File I/O</div>
-            <div style="font-size: 0.75rem; color: #94a3b8;">Bobot 10% · Dipublikasikan</div>
-          </div>
-          <span class="sr-mono fw-semibold px-2 py-1 rounded" style="background: rgba(13,148,136,0.2); color: #5eead4;">93,00</span>
-        </div>
+      <div class="mb-3">
+        <label for="{{ form.identifier.id_for_label }}" class="form-label">{{ form.identifier.label }}</label>
+        {{ form.identifier }}
+        {% if form.identifier.errors %}
+          <div class="text-danger small mt-1">{{ form.identifier.errors|join:", " }}</div>
+        {% endif %}
       </div>
+
+      <div class="mb-4">
+        <label for="{{ form.password.id_for_label }}" class="form-label">{{ form.password.label }}</label>
+        {{ form.password }}
+        {% if form.password.errors %}
+          <div class="text-danger small mt-1">{{ form.password.errors|join:", " }}</div>
+        {% endif %}
+      </div>
+
+      <button type="submit" class="btn btn-sr-primary btn-lg w-100">Masuk</button>
+    </form>
+
+    <div class="text-center mt-4 pt-3 border-top small text-muted">
+      Belum punya akun?
+      <a href="{% url 'accounts:register' %}" class="fw-semibold text-decoration-none" style="color: var(--ink-primary);">Daftar sekarang</a>
     </div>
+  </div>
 
-    <div class="small" style="color: #64748b;">
-      Gama Lingga Mahardhika · Rafi Kusuma Purwanto · Rheisya Andhini Saswanto
-    </div>
-  </section>
-
-  <!-- Right: Tactile Sign-In Card on Warm Alabaster Paper -->
-  <section class="sr-auth-sheet">
-    <div class="sr-auth-card" data-enter>
-      <h2 class="sr-page-title mb-1" style="font-size: 1.5rem;">Masuk ke SiRekap</h2>
-      <p class="sr-page-subtitle mb-4">
-        Pilih SSO Universitas Indonesia atau gunakan akun lokal Anda.
-      </p>
-
-      {% if messages %}
-        <div aria-live="polite" class="mb-3">
-          {% for message in messages %}
-            <div class="sr-alert sr-alert-{{ message.tags }}" role="alert">
-              <span>{{ message }}</span>
-              <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Tutup"></button>
-            </div>
+  {% if demo_accounts %}
+    <details class="sr-demo-details">
+      <summary>Gunakan akun demo untuk pengujian</summary>
+      <div class="sr-panel mt-2 p-3">
+        <div class="d-flex flex-wrap gap-1 justify-content-center mb-2">
+          {% for acc in demo_accounts %}
+            <button
+              type="button"
+              class="btn btn-sr-secondary btn-sm"
+              data-fill-target="#id_identifier"
+              data-fill-value="{{ acc.username }}"
+              data-fill-pass-target="#id_password"
+              data-fill-pass-value="{% if acc.username == 'admin' %}admin123{% else %}sirekap123{% endif %}"
+            >
+              <span translate="no">{{ acc.username }}</span>
+              <span class="text-muted">({{ acc.role_label }})</span>
+            </button>
           {% endfor %}
         </div>
-      {% endif %}
-
-      <a href="{% url 'accounts:sso_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="btn btn-sr-makara btn-lg w-100 d-flex align-items-center justify-content-center gap-2 mb-2">
-        <i class="bi bi-key-fill" aria-hidden="true"></i>
-        <span>Masuk dengan SSO UI</span>
-      </a>
-
-      {% if SSO_UI_MODE == 'mock' %}
-        <p class="small text-muted text-center mb-3">
-          Mode simulasi lokal CAS 2.0 aktif untuk pengujian
-        </p>
-      {% endif %}
-
-      <div class="d-flex align-items-center gap-3 my-3">
-        <hr class="flex-grow-1 m-0" style="border-color: var(--line-hairline);">
-        <span class="small text-muted">atau akun lokal</span>
-        <hr class="flex-grow-1 m-0" style="border-color: var(--line-hairline);">
+        <div class="text-center text-muted" style="font-size: 0.74rem;">
+          Sandi: <code class="sr-mono">sirekap123</code> · Admin: <code class="sr-mono">admin123</code>
+        </div>
       </div>
-
-      <form method="post" novalidate>
-        {% csrf_token %}
-        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-
-        {% if form.non_field_errors %}
-          <div class="sr-alert sr-alert-danger" role="alert">
-            <span>{% for error in form.non_field_errors %}{{ error }}{% endfor %}</span>
-          </div>
-        {% endif %}
-
-        <div class="mb-3">
-          <label for="{{ form.username.id_for_label }}" class="form-label">{{ form.username.label }}</label>
-          {{ form.username }}
-          {% if form.username.errors %}
-            <div class="text-danger small mt-1">{{ form.username.errors|join:", " }}</div>
-          {% endif %}
-        </div>
-
-        <div class="mb-4">
-          <label for="{{ form.password.id_for_label }}" class="form-label">{{ form.password.label }}</label>
-          {{ form.password }}
-          {% if form.password.errors %}
-            <div class="text-danger small mt-1">{{ form.password.errors|join:", " }}</div>
-          {% endif %}
-        </div>
-
-        <button type="submit" class="btn btn-sr-primary btn-lg w-100">
-          Masuk sekarang
-        </button>
-      </form>
-
-      {% if demo_accounts %}
-        <div class="mt-4 pt-3 border-top">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="small fw-semibold">Isi cepat akun demo</span>
-            <span class="sr-mono text-muted" style="font-size: 0.72rem;">sirekap123 / admin123</span>
-          </div>
-          <div class="d-flex flex-wrap gap-1">
-            {% for acc in demo_accounts %}
-              <button
-                type="button"
-                class="btn btn-sr-secondary btn-sm"
-                data-fill-target="#id_username"
-                data-fill-value="{{ acc.username }}"
-                data-fill-pass-target="#id_password"
-                data-fill-pass-value="{% if acc.username == 'admin' %}admin123{% else %}sirekap123{% endif %}"
-              >
-                <span translate="no">{{ acc.username }}</span>
-                <span class="text-muted ms-1">· {{ acc.role_label }}</span>
-              </button>
-            {% endfor %}
-          </div>
-        </div>
-      {% endif %}
-    </div>
-  </section>
+    </details>
+  {% endif %}
 </div>
 {% endblock %}

@@ -5,6 +5,7 @@ from unittest.mock import patch
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from accounts.google_auth import GoogleUserPayload, sync_google_user
 from accounts.models import User
 from accounts.sso_ui import (
     SSOUIError,
@@ -19,6 +20,7 @@ class AccountsAuthAndSecurityTests(TestCase):
     def setUp(self):
         self.student = User.objects.create_user(
             username="gamalinggaa",
+            email="gama.lingga@ui.ac.id",
             password="Password123!",
             first_name="Gama Lingga",
             last_name="Mahardhika",
@@ -29,6 +31,7 @@ class AccountsAuthAndSecurityTests(TestCase):
         )
         self.assistant = User.objects.create_user(
             username="asdos_ddp1a",
+            email="fajar.pratama@ui.ac.id",
             password="Password123!",
             first_name="Fajar",
             last_name="Pratama",
@@ -38,22 +41,111 @@ class AccountsAuthAndSecurityTests(TestCase):
             is_sso_linked=True,
         )
 
-    def test_standard_login_redirects_by_role(self):
+    def test_standard_login_with_username_or_email_redirects_by_role(self):
+        # Login by email
         resp = self.client.post(
             reverse("accounts:login"),
-            {"username": "gamalinggaa", "password": "Password123!"},
+            {"identifier": "gama.lingga@ui.ac.id", "password": "Password123!"},
             follow=True,
         )
         self.assertRedirects(resp, reverse("dashboard:student"))
 
         self.client.post(reverse("accounts:logout"))
 
+        # Login by username
         resp2 = self.client.post(
             reverse("accounts:login"),
-            {"username": "asdos_ddp1a", "password": "Password123!"},
+            {"identifier": "asdos_ddp1a", "password": "Password123!"},
             follow=True,
         )
         self.assertRedirects(resp2, reverse("dashboard:assistant"))
+
+    def test_register_creates_mahasiswa_only_and_prevents_escalation(self):
+        resp = self.client.post(
+            reverse("accounts:register"),
+            {
+                "full_name": "Bintang Ramadhan",
+                "username": "bintang.ramadhan",
+                "email": "bintang@gmail.com",
+                "npm": "2606912345",
+                "program_studi": "Ilmu Komputer",
+                "password1": "StrongPass2026!",
+                "password2": "StrongPass2026!",
+                # Escalation attempt must be ignored
+                "role": User.Role.ASISTEN_DOSEN,
+                "is_staff": "true",
+                "is_superuser": "true",
+            },
+            follow=True,
+        )
+        self.assertRedirects(resp, reverse("dashboard:student"))
+        created = User.objects.get(username="bintang.ramadhan")
+        self.assertEqual(created.role, User.Role.MAHASISWA)
+        self.assertFalse(created.is_staff)
+        self.assertFalse(created.is_superuser)
+
+    @override_settings(GOOGLE_OAUTH_ENABLED=False)
+    def test_google_demo_login_and_role_preservation(self):
+        # Existing assistant logging in via Google keeps Asisten Dosen role
+        resp = self.client.post(
+            reverse("accounts:google_demo"),
+            {"email": "fajar.pratama@ui.ac.id", "full_name": "Fajar Pratama"},
+            follow=True,
+        )
+        self.assertRedirects(resp, reverse("dashboard:assistant"))
+        self.assistant.refresh_from_db()
+        self.assertTrue(self.assistant.is_google_linked)
+
+        self.client.post(reverse("accounts:logout"))
+
+        # Brand new Google user always starts as Mahasiswa
+        new_resp = self.client.post(
+            reverse("accounts:google_demo"),
+            {"email": "new.student@gmail.com", "full_name": "Siswa Baru"},
+            follow=True,
+        )
+        self.assertRedirects(new_resp, reverse("dashboard:student"))
+        new_user = User.objects.get(email="new.student@gmail.com")
+        self.assertEqual(new_user.role, User.Role.MAHASISWA)
+        self.assertTrue(new_user.is_google_linked)
+
+    @override_settings(
+        GOOGLE_OAUTH_ENABLED=True,
+        GOOGLE_OAUTH_CLIENT_ID="test-client-id",
+        GOOGLE_OAUTH_CLIENT_SECRET="test-client-secret",
+    )
+    def test_google_live_oauth_validates_state_and_authenticates(self):
+        # Demo endpoint disabled in live Google OAuth mode
+        self.assertEqual(self.client.get(reverse("accounts:google_demo")).status_code, 404)
+
+        # Invalid CSRF state is rejected
+        bad_resp = self.client.get(
+            reverse("accounts:google_callback"),
+            {"state": "wrong-state", "code": "fake-code"},
+        )
+        self.assertRedirects(bad_resp, reverse("accounts:login"))
+
+        # Valid state + code logs user in cleanly
+        session = self.client.session
+        session["google_oauth_state"] = "valid-state-token"
+        session.save()
+
+        with patch(
+            "accounts.views.exchange_google_code",
+            return_value=GoogleUserPayload(
+                sub="google-sub-123",
+                email="gama.lingga@ui.ac.id",
+                first_name="Gama Lingga",
+                last_name="Mahardhika",
+                email_verified=True,
+            ),
+        ):
+            ok_resp = self.client.get(
+                reverse("accounts:google_callback"),
+                {"state": "valid-state-token", "code": "auth-code-123"},
+                follow=True,
+            )
+            self.assertRedirects(ok_resp, reverse("dashboard:student"))
 
     def test_logout_requires_post(self):
         self.client.force_login(self.student)
@@ -64,7 +156,7 @@ class AccountsAuthAndSecurityTests(TestCase):
         resp = self.client.post(
             reverse("accounts:login"),
             {
-                "username": "gamalinggaa",
+                "identifier": "gamalinggaa",
                 "password": "Password123!",
                 "next": "https://evil.example.com/phish",
             },
