@@ -86,7 +86,7 @@
     <div>
       <h2 class="sr-section-title">Komponen Penilaian (Kuis, UTS, UAS &amp; Tugas)</h2>
     </div>
-    <a href="{% url 'dashboard:import_grades_excel' %}" class="btn btn-sr-secondary btn-sm">Impor Excel</a>
+    <a href="{% url 'dashboard:import_grades_excel' %}" class="btn btn-sr-secondary btn-sm">Impor Nilai</a>
   </div>
   {% if assessments %}
     <div class="table-responsive">
@@ -124,7 +124,7 @@
               </td>
               <td class="text-end text-nowrap">
                 <a href="{% url 'grades:grade_batch_input' a.id %}" class="btn btn-sr-primary btn-sm">Input Nilai</a>
-                <a href="{% url 'dashboard:import_grades_excel' %}?assessment={{ a.id }}" class="btn btn-sr-secondary btn-sm" aria-label="Impor Excel {{ a.title }}" title="Impor Excel">
+                <a href="{% url 'dashboard:import_grades_excel' %}?assessment={{ a.id }}" class="btn btn-sr-secondary btn-sm" aria-label="Impor Nilai {{ a.title }}" title="Impor Nilai">
                   <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>
                 </a>
                 <a href="{% url 'grades:assessment_edit' a.id %}" class="btn btn-sr-secondary btn-sm" aria-label="Edit {{ a.title }}" title="Edit komponen">

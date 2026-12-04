@@ -237,7 +237,7 @@ def import_grades_excel_view(request):
                 )
                 messages.success(
                     request,
-                    f"Impor Excel berhasil! {import_result.created_count} nilai baru ditambahkan, "
+                    f"Impor nilai berhasil! {import_result.created_count} nilai baru ditambahkan, "
                     f"{import_result.updated_count} nilai diperbarui{pending_part} untuk '{target_assessment.title}'.",
                 )
         except ValidationError as exc:
