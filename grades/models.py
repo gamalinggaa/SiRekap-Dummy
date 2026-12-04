@@ -141,12 +141,12 @@ class Assessment(models.Model):
     @property
     def type_badge_class(self) -> str:
         mapping = {
-            self.AssessmentType.KUIS: "bg-primary-subtle text-primary border border-primary-subtle",
-            self.AssessmentType.UTS: "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
-            self.AssessmentType.UAS: "bg-danger-subtle text-danger border border-danger-subtle",
-            self.AssessmentType.TUGAS: "bg-info-subtle text-info-emphasis border border-info-subtle",
+            self.AssessmentType.KUIS: "sr-tag-blue",
+            self.AssessmentType.UTS: "sr-tag-amber",
+            self.AssessmentType.UAS: "sr-tag-red",
+            self.AssessmentType.TUGAS: "sr-tag-neutral",
         }
-        return mapping.get(self.assessment_type, "bg-secondary-subtle text-secondary")
+        return mapping.get(self.assessment_type, "sr-tag-neutral")
 
     def __str__(self) -> str:
         return f"{self.title} [{self.course_class.class_name}]"
@@ -262,12 +262,12 @@ class Grade(models.Model):
     def score_badge_class(self) -> str:
         val = float(self.score)
         if val >= 80:
-            return "bg-success-subtle text-success border border-success-subtle"
+            return "sr-tag-green"
         if val >= 65:
-            return "bg-primary-subtle text-primary border border-primary-subtle"
+            return "sr-tag-blue"
         if val >= 55:
-            return "bg-warning-subtle text-warning-emphasis border border-warning-subtle"
-        return "bg-danger-subtle text-danger border border-danger-subtle"
+            return "sr-tag-amber"
+        return "sr-tag-red"
 
     def __str__(self) -> str:
         return f"{self.student.display_name} — {self.assessment.title}: {self.score}"

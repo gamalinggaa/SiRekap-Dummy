@@ -205,3 +205,146 @@ class DashboardPlannerAndExcelTests(TestCase):
         wb_out = openpyxl.load_workbook(BytesIO(class_xlsx.content))
         ws_out = wb_out["Rekap Kelas"]
         self.assertEqual(ws_out.cell(row=5, column=2).value, self.student.npm)
+
+
+class IntegratedAdminPanelTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            username="admin_panel",
+            password="Password123!",
+            first_name="Admin",
+            last_name="SiRekap",
+            role=User.Role.ASISTEN_DOSEN,
+            is_staff=True,
+            is_superuser=True,
+        )
+        self.asdos = User.objects.create_user(
+            username="asdos_test",
+            password="Password123!",
+            first_name="Asdos",
+            last_name="Satu",
+            npm="2306123456",
+            role=User.Role.ASISTEN_DOSEN,
+        )
+        self.student = User.objects.create_user(
+            username="mhs_test",
+            password="Password123!",
+            first_name="Mahasiswa",
+            last_name="Satu",
+            npm="2606123456",
+            role=User.Role.MAHASISWA,
+        )
+        self.course = CourseClass.objects.create(
+            code="CSGE601020",
+            name="Dasar-Dasar Pemrograman 1",
+            class_name="DDP1 A",
+            semester="Gasal 2026/2027",
+        )
+        self.course.assistants.add(self.asdos)
+        self.course.students.add(self.student)
+
+    def test_admin_login_redirects_to_integrated_admin_panel(self):
+        resp = self.client.post(
+            reverse("accounts:login"),
+            {"username": "admin_panel", "password": "Password123!"},
+            follow=True,
+        )
+        self.assertRedirects(resp, reverse("dashboard:admin_overview"))
+
+    def test_non_admin_blocked_from_admin_panel(self):
+        admin_urls = [
+            reverse("dashboard:admin_overview"),
+            reverse("dashboard:admin_users"),
+            reverse("dashboard:admin_user_create"),
+            reverse("dashboard:admin_classes"),
+            reverse("dashboard:admin_class_create"),
+            reverse("dashboard:admin_grades"),
+            reverse("dashboard:admin_export_class_excel", args=[self.course.id]),
+        ]
+        for actor in (self.student, self.asdos):
+            self.client.force_login(actor)
+            for url in admin_urls:
+                resp = self.client.get(url)
+                self.assertEqual(resp.status_code, 403, f"Expected 403 for {actor.username} at {url}")
+
+    def test_admin_user_crud_and_self_protection(self):
+        self.client.force_login(self.admin)
+
+        # Create user
+        create_resp = self.client.post(
+            reverse("dashboard:admin_user_create"),
+            {
+                "username": "new_mhs",
+                "first_name": "Dewi",
+                "last_name": "Kartika",
+                "email": "dewi.kartika@ui.ac.id",
+                "npm": "2606998877",
+                "sso_username": "dewi.kartika",
+                "role": User.Role.MAHASISWA,
+                "is_active": "on",
+                "is_sso_linked": "on",
+                "fakultas": "Fakultas Ilmu Komputer",
+                "program_studi": "Ilmu Komputer",
+                "password": "StrongPassword123!",
+            },
+        )
+        self.assertRedirects(create_resp, reverse("dashboard:admin_users"))
+        created = User.objects.get(username="new_mhs")
+        self.assertEqual(created.role, User.Role.MAHASISWA)
+
+        # Promote role to Asisten Dosen
+        edit_resp = self.client.post(
+            reverse("dashboard:admin_user_edit", args=[created.id]),
+            {
+                "username": "new_mhs",
+                "first_name": "Dewi",
+                "last_name": "Kartika",
+                "email": "dewi.kartika@ui.ac.id",
+                "npm": "2606998877",
+                "sso_username": "dewi.kartika",
+                "role": User.Role.ASISTEN_DOSEN,
+                "is_active": "on",
+                "is_sso_linked": "on",
+                "fakultas": "Fakultas Ilmu Komputer",
+                "program_studi": "Ilmu Komputer",
+            },
+        )
+        self.assertRedirects(edit_resp, reverse("dashboard:admin_users"))
+        created.refresh_from_db()
+        self.assertEqual(created.role, User.Role.ASISTEN_DOSEN)
+
+        # Self-delete blocked
+        self.client.post(reverse("dashboard:admin_user_delete", args=[self.admin.id]))
+        self.assertTrue(User.objects.filter(pk=self.admin.pk).exists())
+
+        # Deleting another user succeeds
+        self.client.post(reverse("dashboard:admin_user_delete", args=[created.id]))
+        self.assertFalse(User.objects.filter(pk=created.pk).exists())
+
+    def test_admin_class_crud_and_participant_assignment(self):
+        self.client.force_login(self.admin)
+        resp = self.client.post(
+            reverse("dashboard:admin_class_create"),
+            {
+                "code": "CSGE601030",
+                "name": "Matematika Diskret 1",
+                "class_name": "MD1 A",
+                "semester": "Gasal 2026/2027",
+                "lecturer": "Dr. Ahmad",
+                "description": "Logika dan kombinatorika",
+                "assistants": [self.asdos.id],
+                "students": [self.student.id],
+            },
+        )
+        self.assertRedirects(resp, reverse("dashboard:admin_classes"))
+        cls = CourseClass.objects.get(code="CSGE601030", class_name="MD1 A")
+        self.assertTrue(cls.assistants.filter(pk=self.asdos.pk).exists())
+        self.assertTrue(cls.students.filter(pk=self.student.pk).exists())
+
+        # Admin grades monitor & Excel export
+        self.assertEqual(self.client.get(reverse("dashboard:admin_grades")).status_code, 200)
+        self.assertEqual(
+            self.client.get(reverse("dashboard:admin_export_class_excel", args=[cls.id])).status_code,
+            200,
+        )
+

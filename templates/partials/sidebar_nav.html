@@ -1,0 +1,117 @@
+{% with active_url=request.resolver_match.url_name %}
+<nav class="sr-nav-scroll">
+  {% if user.is_admin_panel %}
+    <div class="sr-nav-group-label">Panel Admin</div>
+    <ul class="sr-nav-list">
+      <li>
+        <a class="sr-nav-link {% if active_url == 'admin_overview' %}active{% endif %}" href="{% url 'dashboard:admin_overview' %}">
+          <i class="bi bi-grid" aria-hidden="true"></i><span>Ringkasan Sistem</span>
+        </a>
+      </li>
+      <li>
+        <a class="sr-nav-link {% if active_url in 'admin_users,admin_user_create,admin_user_edit' %}active{% endif %}" href="{% url 'dashboard:admin_users' %}">
+          <i class="bi bi-people" aria-hidden="true"></i><span>Pengguna &amp; Peran</span>
+        </a>
+      </li>
+      <li>
+        <a class="sr-nav-link {% if active_url in 'admin_classes,admin_class_create,admin_class_edit' %}active{% endif %}" href="{% url 'dashboard:admin_classes' %}">
+          <i class="bi bi-journal-bookmark" aria-hidden="true"></i><span>Kelas &amp; Peserta</span>
+        </a>
+      </li>
+      <li>
+        <a class="sr-nav-link {% if active_url == 'admin_grades' %}active{% endif %}" href="{% url 'dashboard:admin_grades' %}">
+          <i class="bi bi-table" aria-hidden="true"></i><span>Pantau Semua Nilai</span>
+        </a>
+      </li>
+      <li>
+        <a class="sr-nav-link {% if active_url == 'grade_history' %}active{% endif %}" href="{% url 'grades:grade_history' %}">
+          <i class="bi bi-clock-history" aria-hidden="true"></i><span>Log Audit Nilai</span>
+        </a>
+      </li>
+    </ul>
+  {% endif %}
+
+  {% if user.is_asisten_dosen %}
+    <div class="sr-nav-group-label">Ruang Asisten Dosen</div>
+    <ul class="sr-nav-list">
+      <li>
+        <a class="sr-nav-link {% if active_url == 'assistant' %}active{% endif %}" href="{% url 'dashboard:assistant' %}">
+          <i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Ringkasan Kelas</span>
+        </a>
+      </li>
+      <li>
+        <a class="sr-nav-link {% if active_url in 'assistant_classes,class_detail,assessment_create,assessment_edit,assessment_delete,grade_batch_input' %}active{% endif %}" href="{% url 'grades:assistant_classes' %}">
+          <i class="bi bi-collection" aria-hidden="true"></i><span>Kelas &amp; Kuis</span>
+        </a>
+      </li>
+      <li>
+        <a class="sr-nav-link {% if active_url in 'grade_list,grade_edit' %}active{% endif %}" href="{% url 'grades:grade_list' %}">
+          <i class="bi bi-search" aria-hidden="true"></i><span>Daftar &amp; Cari Nilai</span>
+        </a>
+      </li>
+      <li>
+        <a class="sr-nav-link {% if active_url == 'import_grades_excel' %}active{% endif %}" href="{% url 'dashboard:import_grades_excel' %}">
+          <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i><span>Impor Excel</span>
+        </a>
+      </li>
+      {% if not user.is_admin_panel %}
+        <li>
+          <a class="sr-nav-link {% if active_url == 'grade_history' %}active{% endif %}" href="{% url 'grades:grade_history' %}">
+            <i class="bi bi-clock-history" aria-hidden="true"></i><span>Riwayat Nilai</span>
+          </a>
+        </li>
+      {% endif %}
+    </ul>
+  {% elif user.is_mahasiswa %}
+    <div class="sr-nav-group-label">Akademik Mahasiswa</div>
+    <ul class="sr-nav-list">
+      <li>
+        <a class="sr-nav-link {% if active_url == 'student' %}active{% endif %}" href="{% url 'dashboard:student' %}">
+          <i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Ringkasan Nilai</span>
+        </a>
+      </li>
+      <li>
+        <a class="sr-nav-link {% if active_url == 'student_grades' %}active{% endif %}" href="{% url 'grades:student_grades' %}">
+          <i class="bi bi-card-list" aria-hidden="true"></i><span>Rekap &amp; Rincian</span>
+        </a>
+      </li>
+      <li>
+        <a class="sr-nav-link {% if active_url == 'target_planner' %}active{% endif %}" href="{% url 'dashboard:target_planner' %}">
+          <i class="bi bi-bullseye" aria-hidden="true"></i><span>Target Nilai</span>
+        </a>
+      </li>
+      <li>
+        <a class="sr-nav-link {% if active_url == 'grade_history' %}active{% endif %}" href="{% url 'grades:grade_history' %}">
+          <i class="bi bi-clock-history" aria-hidden="true"></i><span>Riwayat Pembaruan</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sr-nav-group-label">Dokumen</div>
+    <ul class="sr-nav-list">
+      <li>
+        <a class="sr-nav-link" href="{% url 'dashboard:export_student_excel' %}">
+          <i class="bi bi-download" aria-hidden="true"></i><span>Unduh Rekap Excel</span>
+        </a>
+      </li>
+    </ul>
+  {% endif %}
+</nav>
+
+<div class="sr-sidebar-footer">
+  <a href="{% url 'accounts:profile' %}" class="sr-user-box mb-2" title="Buka profil pengguna">
+    <span class="sr-avatar" aria-hidden="true">{{ user.display_name|slice:":2"|upper }}</span>
+    <div class="min-w-0 flex-grow-1">
+      <div class="sr-user-name">{{ user.display_name }}</div>
+      <div class="sr-user-role">{{ user.role_label }}{% if user.npm %} · <span translate="no">{{ user.npm }}</span>{% endif %}</div>
+    </div>
+  </a>
+
+  <form method="post" action="{% url 'accounts:logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-sr-secondary btn-sm w-100 d-flex align-items-center justify-content-center gap-2">
+      <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Keluar</span>
+    </button>
+  </form>
+</div>
+{% endwith %}

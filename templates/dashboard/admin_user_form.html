@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit Pengguna{% else %}Tambah Pengguna{% endif %} — Panel Admin | SiRekap{% endblock %}
+
+{% block content %}
+<div class="sr-page-header">
+  <div>
+    <div class="sr-breadcrumb">
+      <a href="{% url 'dashboard:admin_users' %}">Pengguna &amp; peran</a>
+      <span>/</span>
+      <span>{% if is_edit %}{{ target_user.display_name }}{% else %}Tambah pengguna{% endif %}</span>
+    </div>
+    <h1 class="sr-page-title">{% if is_edit %}Edit data pengguna{% else %}Tambah pengguna baru{% endif %}</h1>
+    <p class="sr-page-subtitle">Atur identitas akademik, peran, koneksi SSO UI, dan hak akses Panel Admin.</p>
+  </div>
+</div>
+
+<div class="sr-panel" style="max-width: 760px;">
+  <div class="sr-panel-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="sr-alert sr-alert-danger" role="alert">
+          <span>{{ form.non_field_errors|join:", " }}</span>
+        </div>
+      {% endif %}
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="{{ form.username.id_for_label }}" class="form-label">{{ form.username.label }}</label>
+          {{ form.username }}
+          {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.sso_username.id_for_label }}" class="form-label">{{ form.sso_username.label }}</label>
+          {{ form.sso_username }}
+          {% if form.sso_username.errors %}<div class="text-danger small mt-1">{{ form.sso_username.errors|join:", " }}</div>{% endif %}
+        </div>
+
+        <div class="col-md-6">
+          <label for="{{ form.first_name.id_for_label }}" class="form-label">{{ form.first_name.label }}</label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.last_name.id_for_label }}" class="form-label">{{ form.last_name.label }}</label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors|join:", " }}</div>{% endif %}
+        </div>
+
+        <div class="col-md-6">
+          <label for="{{ form.email.id_for_label }}" class="form-label">{{ form.email.label }}</label>
+          {{ form.email }}
+          {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label for="{{ form.npm.id_for_label }}" class="form-label">{{ form.npm.label }}</label>
+          {{ form.npm }}
+          {% if form.npm.errors %}<div class="text-danger small mt-1">{{ form.npm.errors|join:", " }}</div>{% endif %}
+        </div>
+
+        <div class="col-md-4">
+          <label for="{{ form.role.id_for_label }}" class="form-label">{{ form.role.label }}</label>
+          {{ form.role }}
+          {% if form.role.errors %}<div class="text-danger small mt-1">{{ form.role.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+          <label for="{{ form.program_studi.id_for_label }}" class="form-label">{{ form.program_studi.label }}</label>
+          {{ form.program_studi }}
+        </div>
+        <div class="col-md-4">
+          <label for="{{ form.angkatan.id_for_label }}" class="form-label">{{ form.angkatan.label }}</label>
+          {{ form.angkatan }}
+        </div>
+
+        <div class="col-12">
+          <label for="{{ form.fakultas.id_for_label }}" class="form-label">{{ form.fakultas.label }}</label>
+          {{ form.fakultas }}
+        </div>
+
+        {% if is_edit %}
+          <div class="col-12">
+            <label for="{{ form.new_password.id_for_label }}" class="form-label">{{ form.new_password.label }}</label>
+            {{ form.new_password }}
+            {% if form.new_password.errors %}<div class="text-danger small mt-1">{{ form.new_password.errors|join:", " }}</div>{% endif %}
+          </div>
+        {% else %}
+          <div class="col-12">
+            <label for="{{ form.password.id_for_label }}" class="form-label">{{ form.password.label }}</label>
+            {{ form.password }}
+            {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors|join:", " }}</div>{% endif %}
+          </div>
+        {% endif %}
+
+        <div class="col-12 pt-2 border-top d-flex flex-wrap gap-4">
+          <div class="form-check">
+            {{ form.is_active }}
+            <label class="form-check-label small fw-medium" for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label>
+            {% if form.is_active.errors %}<div class="text-danger small">{{ form.is_active.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="form-check">
+            {{ form.is_sso_linked }}
+            <label class="form-check-label small fw-medium" for="{{ form.is_sso_linked.id_for_label }}">{{ form.is_sso_linked.label }}</label>
+          </div>
+          <div class="form-check">
+            {{ form.is_staff }}
+            <label class="form-check-label small fw-medium" for="{{ form.is_staff.id_for_label }}">{{ form.is_staff.label }}</label>
+            {% if form.is_staff.errors %}<div class="text-danger small">{{ form.is_staff.errors|join:", " }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+        <a href="{% url 'dashboard:admin_users' %}" class="btn btn-sr-secondary">Batal</a>
+        <button type="submit" class="btn btn-sr-primary">
+          {% if is_edit %}Simpan perubahan{% else %}Buat pengguna{% endif %}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

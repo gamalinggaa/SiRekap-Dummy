@@ -103,7 +103,7 @@ Buka browser dan kunjungi `http://127.0.0.1:8000/`.
 | **Mahasiswa** | `citra.dewi` | `citra.dewi` | `sirekap123` | DDP1 B |
 | **Asisten Dosen** | `asdos_ddp1a` | `asdos.ddp1a` | `sirekap123` | Mengampu DDP1 A & PSD A |
 | **Asisten Dosen** | `asdos_ddp1b` | `asdos.ddp1b` | `sirekap123` | Mengampu DDP1 B |
-| **Admin Django** | `admin` | — | `admin123` | `/admin/` |
+| **Admin (Panel Terintegrasi)** | `admin` | `admin.sirekap` | `admin123` | `/panel-admin/` (Kelola Pengguna, Peran, Kelas, & Monitoring) |
 
 ---
 

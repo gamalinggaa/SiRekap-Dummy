@@ -34,3 +34,19 @@ def mahasiswa_required(view_func):
 def asisten_required(view_func):
     """Restrict view exclusively to Asisten Dosen accounts."""
     return role_required(User.Role.ASISTEN_DOSEN)(view_func)
+
+
+def admin_required(view_func):
+    """Restrict view exclusively to SiRekap Administrator accounts (is_staff/is_superuser)."""
+
+    @login_required
+    @wraps(view_func)
+    def _wrapped(request, *args, **kwargs):
+        if not (request.user.is_staff or request.user.is_superuser):
+            raise PermissionDenied(
+                "Halaman ini khusus untuk Administrator SiRekap."
+            )
+        return view_func(request, *args, **kwargs)
+
+    return _wrapped
+

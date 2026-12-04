@@ -7,15 +7,16 @@ from .models import User
 
 
 class LoginForm(AuthenticationForm):
-    """Bootstrap-styled standard Django login form."""
+    """Standard Django login form."""
 
     username = forms.CharField(
-        label="Username / Akun SiRekap",
+        label="Username",
         widget=forms.TextInput(
             attrs={
-                "class": "form-control form-control-lg",
-                "placeholder": "Masukkan username (mis. gamalinggaa)",
+                "class": "form-control",
+                "placeholder": "Contoh: gamalinggaa…",
                 "autocomplete": "username",
+                "spellcheck": "false",
             }
         ),
     )
@@ -23,8 +24,8 @@ class LoginForm(AuthenticationForm):
         label="Kata Sandi",
         widget=forms.PasswordInput(
             attrs={
-                "class": "form-control form-control-lg",
-                "placeholder": "Masukkan kata sandi",
+                "class": "form-control",
+                "placeholder": "Masukkan kata sandi…",
                 "autocomplete": "current-password",
             }
         ),
@@ -39,9 +40,10 @@ class MockSSOLoginForm(forms.Form):
         max_length=150,
         widget=forms.TextInput(
             attrs={
-                "class": "form-control form-control-lg",
-                "placeholder": "Contoh: gama.lingga atau asdos.ddp1a",
+                "class": "form-control",
+                "placeholder": "Contoh: gama.lingga atau asdos.ddp1a…",
                 "autocomplete": "username",
+                "spellcheck": "false",
             }
         ),
     )

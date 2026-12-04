@@ -81,12 +81,18 @@ class User(AbstractUser):
         return self.role == self.Role.ASISTEN_DOSEN
 
     @property
+    def is_admin_panel(self) -> bool:
+        return bool(self.is_staff or self.is_superuser)
+
+    @property
     def display_name(self) -> str:
         full = self.get_full_name().strip()
         return full if full else self.username
 
     @property
     def role_label(self) -> str:
+        if self.is_admin_panel:
+            return "Admin"
         return self.get_role_display()
 
     def __str__(self) -> str:

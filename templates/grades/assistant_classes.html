@@ -1,67 +1,64 @@
 {% extends "base.html" %}
 
-{% block title %}Kelas yang Diampu — SiRekap{% endblock %}
+{% block title %}Kelas & Kuis — SiRekap{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+<div class="sr-page-header">
   <div>
-    <h1 class="h3 fw-bold mb-1">Kelas Tanggung Jawab Saya</h1>
-    <p class="text-muted mb-0">Pilih kelas untuk mengelola kuis, UTS, UAS, dan menginput nilai mahasiswa.</p>
+    <h1 class="sr-page-title">Kelas tanggung jawab saya</h1>
+    <p class="sr-page-subtitle">Pilih kelas untuk menambah komponen kuis/ujian, menginput nilai mahasiswa, atau mengekspor rekap.</p>
   </div>
-  <a href="{% url 'dashboard:import_grades_excel' %}" class="btn btn-success">
-    <i class="bi bi-file-earmark-spreadsheet me-1"></i>Impor Nilai Excel
+  <a href="{% url 'dashboard:import_grades_excel' %}" class="btn btn-sr-secondary btn-sm">
+    <i class="bi bi-upload me-1" aria-hidden="true"></i>Impor nilai Excel
   </a>
 </div>
 
-<div class="row g-4">
-  {% for cls in classes %}
-    <div class="col-lg-6">
-      <div class="sr-card sr-card-hover p-4 h-100 d-flex flex-column justify-content-between">
-        <div>
-          <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
-            <div>
-              <span class="badge bg-dark mb-2">{{ cls.code }} &bull; {{ cls.semester }}</span>
-              <h2 class="h5 fw-bold mb-1">{{ cls.class_name }} — {{ cls.name }}</h2>
-              <p class="small text-muted mb-0">Dosen Pengampu: {{ cls.lecturer|default:"-" }}</p>
-            </div>
-            <div class="text-end">
-              <div class="small text-muted">Rata-Rata</div>
-              <div class="fs-4 fw-bold text-primary">
-                {% if cls.avg_score is not None %}{{ cls.avg_score|floatformat:2 }}{% else %}-{% endif %}
-              </div>
-            </div>
-          </div>
-
-          {% if cls.description %}
-            <p class="small text-muted mb-3">{{ cls.description }}</p>
-          {% endif %}
-
-          <div class="d-flex gap-3 small text-muted mb-4">
-            <span><i class="bi bi-people-fill text-primary me-1"></i><strong>{{ cls.student_count }}</strong> Mahasiswa</span>
-            <span><i class="bi bi-journal-check text-warning me-1"></i><strong>{{ cls.assessment_count }}</strong> Komponen Penilaian</span>
-          </div>
-        </div>
-
-        <div class="d-flex flex-wrap gap-2 pt-3 border-top">
-          <a href="{% url 'grades:class_detail' cls.id %}" class="btn btn-ui-navy">
-            <i class="bi bi-folder2-open me-1"></i>Buka Kelas
-          </a>
-          <a href="{% url 'grades:assessment_create' cls.id %}" class="btn btn-outline-primary">
-            <i class="bi bi-plus-circle me-1"></i>Tambah Kuis / Ujian
-          </a>
-          <a href="{% url 'dashboard:export_class_excel' cls.id %}" class="btn btn-outline-success">
-            <i class="bi bi-download me-1"></i>Ekspor Excel
-          </a>
-        </div>
-      </div>
+<section class="sr-panel">
+  {% if classes %}
+    <div class="table-responsive">
+      <table class="table table-ledger">
+        <thead>
+          <tr>
+            <th>Kelas mata kuliah</th>
+            <th>Semester &amp; dosen</th>
+            <th class="text-end sr-num">Mahasiswa</th>
+            <th class="text-end sr-num">Komponen</th>
+            <th class="text-end sr-num">Rata-rata</th>
+            <th class="text-end">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cls in classes %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ cls.class_name }} — {{ cls.name }}</div>
+                <div class="sr-mono text-muted" translate="no">{{ cls.code }}</div>
+              </td>
+              <td class="small text-muted">
+                <div>{{ cls.semester }}</div>
+                <div>{{ cls.lecturer|default:"—" }}</div>
+              </td>
+              <td class="text-end sr-num">{{ cls.student_count }}</td>
+              <td class="text-end sr-num">{{ cls.assessment_count }}</td>
+              <td class="text-end sr-num fw-semibold">
+                {% if cls.avg_score is not None %}{{ cls.avg_score|floatformat:2 }}{% else %}—{% endif %}
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="{% url 'grades:class_detail' cls.id %}" class="btn btn-sr-primary btn-sm">Buka kelas</a>
+                <a href="{% url 'grades:assessment_create' cls.id %}" class="btn btn-sr-secondary btn-sm">Tambah kuis</a>
+                <a href="{% url 'dashboard:export_class_excel' cls.id %}" class="btn btn-sr-secondary btn-sm" aria-label="Ekspor Excel {{ cls.class_name }}" title="Ekspor Rekap Excel">
+                  <i class="bi bi-download" aria-hidden="true"></i>
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
-  {% empty %}
-    <div class="col-12">
-      <div class="sr-card p-5 text-center text-muted">
-        <i class="bi bi-journal-x display-6 d-block mb-2"></i>
-        Belum ada kelas yang menjadi tanggung jawab Anda. Hubungi koordinator/admin untuk penugasan kelas.
-      </div>
+  {% else %}
+    <div class="sr-panel-body text-center py-5 text-muted small">
+      Belum ada kelas yang ditugaskan kepada akun Anda. Hubungi administrator untuk penugasan kelas.
     </div>
-  {% endfor %}
-</div>
+  {% endif %}
+</section>
 {% endblock %}

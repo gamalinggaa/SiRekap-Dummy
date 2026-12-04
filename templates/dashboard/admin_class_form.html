@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit Kelas {{ course_class.class_name }}{% else %}Buat Kelas Baru{% endif %} — Panel Admin | SiRekap{% endblock %}
+
+{% block content %}
+<div class="sr-page-header">
+  <div>
+    <div class="sr-breadcrumb">
+      <a href="{% url 'dashboard:admin_classes' %}">Kelas &amp; peserta</a>
+      <span>/</span>
+      <span>{% if is_edit %}{{ course_class.class_name }}{% else %}Buat kelas{% endif %}</span>
+    </div>
+    <h1 class="sr-page-title">{% if is_edit %}Edit kelas &amp; penugasan peserta{% else %}Buat kelas mata kuliah baru{% endif %}</h1>
+    <p class="sr-page-subtitle">Tentukan detail kelas, asisten dosen yang berhak menginput nilai, serta mahasiswa yang terdaftar.</p>
+  </div>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <section class="sr-panel">
+        <div class="sr-panel-header">
+          <h2 class="sr-section-title">Informasi kelas</h2>
+        </div>
+        <div class="sr-panel-body">
+          <div class="mb-3">
+            <label for="{{ form.code.id_for_label }}" class="form-label">{{ form.code.label }}</label>
+            {{ form.code }}
+            {% if form.code.errors %}<div class="text-danger small mt-1">{{ form.code.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="mb-3">
+            <label for="{{ form.name.id_for_label }}" class="form-label">{{ form.name.label }}</label>
+            {{ form.name }}
+            {% if form.name.errors %}<div class="text-danger small mt-1">{{ form.name.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label for="{{ form.class_name.id_for_label }}" class="form-label">{{ form.class_name.label }}</label>
+              {{ form.class_name }}
+              {% if form.class_name.errors %}<div class="text-danger small mt-1">{{ form.class_name.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="col-6">
+              <label for="{{ form.semester.id_for_label }}" class="form-label">{{ form.semester.label }}</label>
+              {{ form.semester }}
+              {% if form.semester.errors %}<div class="text-danger small mt-1">{{ form.semester.errors|join:", " }}</div>{% endif %}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="{{ form.lecturer.id_for_label }}" class="form-label">{{ form.lecturer.label }}</label>
+            {{ form.lecturer }}
+          </div>
+          <div class="mb-0">
+            <label for="{{ form.description.id_for_label }}" class="form-label">{{ form.description.label }}</label>
+            {{ form.description }}
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-lg-7">
+      <section class="sr-panel mb-4">
+        <div class="sr-panel-header">
+          <div>
+            <h2 class="sr-section-title">Asisten dosen pengampu</h2>
+            <p class="sr-section-sub">Hanya asisten dosen yang dicentang yang berhak mengelola kuis dan nilai kelas ini.</p>
+          </div>
+        </div>
+        <div class="sr-panel-body">
+          <input type="text" class="form-control form-control-sm mb-2" placeholder="Saring daftar asisten dosen…" data-filter-list="assistantPickerList" aria-label="Saring daftar asisten dosen">
+          <div id="assistantPickerList" class="sr-picker-list">
+            {% for checkbox in form.assistants %}
+              <label class="sr-picker-item" data-filter-item data-filter-text="{{ checkbox.choice_label }}">
+                {{ checkbox.tag }}
+                <span>{{ checkbox.choice_label }}</span>
+              </label>
+            {% empty %}
+              <div class="small text-muted p-2">Belum ada akun dengan peran Asisten Dosen.</div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <section class="sr-panel">
+        <div class="sr-panel-header">
+          <div>
+            <h2 class="sr-section-title">Mahasiswa terdaftar</h2>
+            <p class="sr-section-sub">Centang mahasiswa yang mengikuti kelas ini.</p>
+          </div>
+        </div>
+        <div class="sr-panel-body">
+          <input type="text" class="form-control form-control-sm mb-2" placeholder="Cari mahasiswa berdasarkan nama atau NPM…" data-filter-list="studentPickerList" aria-label="Saring daftar mahasiswa">
+          <div id="studentPickerList" class="sr-picker-list">
+            {% for checkbox in form.students %}
+              <label class="sr-picker-item" data-filter-item data-filter-text="{{ checkbox.choice_label }}">
+                {{ checkbox.tag }}
+                <span>{{ checkbox.choice_label }}</span>
+              </label>
+            {% empty %}
+              <div class="small text-muted p-2">Belum ada akun dengan peran Mahasiswa.</div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <div class="mt-4 d-flex justify-content-end gap-2">
+        <a href="{% url 'dashboard:admin_classes' %}" class="btn btn-sr-secondary">Batal</a>
+        <button type="submit" class="btn btn-sr-primary">
+          {% if is_edit %}Simpan pengaturan kelas{% else %}Buat kelas{% endif %}
+        </button>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

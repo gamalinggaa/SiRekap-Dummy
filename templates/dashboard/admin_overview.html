@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Panel Admin — Ringkasan Sistem | SiRekap{% endblock %}
+
+{% block content %}
+<div class="sr-page-header">
+  <div>
+    <h1 class="sr-page-title">Ringkasan sistem</h1>
+    <p class="sr-page-subtitle">Pusat pengelolaan pengguna, peran akademik, kelas mata kuliah, dan pemantauan nilai SiRekap.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'dashboard:admin_user_create' %}" class="btn btn-sr-secondary btn-sm">
+      <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Tambah pengguna
+    </a>
+    <a href="{% url 'dashboard:admin_class_create' %}" class="btn btn-sr-primary btn-sm">
+      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Buat kelas baru
+    </a>
+  </div>
+</div>
+
+<!-- System Metrics Strip -->
+<section class="sr-metric-strip" aria-label="Ringkasan data sistem">
+  <div class="sr-metric-cell">
+    <div class="sr-metric-label">Total pengguna</div>
+    <div class="sr-metric-value">{{ metrics.total_users }}</div>
+    <div class="sr-metric-note sr-num">{{ metrics.total_students }} mahasiswa · {{ metrics.total_assistants }} asdos · {{ metrics.total_admins }} admin</div>
+  </div>
+  <div class="sr-metric-cell">
+    <div class="sr-metric-label">Kelas mata kuliah</div>
+    <div class="sr-metric-value">{{ metrics.total_classes }}</div>
+    <div class="sr-metric-note">Semester aktif</div>
+  </div>
+  <div class="sr-metric-cell">
+    <div class="sr-metric-label">Komponen penilaian</div>
+    <div class="sr-metric-value">{{ metrics.total_assessments }}</div>
+    <div class="sr-metric-note">Kuis, UTS, UAS, dan Tugas</div>
+  </div>
+  <div class="sr-metric-cell">
+    <div class="sr-metric-label">Entri nilai tersimpan</div>
+    <div class="sr-metric-value">{{ metrics.total_grades }}</div>
+    <div class="sr-metric-note">Tervalidasi 0–100</div>
+  </div>
+</section>
+
+<!-- Classes Overview Table -->
+<section class="sr-panel mb-4">
+  <div class="sr-panel-header">
+    <div>
+      <h2 class="sr-section-title">Kelas aktif</h2>
+      <p class="sr-section-sub">Kelola penugasan asisten dosen, pendaftaran mahasiswa, atau unduh rekap nilai.</p>
+    </div>
+    <a href="{% url 'dashboard:admin_classes' %}" class="btn btn-sr-secondary btn-sm">Kelola semua kelas</a>
+  </div>
+  {% if classes %}
+    <div class="table-responsive">
+      <table class="table table-ledger">
+        <thead>
+          <tr>
+            <th>Kelas</th>
+            <th>Semester &amp; Dosen</th>
+            <th class="text-end sr-num">Asisten</th>
+            <th class="text-end sr-num">Mahasiswa</th>
+            <th class="text-end sr-num">Komponen</th>
+            <th class="text-end sr-num">Rata-rata</th>
+            <th class="text-end">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cls in classes %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ cls.class_name }} — {{ cls.name }}</div>
+                <div class="sr-mono text-muted" translate="no">{{ cls.code }}</div>
+              </td>
+              <td class="small text-muted">
+                <div>{{ cls.semester }}</div>
+                <div>{{ cls.lecturer|default:"—" }}</div>
+              </td>
+              <td class="text-end sr-num">{{ cls.assistant_count }}</td>
+              <td class="text-end sr-num">{{ cls.student_count }}</td>
+              <td class="text-end sr-num">{{ cls.assessment_count }}</td>
+              <td class="text-end sr-num fw-semibold">
+                {% if cls.avg_score is not None %}{{ cls.avg_score|floatformat:2 }}{% else %}—{% endif %}
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="{% url 'dashboard:admin_class_edit' cls.id %}" class="btn btn-sr-secondary btn-sm">Atur peserta</a>
+                <a href="{% url 'dashboard:admin_export_class_excel' cls.id %}" class="btn btn-sr-secondary btn-sm" aria-label="Ekspor Excel {{ cls.class_name }}" title="Ekspor Rekap Excel">
+                  <i class="bi bi-download" aria-hidden="true"></i>
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="sr-panel-body small text-muted">Belum ada kelas terdaftar.</div>
+  {% endif %}
+</section>
+
+<!-- Recent Audit Activity -->
+<section class="sr-panel">
+  <div class="sr-panel-header">
+    <div>
+      <h2 class="sr-section-title">Log audit nilai terbaru</h2>
+      <p class="sr-section-sub">Perubahan nilai terakhir di seluruh kelas.</p>
+    </div>
+    <a href="{% url 'grades:grade_history' %}" class="btn btn-sr-secondary btn-sm">Lihat semua log</a>
+  </div>
+  {% if recent_history %}
+    <div class="table-responsive">
+      <table class="table table-ledger">
+        <thead>
+          <tr>
+            <th>Waktu</th>
+            <th>Mahasiswa</th>
+            <th>Kelas &amp; Komponen</th>
+            <th class="text-end sr-num">Perubahan</th>
+            <th>Sumber</th>
+            <th>Oleh</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in recent_history %}
+            <tr>
+              <td class="sr-num small text-muted text-nowrap">{{ h.changed_at|date:"d M Y H:i" }}</td>
+              <td class="fw-medium">{{ h.grade.student.display_name }}</td>
+              <td>
+                <span class="fw-medium">{{ h.grade.assessment.title }}</span>
+                <span class="text-muted small">({{ h.grade.assessment.course_class.class_name }})</span>
+              </td>
+              <td class="text-end sr-num text-nowrap">
+                {% if h.previous_score is not None %}<span class="text-muted">{{ h.previous_score|floatformat:2 }} →</span>{% endif %}
+                <span class="fw-semibold">{{ h.new_score|floatformat:2 }}</span>
+              </td>
+              <td><span class="sr-tag sr-tag-neutral">{{ h.get_source_display }}</span></td>
+              <td class="small text-muted">{{ h.changed_by.display_name|default:"Sistem" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="sr-panel-body small text-muted">Belum ada catatan perubahan nilai.</div>
+  {% endif %}
+</section>
+{% endblock %}

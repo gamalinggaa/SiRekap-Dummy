@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Kelola Pengguna & Peran — Panel Admin | SiRekap{% endblock %}
+
+{% block content %}
+<div class="sr-page-header">
+  <div>
+    <h1 class="sr-page-title">Pengguna &amp; peran</h1>
+    <p class="sr-page-subtitle">Tambah akun baru, ubah peran Mahasiswa/Asisten Dosen/Admin, atur koneksi SSO UI, atau reset kata sandi.</p>
+  </div>
+  <a href="{% url 'dashboard:admin_user_create' %}" class="btn btn-sr-primary btn-sm">
+    <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Tambah pengguna
+  </a>
+</div>
+
+<div class="sr-toolbar">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label for="adminUserSearch" class="form-label">Cari nama, username, NPM, atau SSO UI</label>
+      <input id="adminUserSearch" type="text" name="q" value="{{ query }}" class="form-control" placeholder="Ketik kata kunci…">
+    </div>
+    <div class="col-md-3">
+      <label for="adminUserRole" class="form-label">Peran</label>
+      <select id="adminUserRole" name="role" class="form-select">
+        <option value="">Semua peran</option>
+        <option value="mahasiswa" {% if role_filter == 'mahasiswa' %}selected{% endif %}>Mahasiswa</option>
+        <option value="asisten_dosen" {% if role_filter == 'asisten_dosen' %}selected{% endif %}>Asisten Dosen</option>
+        <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label for="adminUserStatus" class="form-label">Status</label>
+      <select id="adminUserStatus" name="status" class="form-select">
+        <option value="">Semua</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Aktif</option>
+        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Nonaktif</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-1">
+      <button type="submit" class="btn btn-sr-primary flex-grow-1">Filter</button>
+      <a href="{% url 'dashboard:admin_users' %}" class="btn btn-sr-secondary" aria-label="Reset filter" title="Reset filter">
+        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+      </a>
+    </div>
+  </form>
+</div>
+
+<section class="sr-panel">
+  <div class="table-responsive">
+    <table class="table table-ledger">
+      <thead>
+        <tr>
+          <th>Pengguna</th>
+          <th>Username / SSO UI</th>
+          <th>NPM / NIP</th>
+          <th>Peran</th>
+          <th>Status</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users_list %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ u.display_name }}</div>
+              <div class="small text-muted">{{ u.email|default:"—" }}</div>
+            </td>
+            <td>
+              <div class="sr-mono" translate="no">{{ u.username }}</div>
+              {% if u.sso_username %}
+                <div class="small text-muted">SSO: <span class="sr-mono" translate="no">{{ u.sso_username }}</span></div>
+              {% endif %}
+            </td>
+            <td class="sr-mono text-muted" translate="no">{{ u.npm|default:"—" }}</td>
+            <td>
+              <span class="sr-tag {% if u.is_admin_panel %}sr-tag-amber{% elif u.is_asisten_dosen %}sr-tag-blue{% else %}sr-tag-neutral{% endif %}">
+                {{ u.role_label }}
+              </span>
+            </td>
+            <td>
+              {% if u.is_active %}
+                <span class="sr-tag sr-tag-green">Aktif</span>
+              {% else %}
+                <span class="sr-tag sr-tag-red">Nonaktif</span>
+              {% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              <a href="{% url 'dashboard:admin_user_edit' u.id %}" class="btn btn-sr-secondary btn-sm">Edit</a>
+              {% if u.id != user.id %}
+                <form
+                  method="post"
+                  action="{% url 'dashboard:admin_user_delete' u.id %}"
+                  class="d-inline"
+                  data-confirm="Hapus pengguna {{ u.display_name }} secara permanen?"
+                >
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sr-ghost-danger btn-sm" aria-label="Hapus {{ u.display_name }}" title="Hapus pengguna">
+                    <i class="bi bi-trash" aria-hidden="true"></i>
+                  </button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-5 text-muted small">Tidak ditemukan pengguna yang cocok dengan filter.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

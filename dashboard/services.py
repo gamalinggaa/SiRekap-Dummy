@@ -229,31 +229,31 @@ def _evaluate_plan_status(required_score: float) -> tuple[str, str, str]:
     if required_score <= 0:
         return (
             "already_achieved",
-            "bg-success-subtle text-success border border-success-subtle",
-            "Target sudah terlampaui dari nilai saat ini! Pertahankan konsistensi belajar Anda.",
+            "sr-tag-green",
+            "Target sudah terlampaui dari nilai saat ini. Pertahankan konsistensi belajar Anda.",
         )
     if required_score <= 75:
         return (
             "achievable",
-            "bg-success-subtle text-success border border-success-subtle",
-            "Target sangat realistis untuk dicapai dengan ritme belajar yang konsisten.",
+            "sr-tag-green",
+            "Target realistis untuk dicapai dengan ritme belajar yang konsisten.",
         )
     if required_score <= 90:
         return (
             "moderate",
-            "bg-primary-subtle text-primary border border-primary-subtle",
-            "Target dapat dicapai! Perbanyak latihan soal untuk menjaga performa di atas rata-rata.",
+            "sr-tag-blue",
+            "Target dapat dicapai. Perbanyak latihan soal untuk menjaga performa di atas rata-rata.",
         )
     if required_score <= 100:
         return (
             "challenging",
-            "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
+            "sr-tag-amber",
             "Target cukup menantang — dibutuhkan performa mendekati sempurna pada komponen berikutnya.",
         )
     return (
         "impossible",
-        "bg-danger-subtle text-danger border border-danger-subtle",
-        "Target di atas batas maksimum (100) untuk jumlah komponen tersisa. Pertimbangkan menyesuaikan target atau menambah jumlah kuis/komponen tersisa.",
+        "sr-tag-red",
+        "Target melebihi batas maksimum 100 untuk sisa komponen yang dipilih. Sesuaikan target atau jumlah komponen tersisa.",
     )
 
 

@@ -20,16 +20,22 @@ class Command(BaseCommand):
         admin_user, created = User.objects.get_or_create(
             username="admin",
             defaults={
+                "sso_username": "admin.sirekap",
                 "first_name": "Admin",
                 "last_name": "SiRekap",
                 "email": "admin@sirekap.ui.ac.id",
                 "role": User.Role.ASISTEN_DOSEN,
                 "is_staff": True,
                 "is_superuser": True,
+                "is_sso_linked": True,
                 "fakultas": "Fakultas Ilmu Komputer",
                 "program_studi": "Ilmu Komputer",
             },
         )
+        if not admin_user.sso_username:
+            admin_user.sso_username = "admin.sirekap"
+            admin_user.is_sso_linked = True
+            admin_user.save(update_fields=["sso_username", "is_sso_linked"])
         if created:
             admin_user.set_password("admin123")
             admin_user.save()

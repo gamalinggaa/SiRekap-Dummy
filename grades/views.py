@@ -418,7 +418,13 @@ def grade_delete_view(request, grade_id: int):
 @login_required
 def grade_history_view(request):
     """Show grade revision audit history scoped strictly by user role and ownership."""
-    if request.user.is_asisten_dosen:
+    if request.user.is_admin_panel:
+        history_qs = GradeHistory.objects.select_related(
+            "grade__student",
+            "grade__assessment__course_class",
+            "changed_by",
+        )
+    elif request.user.is_asisten_dosen:
         history_qs = GradeHistory.objects.filter(
             grade__assessment__course_class__assistants=request.user
         ).select_related(

@@ -3,139 +3,137 @@
 {% block title %}Perencanaan & Target Nilai — SiRekap{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+<div class="sr-page-header">
   <div>
-    <h1 class="h3 fw-bold mb-1"><i class="bi bi-bullseye text-warning me-2"></i>Perencanaan &amp; Target Nilai</h1>
-    <p class="text-muted mb-0">Simulasikan nilai minimal yang harus Anda capai pada kuis atau ujian berikutnya untuk mencapai target akademik.</p>
+    <h1 class="sr-page-title">Perencanaan &amp; target nilai</h1>
+    <p class="sr-page-subtitle">Hitung nilai minimal yang perlu dicapai pada komponen berikutnya berdasarkan catatan nilai Anda saat ini.</p>
   </div>
-  <a href="{% url 'dashboard:student' %}" class="btn btn-outline-secondary">
-    <i class="bi bi-arrow-left me-1"></i>Dashboard
-  </a>
 </div>
 
 {% if not has_classes %}
-  <div class="sr-card p-5 text-center text-muted">
-    Anda belum terdaftar pada kelas mata kuliah mana pun sehingga simulasi target belum tersedia.
+  <div class="sr-panel">
+    <div class="sr-panel-body py-5 text-center text-muted small">
+      Anda belum terdaftar pada kelas mata kuliah mana pun sehingga simulasi target nilai belum tersedia.
+    </div>
   </div>
 {% else %}
   <div class="row g-4">
     <div class="col-lg-5">
-      <div class="sr-card p-4">
-        <h2 class="h5 fw-bold mb-3">Parameter Simulasi Target</h2>
-        <form method="get" novalidate>
-          <div class="mb-3">
-            <label for="{{ form.course_class.id_for_label }}" class="form-label fw-semibold small">{{ form.course_class.label }}</label>
-            {{ form.course_class }}
-          </div>
-          <div class="mb-3">
-            <label for="{{ form.target_score.id_for_label }}" class="form-label fw-semibold small">{{ form.target_score.label }}</label>
-            {{ form.target_score }}
-            {% if form.target_score.errors %}<div class="text-danger small mt-1">{{ form.target_score.errors|join:", " }}</div>{% endif %}
-          </div>
-          <div class="mb-3">
-            <label for="{{ form.upcoming_count.id_for_label }}" class="form-label fw-semibold small">{{ form.upcoming_count.label }}</label>
-            {{ form.upcoming_count }}
-            {% if form.upcoming_count.errors %}<div class="text-danger small mt-1">{{ form.upcoming_count.errors|join:", " }}</div>{% endif %}
-          </div>
-          <div class="mb-3">
-            <label for="{{ form.calculation_mode.id_for_label }}" class="form-label fw-semibold small">{{ form.calculation_mode.label }}</label>
-            {{ form.calculation_mode }}
-          </div>
-          <div class="mb-4">
-            <label for="{{ form.component_scope.id_for_label }}" class="form-label fw-semibold small">{{ form.component_scope.label }}</label>
-            {{ form.component_scope }}
-          </div>
+      <section class="sr-panel">
+        <div class="sr-panel-header">
+          <h2 class="sr-section-title">Parameter simulasi</h2>
+        </div>
+        <div class="sr-panel-body">
+          <form method="get" novalidate>
+            <div class="mb-3">
+              <label for="{{ form.course_class.id_for_label }}" class="form-label">{{ form.course_class.label }}</label>
+              {{ form.course_class }}
+            </div>
+            <div class="mb-3">
+              <label for="{{ form.target_score.id_for_label }}" class="form-label">{{ form.target_score.label }}</label>
+              {{ form.target_score }}
+              {% if form.target_score.errors %}<div class="text-danger small mt-1">{{ form.target_score.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+              <label for="{{ form.upcoming_count.id_for_label }}" class="form-label">{{ form.upcoming_count.label }}</label>
+              {{ form.upcoming_count }}
+              {% if form.upcoming_count.errors %}<div class="text-danger small mt-1">{{ form.upcoming_count.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+              <label for="{{ form.calculation_mode.id_for_label }}" class="form-label">{{ form.calculation_mode.label }}</label>
+              {{ form.calculation_mode }}
+            </div>
+            <div class="mb-4">
+              <label for="{{ form.component_scope.id_for_label }}" class="form-label">{{ form.component_scope.label }}</label>
+              {{ form.component_scope }}
+            </div>
 
-          <button type="submit" class="btn btn-ui-navy w-100 btn-lg">
-            <i class="bi bi-calculator me-2"></i>Hitung Target Nilai
-          </button>
-        </form>
-      </div>
+            <button type="submit" class="btn btn-sr-primary w-100">Hitung target nilai</button>
+          </form>
+        </div>
+      </section>
     </div>
 
     <div class="col-lg-7">
       {% if plan %}
-        <div class="sr-card sr-target-result p-4 mb-4">
-          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+        <section class="sr-panel mb-4">
+          <div class="sr-panel-header">
             <div>
-              <div class="small text-muted fw-semibold text-uppercase">{{ plan.course_class.full_label }}</div>
-              <h2 class="h5 fw-bold mb-0">Hasil Perencanaan Target {{ plan.target_score|floatformat:2 }}</h2>
+              <h2 class="sr-section-title">{{ plan.course_class.full_label }}</h2>
+              <p class="sr-section-sub">Simulasi untuk target {{ plan.target_score|floatformat:2 }}</p>
             </div>
-            <span class="badge {{ plan.badge_class }} px-3 py-2">
-              {% if plan.status == 'already_achieved' %}Sudah Tercapai
-              {% elif plan.status == 'achievable' %}Sangat Realistis
-              {% elif plan.status == 'moderate' %}Dapat Dicapai
+            <span class="sr-tag {{ plan.badge_class }}">
+              {% if plan.status == 'already_achieved' %}Sudah tercapai
+              {% elif plan.status == 'achievable' %}Realistis
+              {% elif plan.status == 'moderate' %}Dapat dicapai
               {% elif plan.status == 'challenging' %}Menantang
-              {% else %}Perlu Penyesuaian{% endif %}
+              {% else %}Perlu penyesuaian{% endif %}
             </span>
           </div>
 
-          <div class="row g-3 my-2">
-            <div class="col-sm-4">
-              <div class="p-3 rounded-3 bg-light border text-center">
-                <div class="small text-muted">Rata-Rata Saat Ini</div>
-                <div class="fs-3 fw-bold text-dark">{{ plan.current_avg|floatformat:2 }}</div>
-                <div class="small text-muted">{{ plan.current_count }} komponen</div>
-              </div>
+          <div class="sr-metric-strip m-0 border-0 border-bottom rounded-0" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+            <div class="sr-metric-cell">
+              <div class="sr-metric-label">Rata-rata saat ini</div>
+              <div class="sr-metric-value">{{ plan.current_avg|floatformat:2 }}</div>
+              <div class="sr-metric-note">{{ plan.current_count }} komponen</div>
             </div>
-            <div class="col-sm-4">
-              <div class="p-3 rounded-3 bg-light border text-center">
-                <div class="small text-muted">Target Anda</div>
-                <div class="fs-3 fw-bold text-primary">{{ plan.target_score|floatformat:2 }}</div>
-                <div class="small text-muted">Skala 0–100</div>
-              </div>
+            <div class="sr-metric-cell">
+              <div class="sr-metric-label">Target Anda</div>
+              <div class="sr-metric-value">{{ plan.target_score|floatformat:2 }}</div>
+              <div class="sr-metric-note">Skala 0–100</div>
             </div>
-            <div class="col-sm-4">
-              <div class="p-3 rounded-3 border text-center {% if plan.status == 'impossible' %}bg-danger-subtle border-danger{% else %}bg-warning-subtle border-warning{% endif %}">
-                <div class="small fw-semibold">Minimal Berikutnya</div>
-                <div class="fs-3 fw-bold {% if plan.status == 'impossible' %}text-danger{% else %}text-dark{% endif %}">
-                  {{ plan.display_required|floatformat:2 }}
-                </div>
-                <div class="small text-muted">
-                  {% if plan.calculation_mode == 'weighted' and plan.remaining_weight > 0 %}
-                    Sisa bobot {{ plan.remaining_weight|floatformat:0 }}%
-                  {% else %}
-                    Per {{ plan.upcoming_count }} komponen
-                  {% endif %}
-                </div>
+            <div class="sr-metric-cell" style="background-color: {% if plan.status == 'impossible' %}var(--status-danger-bg){% else %}var(--status-warn-bg){% endif %};">
+              <div class="sr-metric-label">Minimal berikutnya</div>
+              <div class="sr-metric-value" style="color: {% if plan.status == 'impossible' %}var(--status-danger-fg){% else %}var(--ink-primary){% endif %};">
+                {{ plan.display_required|floatformat:2 }}
+              </div>
+              <div class="sr-metric-note">
+                {% if plan.calculation_mode == 'weighted' and plan.remaining_weight > 0 %}
+                  Sisa bobot {{ plan.remaining_weight|floatformat:0 }}%
+                {% else %}
+                  Per {{ plan.upcoming_count }} komponen
+                {% endif %}
               </div>
             </div>
           </div>
 
-          <p class="mb-2 mt-3 fw-medium">{{ plan.guidance }}</p>
-          <p class="small text-muted mb-0"><i class="bi bi-info-circle me-1"></i>{{ plan.formula_note }}</p>
-        </div>
+          <div class="sr-panel-body">
+            <p class="mb-2 fw-medium small">{{ plan.guidance }}</p>
+            <p class="small text-muted mb-0">{{ plan.formula_note }}</p>
+          </div>
+        </section>
 
-        <!-- Milestone Table for UI Letter Grades -->
-        <div class="sr-card p-4 mb-4">
-          <h3 class="h6 fw-bold mb-3">Acuan Target Huruf Mutu Universitas Indonesia</h3>
+        <section class="sr-panel mb-4">
+          <div class="sr-panel-header">
+            <h2 class="sr-section-title">Acuan huruf mutu Universitas Indonesia</h2>
+          </div>
           <div class="table-responsive">
-            <table class="table table-sirekap mb-0">
+            <table class="table table-ledger">
               <thead>
                 <tr>
-                  <th>Target Huruf</th>
-                  <th class="text-center">Batas Nilai</th>
-                  <th class="text-center">Nilai Minimal Berikutnya</th>
+                  <th>Huruf mutu</th>
+                  <th class="text-end sr-num">Batas nilai</th>
+                  <th class="text-end sr-num">Minimal berikutnya</th>
                   <th>Status</th>
                 </tr>
               </thead>
               <tbody>
                 {% for m in plan.milestones %}
                   <tr>
-                    <td class="fw-bold fs-6">{{ m.letter }}</td>
-                    <td class="text-center">{{ m.threshold|floatformat:0 }}</td>
-                    <td class="text-center fw-bold">
+                    <td class="fw-semibold">{{ m.letter }}</td>
+                    <td class="text-end sr-num text-muted">{{ m.threshold|floatformat:0 }}</td>
+                    <td class="text-end sr-num fw-semibold">
                       {% if m.possible %}
                         {{ m.required|floatformat:2 }}
                       {% else %}
-                        <span class="text-danger">&gt; 100 ({{ m.raw_required|floatformat:1 }})</span>
+                        <span style="color: var(--status-danger-fg);">&gt; 100 ({{ m.raw_required|floatformat:1 }})</span>
                       {% endif %}
                     </td>
                     <td>
-                      <span class="badge {{ m.badge_class }}">
-                        {% if m.status == 'already_achieved' %}Sudah Terpenuhi
+                      <span class="sr-tag {{ m.badge_class }}">
+                        {% if m.status == 'already_achieved' %}Terpenuhi
                         {% elif m.status == 'achievable' %}Realistis
-                        {% elif m.status == 'moderate' %}Dapat Dicapai
+                        {% elif m.status == 'moderate' %}Dapat dicapai
                         {% elif m.status == 'challenging' %}Menantang
                         {% else %}Melebihi 100{% endif %}
                       </span>
@@ -145,38 +143,39 @@
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
 
-        <!-- Nilai yang Dihitung -->
-        <div class="sr-card p-4">
-          <h3 class="h6 fw-bold mb-3">Data Nilai Saat Ini pada {{ plan.course_class.class_name }}</h3>
+        <section class="sr-panel">
+          <div class="sr-panel-header">
+            <h2 class="sr-section-title">Nilai yang dihitung ({{ plan.course_class.class_name }})</h2>
+          </div>
           {% if plan.grades %}
             <div class="table-responsive">
-              <table class="table table-sm table-sirekap mb-0">
+              <table class="table table-ledger">
                 <thead>
                   <tr>
                     <th>Komponen</th>
                     <th>Jenis</th>
-                    <th class="text-center">Bobot</th>
-                    <th class="text-center">Nilai</th>
+                    <th class="text-end sr-num">Bobot</th>
+                    <th class="text-end sr-num">Nilai</th>
                   </tr>
                 </thead>
                 <tbody>
                   {% for g in plan.grades %}
                     <tr>
-                      <td class="fw-semibold">{{ g.assessment.title }}</td>
-                      <td><span class="badge {{ g.assessment.type_badge_class }}">{{ g.assessment.assessment_type }}</span></td>
-                      <td class="text-center">{{ g.assessment.weight|floatformat:0 }}%</td>
-                      <td class="text-center fw-bold">{{ g.score|floatformat:2 }}</td>
+                      <td class="fw-medium">{{ g.assessment.title }}</td>
+                      <td><span class="sr-tag {{ g.assessment.type_badge_class }}">{{ g.assessment.assessment_type }}</span></td>
+                      <td class="text-end sr-num text-muted">{{ g.assessment.weight|floatformat:0 }}%</td>
+                      <td class="text-end sr-num fw-semibold">{{ g.score|floatformat:2 }}</td>
                     </tr>
                   {% endfor %}
                 </tbody>
               </table>
             </div>
           {% else %}
-            <p class="small text-muted mb-0">Belum ada nilai pada cakupan ini; simulasi dihitung dari nol.</p>
+            <div class="sr-panel-body small text-muted">Belum ada nilai pada cakupan ini; simulasi dihitung dari nol.</div>
           {% endif %}
-        </div>
+        </section>
       {% endif %}
     </div>
   </div>

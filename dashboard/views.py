@@ -33,6 +33,8 @@ from .services import (
 @login_required
 def home_redirect_view(request):
     """Automatically direct authenticated users to their role-specific dashboard."""
+    if request.user.is_admin_panel:
+        return redirect("dashboard:admin_overview")
     if request.user.is_asisten_dosen:
         return redirect("dashboard:assistant")
     return redirect("dashboard:student")

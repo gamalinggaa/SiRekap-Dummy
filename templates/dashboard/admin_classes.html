@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Kelola Kelas & Peserta — Panel Admin | SiRekap{% endblock %}
+
+{% block content %}
+<div class="sr-page-header">
+  <div>
+    <h1 class="sr-page-title">Kelas &amp; peserta</h1>
+    <p class="sr-page-subtitle">Buat kelas mata kuliah, tugaskan asisten dosen pengampu, dan atur daftar mahasiswa terdaftar.</p>
+  </div>
+  <a href="{% url 'dashboard:admin_class_create' %}" class="btn btn-sr-primary btn-sm">
+    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Buat kelas baru
+  </a>
+</div>
+
+<div class="sr-toolbar">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-10">
+      <label for="adminClassSearch" class="form-label">Cari kode MK, nama kelas, mata kuliah, atau dosen</label>
+      <input id="adminClassSearch" type="text" name="q" value="{{ query }}" class="form-control" placeholder="Contoh: DDP1 A, CSGE601020…">
+    </div>
+    <div class="col-md-2 d-flex gap-1">
+      <button type="submit" class="btn btn-sr-primary flex-grow-1">Cari</button>
+      <a href="{% url 'dashboard:admin_classes' %}" class="btn btn-sr-secondary" aria-label="Reset pencarian" title="Reset pencarian">
+        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+      </a>
+    </div>
+  </form>
+</div>
+
+<section class="sr-panel">
+  <div class="table-responsive">
+    <table class="table table-ledger">
+      <thead>
+        <tr>
+          <th>Kelas</th>
+          <th>Asisten dosen</th>
+          <th class="text-end sr-num">Mahasiswa</th>
+          <th class="text-end sr-num">Komponen</th>
+          <th class="text-end sr-num">Rata-rata</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cls in classes %}
+          <tr>
+            <td>
+              <div class="fw-semibold">{{ cls.class_name }} — {{ cls.name }}</div>
+              <div class="small text-muted">
+                <span class="sr-mono" translate="no">{{ cls.code }}</span> · {{ cls.semester }} · {{ cls.lecturer|default:"—" }}
+              </div>
+            </td>
+            <td class="small">
+              {% for asdos in cls.assistants.all %}
+                <span class="sr-tag sr-tag-blue me-1 mb-1">{{ asdos.display_name }}</span>
+              {% empty %}
+                <span class="text-muted">Belum ditugaskan</span>
+              {% endfor %}
+            </td>
+            <td class="text-end sr-num">{{ cls.student_count }}</td>
+            <td class="text-end sr-num">{{ cls.assessment_count }}</td>
+            <td class="text-end sr-num fw-semibold">
+              {% if cls.avg_score is not None %}{{ cls.avg_score|floatformat:2 }}{% else %}—{% endif %}
+            </td>
+            <td class="text-end text-nowrap">
+              <a href="{% url 'dashboard:admin_class_edit' cls.id %}" class="btn btn-sr-secondary btn-sm">Edit &amp; peserta</a>
+              <a href="{% url 'dashboard:admin_export_class_excel' cls.id %}" class="btn btn-sr-secondary btn-sm" aria-label="Ekspor Excel {{ cls.class_name }}" title="Ekspor Rekap Excel">
+                <i class="bi bi-download" aria-hidden="true"></i>
+              </a>
+              <form
+                method="post"
+                action="{% url 'dashboard:admin_class_delete' cls.id %}"
+                class="d-inline"
+                data-confirm="Hapus kelas {{ cls.full_label }} beserta seluruh komponen dan nilainya?"
+              >
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sr-ghost-danger btn-sm" aria-label="Hapus kelas {{ cls.class_name }}" title="Hapus kelas">
+                  <i class="bi bi-trash" aria-hidden="true"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-5 text-muted small">Belum ada kelas mata kuliah.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

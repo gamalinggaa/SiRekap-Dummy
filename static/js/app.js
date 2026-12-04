@@ -1,11 +1,11 @@
 /**
- * SiRekap UI Interaction Helpers (CSP-compliant, zero inline handlers).
+ * SiRekap UI Interactions (CSP-safe: zero inline handlers).
  */
 (function () {
   "use strict";
 
   document.addEventListener("DOMContentLoaded", function () {
-    // Quick-fill buttons on Login & Mock SSO UI pages
+    // Demo account quick-fill buttons on Login & Mock SSO pages
     document.querySelectorAll("[data-fill-target]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         const targetSelector = btn.getAttribute("data-fill-target");
@@ -26,7 +26,7 @@
       });
     });
 
-    // Confirmation prompt for destructive forms
+    // Confirmation guard for destructive POST forms
     document.querySelectorAll("form[data-confirm]").forEach(function (form) {
       form.addEventListener("submit", function (event) {
         const msg = form.getAttribute("data-confirm");
@@ -36,7 +36,7 @@
       });
     });
 
-    // Live 0-100 visual validation indicator on batch grade input fields
+    // Live 0-100 visual validation on batch grade inputs
     document.querySelectorAll("input[data-score-input]").forEach(function (input) {
       const validate = function () {
         const raw = input.value.trim();
@@ -57,12 +57,27 @@
       input.addEventListener("blur", validate);
     });
 
-    // Auto-submit filter selects that opt in
+    // Auto-submit filter selects
     document.querySelectorAll("select[data-auto-submit]").forEach(function (selectEl) {
       selectEl.addEventListener("change", function () {
         if (selectEl.form) {
           selectEl.form.submit();
         }
+      });
+    });
+
+    // Instant filter for checkbox pickers inside Admin Class assignment form
+    document.querySelectorAll("input[data-filter-list]").forEach(function (searchInput) {
+      const containerId = searchInput.getAttribute("data-filter-list");
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      searchInput.addEventListener("input", function () {
+        const needle = searchInput.value.trim().toLowerCase();
+        container.querySelectorAll("[data-filter-item]").forEach(function (item) {
+          const haystack = (item.getAttribute("data-filter-text") || item.textContent || "").toLowerCase();
+          item.classList.toggle("d-none", needle !== "" && !haystack.includes(needle));
+        });
       });
     });
   });

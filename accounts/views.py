@@ -61,8 +61,8 @@ def login_view(request):
     demo_accounts = []
     if settings.SSO_UI_MODE == "mock":
         demo_accounts = list(
-            User.objects.filter(is_active=True, is_superuser=False)
-            .order_by("role", "first_name")[:6]
+            User.objects.filter(is_active=True)
+            .order_by("-is_superuser", "role", "first_name")[:8]
         )
 
     return render(
@@ -135,8 +135,8 @@ def sso_mock_view(request):
             return redirect(callback_url)
 
     available_accounts = User.objects.filter(
-        is_active=True, is_superuser=False
-    ).order_by("role", "first_name")
+        is_active=True
+    ).order_by("-is_superuser", "role", "first_name")
 
     return render(
         request,

@@ -1,70 +1,86 @@
 {% extends "base.html" %}
 
-{% block title %}Simulasi SSO Universitas Indonesia — SiRekap{% endblock %}
+{% block title %}Simulasi SSO UI — SiRekap{% endblock %}
+{% block body_class %}sr-auth-body{% endblock %}
 
-{% block content %}
-<div class="row justify-content-center py-3">
-  <div class="col-lg-8">
-    <div class="sr-card overflow-hidden">
-      <div class="sr-sso-header p-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+{% block auth_content %}
+<div class="container py-5" style="max-width: 720px;">
+  <div class="mb-3">
+    <a href="{% url 'accounts:login' %}" class="small text-decoration-none text-muted">
+      <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Kembali ke halaman masuk
+    </a>
+  </div>
+
+  <div class="sr-panel overflow-hidden">
+    <div class="sr-panel-header" style="background-color: var(--surface-rail);">
+      <div class="d-flex align-items-center gap-2">
+        <span class="sr-mark" aria-hidden="true">UI</span>
         <div>
-          <div class="small text-warning fw-bold text-uppercase">Central Authentication Service (CAS 2.0)</div>
-          <h1 class="h4 fw-bold mb-0">Single Sign-On Universitas Indonesia (Simulasi Lokal)</h1>
+          <h1 class="h5 fw-semibold mb-0">Single Sign-On Universitas Indonesia (Simulasi CAS 2.0)</h1>
+          <div class="small text-muted">Pengujian alur tiket CAS lokal tanpa koneksi server sso.ui.ac.id</div>
         </div>
-        <span class="badge bg-warning text-dark fw-semibold px-3 py-2">SSO_UI_MODE=mock</span>
       </div>
+      <span class="sr-tag sr-tag-amber" translate="no">SSO_UI_MODE=mock</span>
+    </div>
 
-      <div class="p-4 p-lg-5">
-        <div class="alert alert-info border-0 small mb-4">
-          <i class="bi bi-info-circle-fill me-2"></i>
-          Portal ini mensimulasikan alur tiket CAS 2.0 <code>https://sso.ui.ac.id/cas2/</code> secara aman untuk demo dan pengembangan lokal.
-          Peran (<strong>Mahasiswa</strong> / <strong>Asisten Dosen</strong>) tetap ditentukan oleh database SiRekap di sisi server.
+    <div class="sr-panel-body">
+      <form method="post" class="mb-4" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="{{ form.sso_username.id_for_label }}" class="form-label">{{ form.sso_username.label }}</label>
+          {{ form.sso_username }}
+          {% if form.sso_username.errors %}
+            <div class="text-danger small mt-1">{{ form.sso_username.errors|join:", " }}</div>
+          {% endif %}
         </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-sr-makara px-4">Lanjutkan autentikasi</button>
+          <a href="{% url 'accounts:login' %}" class="btn btn-sr-secondary">Batal</a>
+        </div>
+      </form>
 
-        <form method="post" class="mb-4" novalidate>
-          {% csrf_token %}
-          <div class="mb-3">
-            <label for="{{ form.sso_username.id_for_label }}" class="form-label fw-semibold">{{ form.sso_username.label }}</label>
-            {{ form.sso_username }}
-            {% if form.sso_username.errors %}
-              <div class="text-danger small mt-1">{{ form.sso_username.errors|join:", " }}</div>
-            {% endif %}
-          </div>
-          <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-ui-gold btn-lg px-4">
-              <i class="bi bi-shield-lock me-2"></i>Autentikasi SSO UI
-            </button>
-            <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-lg">Batal</a>
-          </div>
-        </form>
-
-        <h2 class="h6 fw-bold text-uppercase text-muted mb-3">Pilih Akun SSO UI Demo</h2>
-        <div class="row g-2">
-          {% for acc in available_accounts %}
-            <div class="col-md-6">
-              <button
-                type="button"
-                class="w-100 text-start p-3 rounded-3 border bg-light-subtle d-flex justify-content-between align-items-center"
-                data-fill-target="#id_sso_username"
-                data-fill-value="{{ acc.sso_username|default:acc.username }}"
-              >
-                <div>
-                  <div class="fw-bold text-dark">{{ acc.display_name }}</div>
-                  <div class="small text-muted">
-                    SSO: <code>{{ acc.sso_username|default:acc.username }}</code>
-                    {% if acc.npm %}&bull; NPM {{ acc.npm }}{% endif %}
-                  </div>
-                </div>
-                <span class="badge {% if acc.is_asisten_dosen %}bg-warning text-dark{% else %}bg-primary-subtle text-primary{% endif %}">
-                  {{ acc.role_label }}
-                </span>
-              </button>
-            </div>
-          {% empty %}
-            <div class="col-12">
-              <div class="text-muted small">Belum ada akun. Jalankan <code>python manage.py seed_sirekap</code>.</div>
-            </div>
-          {% endfor %}
+      <div class="border-top pt-3">
+        <div class="small fw-semibold mb-2">Pilih akun SSO UI terdaftar</div>
+        <div class="table-responsive">
+          <table class="table table-ledger">
+            <thead>
+              <tr>
+                <th>Nama</th>
+                <th>Username SSO</th>
+                <th>NPM / NIP</th>
+                <th>Peran</th>
+                <th class="text-end">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for acc in available_accounts %}
+                <tr>
+                  <td class="fw-medium">{{ acc.display_name }}</td>
+                  <td class="sr-mono" translate="no">{{ acc.sso_username|default:acc.username }}</td>
+                  <td class="sr-mono text-muted" translate="no">{{ acc.npm|default:"—" }}</td>
+                  <td>
+                    <span class="sr-tag {% if acc.is_admin_panel %}sr-tag-amber{% elif acc.is_asisten_dosen %}sr-tag-blue{% else %}sr-tag-neutral{% endif %}">
+                      {{ acc.role_label }}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <button
+                      type="button"
+                      class="btn btn-sr-secondary btn-sm"
+                      data-fill-target="#id_sso_username"
+                      data-fill-value="{{ acc.sso_username|default:acc.username }}"
+                    >
+                      Pilih
+                    </button>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="5" class="text-muted small py-3">Belum ada akun. Jalankan <code class="sr-mono">python manage.py seed_sirekap</code>.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
