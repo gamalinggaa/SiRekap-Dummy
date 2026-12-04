@@ -7,7 +7,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from accounts.models import User
-from grades.models import Assessment, ClassRoster, CourseClass, GradeHistory
+from grades.models import Assessment, ClassRoster, CourseClass, GradeHistory, Notification
 from grades.services import add_roster_entry, upsert_grade, upsert_pending_grade
 
 
@@ -20,22 +20,16 @@ class Command(BaseCommand):
         admin_user, created = User.objects.get_or_create(
             username="admin",
             defaults={
-                "sso_username": "admin.sirekap",
                 "first_name": "Admin",
                 "last_name": "SiRekap",
                 "email": "admin@sirekap.ui.ac.id",
                 "role": User.Role.ASISTEN_DOSEN,
                 "is_staff": True,
                 "is_superuser": True,
-                "is_sso_linked": True,
                 "fakultas": "Fakultas Ilmu Komputer",
                 "program_studi": "Ilmu Komputer",
             },
         )
-        if not admin_user.sso_username:
-            admin_user.sso_username = "admin.sirekap"
-            admin_user.is_sso_linked = True
-            admin_user.save(update_fields=["sso_username", "is_sso_linked"])
         if created:
             admin_user.set_password("admin123")
             admin_user.save()
@@ -43,7 +37,6 @@ class Command(BaseCommand):
         # 2. Asisten Dosen
         asdos_a = self._upsert_user(
             username="asdos_ddp1a",
-            sso_username="asdos.ddp1a",
             first_name="Fajar",
             last_name="Pratama",
             npm="2306123456",
@@ -54,7 +47,6 @@ class Command(BaseCommand):
         )
         asdos_b = self._upsert_user(
             username="asdos_ddp1b",
-            sso_username="asdos.ddp1b",
             first_name="Nadia",
             last_name="Putri",
             npm="2306654321",
@@ -65,7 +57,6 @@ class Command(BaseCommand):
         )
         asdos_basdat = self._upsert_user(
             username="asdos_basdat",
-            sso_username="asdos.basdat",
             first_name="Raka",
             last_name="Pratama",
             npm="2206112233",
@@ -78,7 +69,6 @@ class Command(BaseCommand):
         # 3. Mahasiswa (Anggota OKTO_Kelompok5 sesuai dokumen PDF + mahasiswa tambahan)
         gama = self._upsert_user(
             username="gamalinggaa",
-            sso_username="gama.lingga",
             first_name="Gama Lingga",
             last_name="Mahardhika",
             npm="2606887784",
@@ -89,7 +79,6 @@ class Command(BaseCommand):
         )
         rafi = self._upsert_user(
             username="fikusuma",
-            sso_username="rafi.kusuma",
             first_name="Rafi Kusuma",
             last_name="Purwanto",
             npm="2606748843",
@@ -100,7 +89,6 @@ class Command(BaseCommand):
         )
         rheisya = self._upsert_user(
             username="rheisyaand",
-            sso_username="rheisya.andhini",
             first_name="Rheisya Andhini",
             last_name="Saswanto",
             npm="2606806875",
@@ -111,7 +99,6 @@ class Command(BaseCommand):
         )
         budi = self._upsert_user(
             username="budi.santoso",
-            sso_username="budi.santoso",
             first_name="Budi",
             last_name="Santoso",
             npm="2606701122",
@@ -122,7 +109,6 @@ class Command(BaseCommand):
         )
         citra = self._upsert_user(
             username="citra.dewi",
-            sso_username="citra.dewi",
             first_name="Citra Dewi",
             last_name="Lestari",
             npm="2606703344",
@@ -295,6 +281,7 @@ class Command(BaseCommand):
                     notes=note,
                     source=GradeHistory.Source.MANUAL,
                     reason="Seed data awal DDP1 A",
+                    notify=False,
                 )
 
         # 6. Assessments & Grades for PSD A
@@ -342,6 +329,7 @@ class Command(BaseCommand):
                     notes=note,
                     source=GradeHistory.Source.MANUAL,
                     reason="Seed data awal PSD A",
+                    notify=False,
                 )
 
         # 7. Assessment & Grade for DDP1 B (managed exclusively by asdos_b)
@@ -365,6 +353,7 @@ class Command(BaseCommand):
             notes="Sangat baik pada kelas B.",
             source=GradeHistory.Source.MANUAL,
             reason="Seed data awal DDP1 B",
+            notify=False,
         )
 
         # 8. Assessments & Grades for Basdat A (Gasal 2026/2027) & Matdis1 A (Genap 2025/2026) — Dual-role kating asdos_a
@@ -406,6 +395,7 @@ class Command(BaseCommand):
                 notes=note,
                 source=GradeHistory.Source.MANUAL,
                 reason="Seed data awal Basdat A (kating dual-role)",
+                notify=False,
             )
 
         matdis_assessments = [
@@ -438,6 +428,7 @@ class Command(BaseCommand):
                 notes=note,
                 source=GradeHistory.Source.MANUAL,
                 reason="Seed data semester sebelumnya Matdis1 A",
+                notify=False,
             )
 
         # 9. Seed SIAK NG ClassRoster entries (including an unclaimed kating demo NPM 2406556677 with PendingGrades)
@@ -486,6 +477,31 @@ class Command(BaseCommand):
                     notes="Nilai pra-registrasi dari roster SIAK NG.",
                 )
 
+        # 10. Seed sample unread grade notifications (idempotent: only if user has none yet)
+        if not Notification.objects.filter(recipient=gama).exists():
+            Notification.objects.create(
+                recipient=gama,
+                category=Notification.Category.GRADE_NEW,
+                title="Nilai baru: Kuis 4: List, Dict & File I/O",
+                message="DDP1 A · Nilai 93.00 (A)",
+                target_url=f"/grades/my-grades/?course_class={ddp1_a.id}",
+            )
+            Notification.objects.create(
+                recipient=gama,
+                category=Notification.Category.GRADE_NEW,
+                title="Nilai baru: UTS Sistem Digital",
+                message="PSD A · Nilai 87.00 (A)",
+                target_url=f"/grades/my-grades/?course_class={psd_a.id}",
+            )
+        if not Notification.objects.filter(recipient=asdos_a).exists():
+            Notification.objects.create(
+                recipient=asdos_a,
+                category=Notification.Category.GRADE_NEW,
+                title="Nilai baru: UTS Basis Data",
+                message="Basdat A · Nilai 86.00 (A)",
+                target_url=f"/grades/my-grades/?course_class={basdat_a.id}",
+            )
+
         self.stdout.write(self.style.SUCCESS("Seed data SiRekap berhasil dibuat!"))
         self.stdout.write("Akun demo (password: sirekap123):")
         self.stdout.write("  - Mahasiswa : gamalinggaa, fikusuma, rheisyaand, budi.santoso, citra.dewi")
@@ -498,7 +514,6 @@ class Command(BaseCommand):
         self,
         *,
         username: str,
-        sso_username: str,
         first_name: str,
         last_name: str,
         npm: str,
@@ -510,13 +525,11 @@ class Command(BaseCommand):
         user, created = User.objects.get_or_create(
             username=username,
             defaults={
-                "sso_username": sso_username,
                 "first_name": first_name,
                 "last_name": last_name,
                 "npm": npm,
                 "email": email,
                 "role": role,
-                "is_sso_linked": True,
                 "fakultas": "Fakultas Ilmu Komputer",
                 "program_studi": "Ilmu Komputer",
                 "angkatan": angkatan,

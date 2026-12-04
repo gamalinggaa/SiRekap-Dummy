@@ -5,7 +5,6 @@ Sistem Rekapitulasi & Pemantauan Nilai Kuis Mahasiswa (OKTO_Kelompok5 - DDP1 A).
 
 import os
 from pathlib import Path
-from urllib.parse import urlparse
 
 from dotenv import load_dotenv
 
@@ -139,23 +138,6 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "dashboard:home"
 LOGOUT_REDIRECT_URL = "accounts:login"
-
-# Google OAuth 2.0 Configuration (kosongkan untuk memakai mode demo lokal)
-GOOGLE_OAUTH_CLIENT_ID = os.getenv("GOOGLE_OAUTH_CLIENT_ID", "").strip()
-GOOGLE_OAUTH_CLIENT_SECRET = os.getenv("GOOGLE_OAUTH_CLIENT_SECRET", "").strip()
-GOOGLE_OAUTH_REDIRECT_URI = os.getenv("GOOGLE_OAUTH_REDIRECT_URI", "").strip()
-GOOGLE_OAUTH_ENABLED = bool(GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET)
-
-# SSO Universitas Indonesia (CAS 2.0 — opsional)
-SSO_UI_MODE = os.getenv("SSO_UI_MODE", "mock").lower()
-SSO_UI_CAS_URL = os.getenv("SSO_UI_CAS_URL", "https://sso.ui.ac.id/cas2/").rstrip("/") + "/"
-SSO_UI_SERVICE_URL = os.getenv(
-    "SSO_UI_SERVICE_URL",
-    "http://127.0.0.1:8000/accounts/sso/callback/",
-)
-SSO_UI_TIMEOUT = int(os.getenv("SSO_UI_TIMEOUT", "10"))
-_parsed_cas = urlparse(SSO_UI_CAS_URL)
-SSO_UI_CAS_ORIGIN = f"{_parsed_cas.scheme}://{_parsed_cas.netloc}" if _parsed_cas.netloc else "https://sso.ui.ac.id"
 
 # Security Hardening & Browser Protection Headers
 X_FRAME_OPTIONS = "DENY"

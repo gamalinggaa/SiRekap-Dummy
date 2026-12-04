@@ -278,6 +278,85 @@ h4,
   box-shadow: 0 1px 3px rgba(22, 50, 105, 0.12);
 }
 
+/* Lightweight Navbar Notification Bell */
+.csui-notif-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--line-hairline);
+  background-color: #ffffff;
+  color: var(--ink-secondary);
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.csui-notif-trigger:hover {
+  border-color: var(--line-strong);
+  background-color: var(--bg-subtle);
+  color: var(--csui-blue);
+}
+
+.csui-notif-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background-color: var(--csui-red);
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  border: 2px solid #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.csui-notif-menu {
+  width: 320px;
+  max-width: calc(100vw - 2rem);
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.csui-notif-item {
+  display: flex;
+  gap: 0.65rem;
+  padding: 0.72rem 0.95rem;
+  text-decoration: none;
+  color: var(--ink-primary);
+  border-bottom: 1px solid var(--line-hairline);
+  transition: background-color 0.12s ease;
+}
+
+.csui-notif-item:last-child {
+  border-bottom: none;
+}
+
+.csui-notif-item:hover {
+  background-color: var(--bg-subtle);
+  color: var(--ink-primary);
+}
+
+.csui-notif-item.unread {
+  background-color: #f6f9ff;
+}
+
+.csui-notif-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--csui-blue);
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
 .csui-user-trigger {
   display: inline-flex;
   align-items: center;
@@ -977,5 +1056,82 @@ h4,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Print / Save as PDF Academic Transcript Layout (Fasilkom UI)
+   ========================================================================== */
+.csui-print-header {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 12mm;
+  }
+
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt;
+  }
+
+  .csui-navbar,
+  .csui-footer,
+  .sr-toolbar,
+  .sr-alert,
+  .sr-skip-link,
+  .d-print-none,
+  .btn,
+  .csui-code-chip {
+    display: none !important;
+  }
+
+  .csui-main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .csui-print-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10pt;
+    margin-bottom: 14pt;
+    border-bottom: 2px solid #163269;
+  }
+
+  .csui-print-logo {
+    height: 36px;
+    width: auto;
+  }
+
+  .sr-panel,
+  .sr-metric-cell {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    break-inside: avoid;
+  }
+
+  .sr-metric-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8pt !important;
+    margin-bottom: 12pt !important;
+  }
+
+  .table-ledger thead th {
+    background-color: #f1f5f9 !important;
+    color: #163269 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .sr-score,
+  .sr-tag {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

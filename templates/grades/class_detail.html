@@ -1,9 +1,24 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ course_class.class_name }} — Kelola Kuis & Nilai | SiRekap{% endblock %}
 
 {% block content %}
-<div class="sr-page-header">
+<div class="csui-print-header">
+  <div class="d-flex align-items-center gap-3">
+    <img src="{% static 'img/fasilkom-ui-color.png' %}" alt="Fasilkom UI" class="csui-print-logo">
+    <div>
+      <div class="fw-bold" style="color: #163269; font-size: 13pt;">REKAP KELAS {{ course_class.class_name }} — SIREKAP</div>
+      <div class="small text-muted">{{ course_class.code }} · {{ course_class.name }} · {{ course_class.semester }}</div>
+    </div>
+  </div>
+  <div class="text-end small">
+    <div class="fw-semibold">{{ course_class.lecturer|default:"Fasilkom UI" }}</div>
+    <div class="text-muted">{{ total_students }} mahasiswa terdaftar</div>
+  </div>
+</div>
+
+<div class="sr-page-header d-print-none">
   <div>
     <div class="sr-breadcrumb">
       <a href="{% url 'grades:assistant_classes' %}">Kelas saya</a>
@@ -25,6 +40,9 @@
     <a href="{% url 'grades:class_roster' course_class.id %}" class="btn btn-sr-secondary btn-sm">
       <i class="bi bi-people me-1" aria-hidden="true"></i>Roster SIAK NG{% if roster_unclaimed_count %} ({{ roster_unclaimed_count }} menunggu){% endif %}
     </a>
+    <button type="button" class="btn btn-sr-secondary btn-sm" data-print-page>
+      <i class="bi bi-printer me-1" aria-hidden="true"></i>Cetak / PDF
+    </button>
     <a href="{% url 'dashboard:download_import_template' course_class.id %}" class="btn btn-sr-secondary btn-sm">
       Template Excel
     </a>

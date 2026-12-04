@@ -2,7 +2,7 @@
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -12,7 +12,13 @@ from django.views.decorators.http import require_POST
 from grades.models import ClassRoster, CourseClass
 from grades.services import sync_user_enrollments_and_pending_grades
 
-from .forms import JoinClassForm, LoginForm, ProfileUpdateForm, RegisterForm
+from .forms import (
+    JoinClassForm,
+    LoginForm,
+    ProfileUpdateForm,
+    RegisterForm,
+    StyledPasswordChangeForm,
+)
 from .models import User
 
 
@@ -229,13 +235,25 @@ def switch_mode_view(request, mode: str):
 
 @login_required
 def profile_view(request):
-    """Display and safely update authenticated user's profile."""
+    """Display and safely update authenticated user's profile and password."""
     user = request.user
-    form = ProfileUpdateForm(request.POST or None, instance=user)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Profil Anda berhasil diperbarui.")
-        return redirect("accounts:profile")
+    action = request.POST.get("action", "update_profile") if request.method == "POST" else ""
+
+    if request.method == "POST" and action == "change_password":
+        form = ProfileUpdateForm(instance=user)
+        password_form = StyledPasswordChangeForm(user=user, data=request.POST)
+        if password_form.is_valid():
+            updated_user = password_form.save()
+            update_session_auth_hash(request, updated_user)
+            messages.success(request, "Kata sandi Anda berhasil diperbarui.")
+            return redirect("accounts:profile")
+    else:
+        form = ProfileUpdateForm(request.POST or None, instance=user)
+        password_form = StyledPasswordChangeForm(user=user)
+        if request.method == "POST" and form.is_valid():
+            form.save()
+            messages.success(request, "Profil Anda berhasil diperbarui.")
+            return redirect("accounts:profile")
 
     assisted_classes = (
         user.assisted_classes.all().order_by("semester", "code", "class_name")
@@ -253,6 +271,7 @@ def profile_view(request):
         "accounts/profile.html",
         {
             "form": form,
+            "password_form": password_form,
             "assisted_classes": assisted_classes,
             "enrolled_classes": enrolled_classes,
             "related_classes": assisted_classes if user.is_asisten_dosen else enrolled_classes,

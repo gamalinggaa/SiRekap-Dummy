@@ -178,5 +178,12 @@
         });
       });
     }
+
+    // 10. Print / Save as PDF buttons (CSP-safe)
+    document.querySelectorAll("[data-print-page]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        window.print();
+      });
+    });
   });
 })();

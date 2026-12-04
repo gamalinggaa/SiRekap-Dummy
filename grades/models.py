@@ -468,3 +468,41 @@ class PendingGrade(models.Model):
     def __str__(self) -> str:
         return f"Pending {self.npm} — {self.assessment.title}: {self.score}"
 
+
+class Notification(models.Model):
+    """Lightweight in-app notification for published/updated grades and auto-caught classes."""
+
+    class Category(models.TextChoices):
+        GRADE_NEW = "grade_new", "Nilai Baru"
+        GRADE_UPDATED = "grade_updated", "Nilai Diperbarui"
+        CLASS_ENROLLED = "class_enrolled", "Kelas Terhubung"
+
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="notifications",
+        verbose_name="Penerima",
+    )
+    category = models.CharField(
+        max_length=24,
+        choices=Category.choices,
+        default=Category.GRADE_NEW,
+        verbose_name="Kategori",
+    )
+    title = models.CharField(max_length=160, verbose_name="Judul")
+    message = models.CharField(max_length=255, blank=True, verbose_name="Ringkasan")
+    target_url = models.CharField(max_length=255, blank=True, verbose_name="Tautan Tujuan")
+    is_read = models.BooleanField(default=False, db_index=True, verbose_name="Sudah Dibaca")
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = "Notifikasi"
+        verbose_name_plural = "Notifikasi"
+        ordering = ["-created_at", "-id"]
+        indexes = [
+            models.Index(fields=["recipient", "is_read", "-created_at"], name="notif_recip_read_idx"),
+        ]
+
+    def __str__(self) -> str:
+        return f"[{self.get_category_display()}] {self.recipient.username}: {self.title}"
+

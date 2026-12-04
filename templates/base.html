@@ -108,6 +108,57 @@
                 </div>
               {% endif %}
 
+              {% if user.has_student_access and not user.is_admin_panel %}
+                <div class="dropdown">
+                  <button
+                    type="button"
+                    class="csui-notif-trigger"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    aria-label="Notifikasi nilai{% if UNREAD_NOTIFICATION_COUNT %} ({{ UNREAD_NOTIFICATION_COUNT }} belum dibaca){% endif %}"
+                    title="Notifikasi nilai"
+                  >
+                    <i class="bi bi-bell" aria-hidden="true"></i>
+                    {% if UNREAD_NOTIFICATION_COUNT %}
+                      <span class="csui-notif-badge">{{ UNREAD_NOTIFICATION_COUNT }}</span>
+                    {% endif %}
+                  </button>
+                  <div class="dropdown-menu dropdown-menu-end shadow-sm border mt-2 csui-notif-menu">
+                    <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom" style="background-color: var(--bg-subtle);">
+                      <span class="fw-semibold small">Notifikasi</span>
+                      {% if UNREAD_NOTIFICATION_COUNT %}
+                        <form method="post" action="{% url 'grades:notifications_read_all' %}" class="m-0">
+                          {% csrf_token %}
+                          <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none small fw-semibold" style="color: var(--csui-blue); font-size: 0.75rem;">
+                            Tandai dibaca
+                          </button>
+                        </form>
+                      {% endif %}
+                    </div>
+                    {% if RECENT_NOTIFICATIONS %}
+                      <div>
+                        {% for n in RECENT_NOTIFICATIONS %}
+                          <a href="{% url 'grades:notification_open' n.id %}" class="csui-notif-item {% if not n.is_read %}unread{% endif %}">
+                            <span class="csui-notif-dot {% if n.is_read %}opacity-0{% endif %}" aria-hidden="true"></span>
+                            <div class="min-w-0 flex-grow-1">
+                              <div class="small fw-semibold text-truncate">{{ n.title }}</div>
+                              {% if n.message %}
+                                <div class="text-muted text-truncate" style="font-size: 0.78rem;">{{ n.message }}</div>
+                              {% endif %}
+                              <div class="text-muted sr-num" style="font-size: 0.7rem;">{{ n.created_at|date:"d M, H:i" }}</div>
+                            </div>
+                          </a>
+                        {% endfor %}
+                      </div>
+                    {% else %}
+                      <div class="px-3 py-4 text-center small text-muted">
+                        Belum ada pemberitahuan nilai baru.
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endif %}
+
               <div class="dropdown">
                 <button
                   type="button"

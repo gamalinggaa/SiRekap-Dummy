@@ -12,7 +12,7 @@ npm_validator = RegexValidator(
 
 
 class User(AbstractUser):
-    """Custom user supporting Mahasiswa and Asisten Dosen roles + SSO UI identity."""
+    """Custom user supporting Mahasiswa and Asisten Dosen roles with automatic UI angkatan detection."""
 
     class Role(models.TextChoices):
         MAHASISWA = "mahasiswa", "Mahasiswa"
@@ -32,28 +32,6 @@ class User(AbstractUser):
         blank=True,
         validators=[npm_validator],
         verbose_name="NPM / NIP",
-    )
-    sso_username = models.CharField(
-        max_length=150,
-        unique=True,
-        null=True,
-        blank=True,
-        verbose_name="Username SSO UI",
-    )
-    is_sso_linked = models.BooleanField(
-        default=False,
-        verbose_name="Terhubung SSO UI",
-    )
-    google_sub = models.CharField(
-        max_length=255,
-        unique=True,
-        null=True,
-        blank=True,
-        verbose_name="Google Account ID",
-    )
-    is_google_linked = models.BooleanField(
-        default=False,
-        verbose_name="Terhubung Google",
     )
     fakultas = models.CharField(
         max_length=120,

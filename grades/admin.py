@@ -1,6 +1,14 @@
 from django.contrib import admin
 
-from .models import Assessment, ClassRoster, CourseClass, Grade, GradeHistory, PendingGrade
+from .models import (
+    Assessment,
+    ClassRoster,
+    CourseClass,
+    Grade,
+    GradeHistory,
+    Notification,
+    PendingGrade,
+)
 
 
 @admin.register(CourseClass)
@@ -44,3 +52,10 @@ class PendingGradeAdmin(admin.ModelAdmin):
     list_display = ("npm", "assessment", "score", "updated_by", "updated_at")
     list_filter = ("assessment__course_class",)
     search_fields = ("npm",)
+
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ("recipient", "category", "title", "is_read", "created_at")
+    list_filter = ("category", "is_read")
+    search_fields = ("recipient__username", "title", "message")

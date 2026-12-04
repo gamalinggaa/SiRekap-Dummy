@@ -11,7 +11,7 @@
       <span>{% if is_edit %}{{ target_user.display_name }}{% else %}Tambah pengguna{% endif %}</span>
     </div>
     <h1 class="sr-page-title">{% if is_edit %}Edit data pengguna{% else %}Tambah pengguna baru{% endif %}</h1>
-    <p class="sr-page-subtitle">Atur identitas akademik, peran, koneksi SSO UI, dan hak akses Panel Admin.</p>
+    <p class="sr-page-subtitle">Atur identitas akademik, NPM, peran, dan hak akses Panel Admin.</p>
   </div>
 </div>
 
@@ -33,9 +33,9 @@
           {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors|join:", " }}</div>{% endif %}
         </div>
         <div class="col-md-6">
-          <label for="{{ form.sso_username.id_for_label }}" class="form-label">{{ form.sso_username.label }}</label>
-          {{ form.sso_username }}
-          {% if form.sso_username.errors %}<div class="text-danger small mt-1">{{ form.sso_username.errors|join:", " }}</div>{% endif %}
+          <label for="{{ form.npm.id_for_label }}" class="form-label">{{ form.npm.label }}</label>
+          {{ form.npm }}
+          {% if form.npm.errors %}<div class="text-danger small mt-1">{{ form.npm.errors|join:", " }}</div>{% endif %}
         </div>
 
         <div class="col-md-6">
@@ -55,28 +55,22 @@
           {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>{% endif %}
         </div>
         <div class="col-md-6">
-          <label for="{{ form.npm.id_for_label }}" class="form-label">{{ form.npm.label }}</label>
-          {{ form.npm }}
-          {% if form.npm.errors %}<div class="text-danger small mt-1">{{ form.npm.errors|join:", " }}</div>{% endif %}
-        </div>
-
-        <div class="col-md-4">
           <label for="{{ form.role.id_for_label }}" class="form-label">{{ form.role.label }}</label>
           {{ form.role }}
           {% if form.role.errors %}<div class="text-danger small mt-1">{{ form.role.errors|join:", " }}</div>{% endif %}
         </div>
+
         <div class="col-md-4">
+          <label for="{{ form.fakultas.id_for_label }}" class="form-label">{{ form.fakultas.label }}</label>
+          {{ form.fakultas }}
+        </div>
+        <div class="col-md-5">
           <label for="{{ form.program_studi.id_for_label }}" class="form-label">{{ form.program_studi.label }}</label>
           {{ form.program_studi }}
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
           <label for="{{ form.angkatan.id_for_label }}" class="form-label">{{ form.angkatan.label }}</label>
           {{ form.angkatan }}
-        </div>
-
-        <div class="col-12">
-          <label for="{{ form.fakultas.id_for_label }}" class="form-label">{{ form.fakultas.label }}</label>
-          {{ form.fakultas }}
         </div>
 
         {% if is_edit %}
@@ -98,10 +92,6 @@
             {{ form.is_active }}
             <label class="form-check-label small fw-medium" for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label>
             {% if form.is_active.errors %}<div class="text-danger small">{{ form.is_active.errors|join:", " }}</div>{% endif %}
-          </div>
-          <div class="form-check">
-            {{ form.is_sso_linked }}
-            <label class="form-check-label small fw-medium" for="{{ form.is_sso_linked.id_for_label }}">{{ form.is_sso_linked.label }}</label>
           </div>
           <div class="form-check">
             {{ form.is_staff }}

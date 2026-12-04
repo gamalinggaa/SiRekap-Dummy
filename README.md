@@ -6,7 +6,7 @@ Proyek Kelompok **OKTO_Kelompok5** — Kelas **DDP1 A** (Dasar-Dasar Pemrograman
 
 | No | Nama | GitHub | NPM | Tanggung Jawab Modul |
 |---:|------|--------|-----|----------------------|
-| 1 | **Gama Lingga Mahardhika** | `@gamalinggaa` | `2606887784` | **Authentication & User Management** (`accounts`): Login/logout Django, integrasi SSO UI (CAS 2.0 + mode simulasi lokal), manajemen pengguna & role (`mahasiswa` / `asisten_dosen`), hak akses (RBAC), profil pengguna, serta pengujian autentikasi & keamanan. |
+| 1 | **Gama Lingga Mahardhika** | `@gamalinggaa` | `2606887784` | **Authentication & User Management** (`accounts`): Login (NPM/Username/Email), registrasi terverifikasi peran (Kode Kelas & Kode Undangan Asisten), manajemen pengguna & role (`mahasiswa` / `asisten_dosen` / `admin`), deteksi angkatan otomatis, hak akses (RBAC), profil & ubah kata sandi, serta pengujian autentikasi & keamanan. |
 | 2 | **Rafi Kusuma Purwanto** | `@fikusuma` | `2606748843` | **Quiz & Grade Management** (`grades`): Desain database kelas, kuis, UTS/UAS & nilai, CRUD komponen penilaian, input/edit nilai massal & satuan, validasi ketat `0–100`, pencarian nilai mahasiswa, audit riwayat perubahan nilai, serta pengujian pengelolaan nilai. |
 | 3 | **Rheisya Andhini Saswanto** | `@rheisyaand` | `2606806875` | **Dashboard & Data Management** (`dashboard`, `templates`, `static`): Dashboard mahasiswa & asisten dosen, statistik nilai & visualisasi **Chart.js**, **Perencanaan & Target Nilai**, impor & ekspor Excel menggunakan **openpyxl**, tampilan responsif **Bootstrap 5**, serta pengujian dashboard & pengolahan data. |
 
@@ -46,8 +46,9 @@ Mahasiswa sering kali harus mengambil lembar kuis secara fisik di sekretariat ha
 - **Statistik Nilai Kuis (Chart.js)**: Rata-rata, median, nilai tertinggi, nilai terendah, grafik garis tren nilai vs rata-rata kelas, grafik batang per kelas/komponen, dan grafik donat distribusi nilai.
 - **Perencanaan & Target Nilai**: Membantu mahasiswa mensimulasikan nilai minimal yang perlu dicapai pada kuis/komponen berikutnya (mode rata-rata maupun bobot nilai akhir `%`) lengkap dengan tabel acuan huruf mutu UI (`A`, `A-`, `B+`, `B`).
 - **Pengelolaan Nilai Ujian (UTS, UAS, & Tugas)**: Cakupan komponen penilaian tidak terbatas pada Kuis, melainkan juga UTS, UAS, dan Tugas/Lab beserta bobot masing-masing.
-- **Ekspor Nilai Pribadi ke Excel (`openpyxl`)**: Mahasiswa dapat mengunduh rekap nilai pribadi berformat `.xlsx` rapi (termasuk ringkasan per kelas & proteksi *Excel formula injection*). Asisten dosen juga dapat mengekspor matriks rekap satu kelas penuh.
-- **Impor Nilai dari Excel (`openpyxl`)**: Asisten dosen dapat mengunduh template `.xlsx` yang sudah berisi daftar NPM mahasiswa di kelasnya, lalu mengunggah file nilai dengan validasi otomatis rentang `0–100`, cek keanggotaan kelas, dan laporan detail baris berhasil/gagal.
+- **Ekspor Nilai Pribadi ke Excel (`openpyxl`) & Cetak PDF**: Mahasiswa dapat mengunduh rekap nilai pribadi berformat `.xlsx` rapi (sinkron dengan filter **Semester** & **Kelas**, termasuk ringkasan per kelas & proteksi *Excel formula injection*) atau langsung klik **Cetak / PDF** dengan kop resmi Fasilkom UI (`@media print`). Asisten dosen juga dapat mengekspor matriks rekap satu kelas penuh.
+- **Notifikasi Nilai Ringan**: Indikator lonceng di navbar yang memberi tahu mahasiswa setiap kali ada nilai baru dipublikasikan, nilai diperbarui, atau kelas/nilai pra-registrasi otomatis terhubung dari Roster SIAK NG.
+- **Impor Nilai dari Excel (`openpyxl`)**: Asisten dosen dapat mengunduh template `.xlsx` yang sudah berisi daftar NPM mahasiswa di kelasnya, lalu mengunggah file nilai dengan validasi otomatis rentang `0–100`, cek keanggotaan kelas/roster, dan laporan detail baris berhasil/gagal.
 
 ### Batasan & Keamanan Sistem
 - **Pembatasan Hak Akses (RBAC & Isolasi Kelas)**:
@@ -120,7 +121,7 @@ Buka browser dan kunjungi `http://127.0.0.1:8000/`.
 
 ## Pengujian Otomatis
 
-Jalankan seluruh unit & integration tests (autentikasi, SSO UI, RBAC, validasi `0–100`, target planner, impor/ekspor Excel, dan security headers):
+Jalankan seluruh unit & integration tests (autentikasi, RBAC, Roster SIAK NG auto-catch, dual-mode kating, validasi `0–100`, notifikasi, target planner, impor/ekspor Excel, dan security headers):
 
 ```bash
 python manage.py test -v 2
@@ -128,7 +129,7 @@ python manage.py test -v 2
 
 ---
 
-## Konfigurasi SSO UI Production & Deployment ke PythonAnywhere
+## Deployment ke PythonAnywhere
 
 1. Upload/clone proyek ke PythonAnywhere (`/home/<username>/SiRekap`) dan buat virtualenv Python 3.11+.
 2. Instal dependensi: `pip install -r requirements.txt`.
@@ -137,6 +138,5 @@ python manage.py test -v 2
    - `DJANGO_SECRET_KEY=<kunci-acak-kuat>`
    - `DJANGO_ALLOWED_HOSTS=<username>.pythonanywhere.com`
    - `DJANGO_CSRF_TRUSTED_ORIGINS=https://<username>.pythonanywhere.com`
-   - Untuk mengaktifkan CAS SSO UI asli: ubah `SSO_UI_MODE=cas` dan sesuaikan `SSO_UI_SERVICE_URL=https://<username>.pythonanywhere.com/accounts/sso/callback/`.
 4. Jalankan `python manage.py migrate`, `python manage.py seed_sirekap` (opsional), dan `python manage.py collectstatic --noinput`.
 5. Gunakan [`pythonanywhere_wsgi.py.example`](pythonanywhere_wsgi.py.example) sebagai acuan file WSGI pada tab **Web** di PythonAnywhere dan arahkan static files `/static/` ke `/home/<username>/SiRekap/staticfiles/`.

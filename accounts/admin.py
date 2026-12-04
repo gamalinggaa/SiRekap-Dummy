@@ -10,24 +10,21 @@ class UserAdmin(BaseUserAdmin):
         "username",
         "display_name",
         "npm",
+        "angkatan",
         "role",
-        "sso_username",
-        "is_sso_linked",
         "is_active",
     )
-    list_filter = ("role", "is_sso_linked", "is_active", "fakultas")
-    search_fields = ("username", "first_name", "last_name", "npm", "sso_username", "email")
+    list_filter = ("role", "angkatan", "is_active", "fakultas")
+    search_fields = ("username", "first_name", "last_name", "npm", "email")
     ordering = ("role", "first_name", "username")
 
     fieldsets = BaseUserAdmin.fieldsets + (
         (
-            "Informasi Akademik & SSO UI",
+            "Informasi Akademik Fasilkom UI",
             {
                 "fields": (
                     "role",
                     "npm",
-                    "sso_username",
-                    "is_sso_linked",
                     "fakultas",
                     "program_studi",
                     "angkatan",
@@ -39,7 +36,7 @@ class UserAdmin(BaseUserAdmin):
 
     add_fieldsets = BaseUserAdmin.add_fieldsets + (
         (
-            "Informasi Akademik & SSO UI",
+            "Informasi Akademik Fasilkom UI",
             {
                 "fields": (
                     "first_name",
@@ -47,8 +44,7 @@ class UserAdmin(BaseUserAdmin):
                     "email",
                     "role",
                     "npm",
-                    "sso_username",
-                    "is_sso_linked",
+                    "angkatan",
                 )
             },
         ),

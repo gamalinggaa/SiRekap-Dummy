@@ -278,6 +278,18 @@ class DashboardPlannerAndExcelTests(TestCase):
         self.assertEqual(resp_asst_old.context["stats"]["total_classes"], 1)
         self.assertEqual(resp_asst_old.context["stats"]["avg_score"], 70.0)
 
+        # Student Excel export honors semester filter
+        self.client.force_login(self.student)
+        xlsx_resp = self.client.get(
+            reverse("dashboard:export_student_excel"),
+            {"semester": "Genap 2025/2026"},
+        )
+        self.assertEqual(xlsx_resp.status_code, 200)
+        wb = openpyxl.load_workbook(BytesIO(xlsx_resp.content))
+        ws = wb["Rekap Nilai Pribadi"]
+        exported_titles = [ws.cell(row=r, column=5).value for r in range(9, ws.max_row + 1)]
+        self.assertEqual(exported_titles, ["Kuis Matdis"])
+
 
 class IntegratedAdminPanelTests(TestCase):
     def setUp(self):
@@ -351,10 +363,8 @@ class IntegratedAdminPanelTests(TestCase):
                 "last_name": "Kartika",
                 "email": "dewi.kartika@ui.ac.id",
                 "npm": "2606998877",
-                "sso_username": "dewi.kartika",
                 "role": User.Role.MAHASISWA,
                 "is_active": "on",
-                "is_sso_linked": "on",
                 "fakultas": "Fakultas Ilmu Komputer",
                 "program_studi": "Ilmu Komputer",
                 "password": "StrongPassword123!",
@@ -373,10 +383,8 @@ class IntegratedAdminPanelTests(TestCase):
                 "last_name": "Kartika",
                 "email": "dewi.kartika@ui.ac.id",
                 "npm": "2606998877",
-                "sso_username": "dewi.kartika",
                 "role": User.Role.ASISTEN_DOSEN,
                 "is_active": "on",
-                "is_sso_linked": "on",
                 "fakultas": "Fakultas Ilmu Komputer",
                 "program_studi": "Ilmu Komputer",
             },

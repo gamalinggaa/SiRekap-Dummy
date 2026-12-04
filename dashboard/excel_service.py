@@ -58,6 +58,7 @@ def _autofit_columns(ws, min_width: int = 12, max_width: int = 44) -> None:
 def export_student_grades_xlsx(
     student: User,
     course_class: CourseClass | None = None,
+    semester: str | None = None,
 ) -> BytesIO:
     """Export personal published grades of one student into a formatted .xlsx workbook."""
     wb = openpyxl.Workbook()
@@ -65,6 +66,9 @@ def export_student_grades_xlsx(
     ws.title = "Rekap Nilai Pribadi"
 
     enrolled_classes = student.enrolled_classes.all().order_by("code", "class_name")
+    if semester:
+        enrolled_classes = enrolled_classes.filter(semester=semester)
+
     grades_qs = (
         Grade.objects.filter(
             student=student,
@@ -91,10 +95,20 @@ def export_student_grades_xlsx(
     meta_rows = [
         ("Nama Mahasiswa", _safe_excel_text(student.display_name), "Jumlah Komponen", len(grades)),
         ("NPM", _safe_excel_text(student.npm or "-"), "Rata-Rata Nilai", avg_val if scores else "-"),
-        ("Program Studi", _safe_excel_text(student.program_studi or "-"), "Nilai Tertinggi", max_val if scores else "-"),
         (
-            "Tanggal Ekspor",
-            timezone.localtime(timezone.now()).strftime("%d %B %Y %H:%M WIB"),
+            "Program Studi",
+            _safe_excel_text(
+                f"{student.program_studi or '-'}"
+                + (f" (Angkatan {student.angkatan})" if student.angkatan else "")
+            ),
+            "Nilai Tertinggi",
+            max_val if scores else "-",
+        ),
+        (
+            "Semester / Ekspor",
+            _safe_excel_text(
+                f"{semester or 'Semua Semester'} · {timezone.localtime(timezone.now()).strftime('%d %B %Y %H:%M WIB')}"
+            ),
             "Nilai Terendah",
             min_val if scores else "-",
         ),

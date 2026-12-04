@@ -32,7 +32,7 @@
         {% endfor %}
       </select>
     </form>
-    <a href="{% url 'dashboard:export_student_excel' %}{% if selected_class_id %}?course_class={{ selected_class_id }}{% endif %}" class="btn btn-sr-secondary btn-sm">
+    <a href="{% url 'dashboard:export_student_excel' %}{% if selected_semester or selected_class_id %}?{% if selected_semester %}semester={{ selected_semester|urlencode }}{% endif %}{% if selected_semester and selected_class_id %}&amp;{% endif %}{% if selected_class_id %}course_class={{ selected_class_id }}{% endif %}{% endif %}" class="btn btn-sr-secondary btn-sm">
       <i class="bi bi-download me-1" aria-hidden="true"></i>Ekspor Excel
     </a>
     <a href="{% url 'dashboard:target_planner' %}" class="btn btn-sr-primary btn-sm">

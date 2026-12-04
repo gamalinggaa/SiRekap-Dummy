@@ -76,7 +76,6 @@ def admin_users_view(request):
             | Q(first_name__icontains=query)
             | Q(last_name__icontains=query)
             | Q(npm__icontains=query)
-            | Q(sso_username__icontains=query)
             | Q(email__icontains=query)
         )
 

@@ -6,7 +6,7 @@
 <div class="sr-page-header">
   <div>
     <h1 class="sr-page-title">Pengguna &amp; peran</h1>
-    <p class="sr-page-subtitle">Tambah akun baru, ubah peran Mahasiswa/Asisten Dosen/Admin, atur koneksi SSO UI, atau reset kata sandi.</p>
+    <p class="sr-page-subtitle">Tambah akun baru, ubah peran Mahasiswa/Asisten Dosen/Admin, pantau angkatan, atau reset kata sandi.</p>
   </div>
   <a href="{% url 'dashboard:admin_user_create' %}" class="btn btn-sr-primary btn-sm">
     <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Tambah pengguna
@@ -16,7 +16,7 @@
 <div class="sr-toolbar">
   <form method="get" class="row g-2 align-items-end">
     <div class="col-md-5">
-      <label for="adminUserSearch" class="form-label">Cari nama, username, NPM, atau SSO UI</label>
+      <label for="adminUserSearch" class="form-label">Cari nama, username, NPM, atau email</label>
       <input id="adminUserSearch" type="text" name="q" value="{{ query }}" class="form-control" placeholder="Ketik kata kunci…">
     </div>
     <div class="col-md-3">
@@ -51,8 +51,8 @@
       <thead>
         <tr>
           <th>Pengguna</th>
-          <th>Username / SSO UI</th>
-          <th>NPM / NIP</th>
+          <th>Username</th>
+          <th>NPM / Angkatan</th>
           <th>Peran</th>
           <th>Status</th>
           <th class="text-end">Aksi</th>
@@ -65,13 +65,13 @@
               <div class="fw-semibold">{{ u.display_name }}</div>
               <div class="small text-muted">{{ u.email|default:"—" }}</div>
             </td>
+            <td class="sr-mono" translate="no">{{ u.username }}</td>
             <td>
-              <div class="sr-mono" translate="no">{{ u.username }}</div>
-              {% if u.sso_username %}
-                <div class="small text-muted">SSO: <span class="sr-mono" translate="no">{{ u.sso_username }}</span></div>
+              <div class="sr-mono text-muted" translate="no">{{ u.npm|default:"—" }}</div>
+              {% if u.angkatan %}
+                <div class="small text-muted">Angkatan {{ u.angkatan }}</div>
               {% endif %}
             </td>
-            <td class="sr-mono text-muted" translate="no">{{ u.npm|default:"—" }}</td>
             <td>
               <span class="sr-tag {% if u.is_admin_panel %}sr-tag-amber{% elif u.is_asisten_dosen %}sr-tag-blue{% else %}sr-tag-neutral{% endif %}">
                 {{ u.role_label }}

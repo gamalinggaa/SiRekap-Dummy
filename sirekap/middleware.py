@@ -1,7 +1,5 @@
 """Security middleware for SiRekap (hardened HTTP headers & private cache control)."""
 
-from django.conf import settings
-
 
 class SecurityHeadersMiddleware:
     """Attach browser security headers (CSP, Permissions-Policy, Cache-Control)."""
@@ -21,7 +19,6 @@ class SecurityHeadersMiddleware:
         # Strict CSP without unsafe-inline / unsafe-eval for scripts
         # Note: Django admin uses inline styles/scripts, so apply strict CSP to app routes
         if not request.path.startswith("/admin/"):
-            cas_origin = getattr(settings, "SSO_UI_CAS_ORIGIN", "https://sso.ui.ac.id")
             csp_directives = [
                 "default-src 'self'",
                 "script-src 'self' https://cdn.jsdelivr.net",
@@ -31,7 +28,7 @@ class SecurityHeadersMiddleware:
                 "connect-src 'self'",
                 "object-src 'none'",
                 "base-uri 'self'",
-                f"form-action 'self' https://accounts.google.com {cas_origin}",
+                "form-action 'self'",
                 "frame-ancestors 'none'",
             ]
             response.setdefault("Content-Security-Policy", "; ".join(csp_directives))

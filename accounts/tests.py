@@ -299,3 +299,36 @@ class AccountsAuthAndSecurityTests(TestCase):
         self.assertRedirects(resp_std, reverse("dashboard:student"))
         self.assertEqual(self.client.session.get("active_mode"), "student")
         self.assertRedirects(self.client.get(reverse("dashboard:home")), reverse("dashboard:student"))
+
+    def test_change_password_from_profile_keeps_session_active(self):
+        self.client.force_login(self.student)
+
+        # Wrong current password must be rejected
+        bad_resp = self.client.post(
+            reverse("accounts:profile"),
+            {
+                "action": "change_password",
+                "old_password": "WrongPassword!",
+                "new_password1": "BrandNewPass2026!",
+                "new_password2": "BrandNewPass2026!",
+            },
+        )
+        self.assertEqual(bad_resp.status_code, 200)
+        self.student.refresh_from_db()
+        self.assertTrue(self.student.check_password("Password123!"))
+
+        # Valid change updates password AND keeps user authenticated
+        ok_resp = self.client.post(
+            reverse("accounts:profile"),
+            {
+                "action": "change_password",
+                "old_password": "Password123!",
+                "new_password1": "BrandNewPass2026!",
+                "new_password2": "BrandNewPass2026!",
+            },
+            follow=True,
+        )
+        self.assertRedirects(ok_resp, reverse("accounts:profile"))
+        self.assertTrue(ok_resp.wsgi_request.user.is_authenticated)
+        self.student.refresh_from_db()
+        self.assertTrue(self.student.check_password("BrandNewPass2026!"))

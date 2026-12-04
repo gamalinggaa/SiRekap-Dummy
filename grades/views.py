@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import Avg, Count, Max, Min, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
@@ -21,7 +22,15 @@ from .forms import (
     RosterSingleAddForm,
     RosterUploadForm,
 )
-from .models import Assessment, ClassRoster, CourseClass, Grade, GradeHistory, PendingGrade
+from .models import (
+    Assessment,
+    ClassRoster,
+    CourseClass,
+    Grade,
+    GradeHistory,
+    Notification,
+    PendingGrade,
+)
 from .services import (
     add_roster_entry,
     get_assistant_assessment_or_403,
@@ -690,3 +699,35 @@ def grade_history_view(request):
             "history_records": history_qs[:100],
         },
     )
+
+
+@login_required
+def notification_open_view(request, notification_id: int):
+    """Mark one personal notification as read and safely redirect to its internal target."""
+    notif = get_object_or_404(Notification, pk=notification_id, recipient=request.user)
+    if not notif.is_read:
+        notif.is_read = True
+        notif.save(update_fields=["is_read"])
+
+    if request.user.is_dual_role:
+        request.session["active_mode"] = "student"
+
+    target = (notif.target_url or "").strip()
+    if target.startswith("/") and not target.startswith("//"):
+        return redirect(target)
+    return redirect("grades:student_grades")
+
+
+@login_required
+@require_POST
+def notifications_mark_all_read_view(request):
+    """Mark all unread notifications of request.user as read (POST-only)."""
+    Notification.objects.filter(recipient=request.user, is_read=False).update(is_read=True)
+    referer = request.META.get("HTTP_REFERER", "")
+    if referer and url_has_allowed_host_and_scheme(
+        url=referer,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return redirect(referer)
+    return redirect("dashboard:home")

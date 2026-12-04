@@ -128,19 +128,30 @@ def target_planner_view(request):
 
 @mahasiswa_required
 def export_student_excel_view(request):
-    """Download personal Excel (.xlsx) grade recap strictly for request.user."""
+    """Download personal Excel (.xlsx) grade recap strictly for request.user, honoring semester & class filters."""
     class_id_raw = request.GET.get("course_class", "").strip()
+    semester_raw = request.GET.get("semester", "").strip() or None
     course_class = None
     if class_id_raw.isdigit():
         course_class = CourseClass.objects.filter(
             pk=int(class_id_raw),
             students=request.user,
         ).first()
+    if semester_raw and not request.user.enrolled_classes.filter(semester=semester_raw).exists():
+        semester_raw = None
 
-    buffer = export_student_grades_xlsx(request.user, course_class=course_class)
+    buffer = export_student_grades_xlsx(
+        request.user,
+        course_class=course_class,
+        semester=semester_raw,
+    )
     identifier = slugify(request.user.npm or request.user.username)
-    suffix = f"_{slugify(course_class.class_name)}" if course_class else ""
-    filename = f"SiRekap_Nilai_{identifier}{suffix}.xlsx"
+    parts = [identifier]
+    if semester_raw:
+        parts.append(slugify(semester_raw))
+    if course_class:
+        parts.append(slugify(course_class.class_name))
+    filename = f"SiRekap_Nilai_{'_'.join(parts)}.xlsx"
 
     response = HttpResponse(
         buffer.getvalue(),

@@ -117,7 +117,7 @@
   </div>
 
   <div class="col-lg-7">
-    <section class="sr-panel">
+    <section class="sr-panel mb-4">
       <div class="sr-panel-header">
         <div>
           <h2 class="sr-section-title">Perbarui profil</h2>
@@ -127,6 +127,7 @@
       <div class="sr-panel-body">
         <form method="post" novalidate>
           {% csrf_token %}
+          <input type="hidden" name="action" value="update_profile">
           <div class="row g-3">
             <div class="col-md-6">
               <label for="{{ form.first_name.id_for_label }}" class="form-label">{{ form.first_name.label }}</label>
@@ -157,6 +158,42 @@
 
           <div class="mt-4 pt-3 border-top d-flex justify-content-end">
             <button type="submit" class="btn btn-sr-primary">Simpan perubahan</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="sr-panel">
+      <div class="sr-panel-header">
+        <div>
+          <h2 class="sr-section-title">Ubah kata sandi</h2>
+          <p class="sr-section-sub">Gunakan kata sandi yang kuat (minimal 8 karakter) agar akun Anda tetap aman.</p>
+        </div>
+      </div>
+      <div class="sr-panel-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="action" value="change_password">
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="{{ password_form.old_password.id_for_label }}" class="form-label">{{ password_form.old_password.label }}</label>
+              {{ password_form.old_password }}
+              {% if password_form.old_password.errors %}<div class="text-danger small mt-1">{{ password_form.old_password.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ password_form.new_password1.id_for_label }}" class="form-label">{{ password_form.new_password1.label }}</label>
+              {{ password_form.new_password1 }}
+              {% if password_form.new_password1.errors %}<div class="text-danger small mt-1">{{ password_form.new_password1.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+              <label for="{{ password_form.new_password2.id_for_label }}" class="form-label">{{ password_form.new_password2.label }}</label>
+              {{ password_form.new_password2 }}
+              {% if password_form.new_password2.errors %}<div class="text-danger small mt-1">{{ password_form.new_password2.errors|join:", " }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-top d-flex justify-content-end">
+            <button type="submit" class="btn btn-sr-secondary">Perbarui kata sandi</button>
           </div>
         </form>
       </div>

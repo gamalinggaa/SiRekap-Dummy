@@ -2,6 +2,7 @@
 
 from django import forms
 from django.contrib.auth import authenticate
+from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.validators import RegexValidator
 from django.db import transaction
@@ -348,3 +349,41 @@ class ProfileUpdateForm(forms.ModelForm):
                 }
             ),
         }
+
+
+class StyledPasswordChangeForm(PasswordChangeForm):
+    """Password change form with Indonesian labels and CS UI styling."""
+
+    old_password = forms.CharField(
+        label="Kata Sandi Saat Ini",
+        strip=False,
+        widget=forms.PasswordInput(
+            attrs={
+                "class": "form-control",
+                "autocomplete": "current-password",
+                "placeholder": "Masukkan kata sandi saat ini…",
+            }
+        ),
+    )
+    new_password1 = forms.CharField(
+        label="Kata Sandi Baru",
+        strip=False,
+        widget=forms.PasswordInput(
+            attrs={
+                "class": "form-control",
+                "autocomplete": "new-password",
+                "placeholder": "Minimal 8 karakter…",
+            }
+        ),
+    )
+    new_password2 = forms.CharField(
+        label="Konfirmasi Kata Sandi Baru",
+        strip=False,
+        widget=forms.PasswordInput(
+            attrs={
+                "class": "form-control",
+                "autocomplete": "new-password",
+                "placeholder": "Ulangi kata sandi baru…",
+            }
+        ),
+    )

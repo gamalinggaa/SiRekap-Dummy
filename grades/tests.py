@@ -11,7 +11,15 @@ from django.urls import reverse
 import openpyxl
 
 from accounts.models import User
-from grades.models import Assessment, ClassRoster, CourseClass, Grade, GradeHistory, PendingGrade
+from grades.models import (
+    Assessment,
+    ClassRoster,
+    CourseClass,
+    Grade,
+    GradeHistory,
+    Notification,
+    PendingGrade,
+)
 from grades.services import add_roster_entry, upsert_grade, validate_score_value
 
 
@@ -401,3 +409,51 @@ class GradesManagementAndAccessControlTests(TestCase):
         hist_std = self.client.get(reverse("grades:grade_history"))
         self.assertContains(hist_std, "Kuis 1 Kelas B")
         self.assertNotContains(hist_std, "Rafi Kusuma")
+
+    def test_grade_notifications_created_opened_and_idor_blocked(self):
+        # Clear setup notifications
+        Notification.objects.all().delete()
+
+        # Draft assessment MUST NOT notify student
+        draft = Assessment.objects.create(
+            course_class=self.class_a,
+            title="Kuis Draft",
+            assessment_type=Assessment.AssessmentType.KUIS,
+            date=date(2026, 10, 1),
+            weight=Decimal("10.00"),
+            is_published=False,
+            created_by=self.asdos_a,
+        )
+        upsert_grade(assessment=draft, student=self.student_a, raw_score="80.00", actor=self.asdos_a)
+        self.assertEqual(Notification.objects.filter(recipient=self.student_a).count(), 0)
+
+        # Updating a published grade creates GRADE_UPDATED notification
+        upsert_grade(assessment=self.quiz_a, student=self.student_a, raw_score="95.00", actor=self.asdos_a)
+        notif = Notification.objects.get(recipient=self.student_a)
+        self.assertEqual(notif.category, Notification.Category.GRADE_UPDATED)
+        self.assertFalse(notif.is_read)
+
+        # IDOR protection: student_b cannot open student_a's notification
+        self.client.force_login(self.student_b)
+        self.assertEqual(
+            self.client.get(reverse("grades:notification_open", args=[notif.id])).status_code,
+            404,
+        )
+
+        # Owner opens notification -> marked read & redirected to own grades
+        self.client.force_login(self.student_a)
+        open_resp = self.client.get(reverse("grades:notification_open", args=[notif.id]))
+        self.assertEqual(open_resp.status_code, 302)
+        notif.refresh_from_db()
+        self.assertTrue(notif.is_read)
+
+        # Mark all read clears unread count via POST
+        Notification.objects.create(
+            recipient=self.student_a,
+            category=Notification.Category.GRADE_NEW,
+            title="Test",
+            message="Test",
+        )
+        self.assertEqual(Notification.objects.filter(recipient=self.student_a, is_read=False).count(), 1)
+        self.client.post(reverse("grades:notifications_read_all"))
+        self.assertEqual(Notification.objects.filter(recipient=self.student_a, is_read=False).count(), 0)

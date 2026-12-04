@@ -45,6 +45,16 @@ urlpatterns = [
     path("manage/", views.grade_list_view, name="grade_list"),
     path("manage/<int:grade_id>/edit/", views.grade_edit_view, name="grade_edit"),
     path("manage/<int:grade_id>/delete/", views.grade_delete_view, name="grade_delete"),
-    # Riwayat Perubahan Nilai (Role-scoped)
+    # Riwayat Perubahan Nilai (Role-scoped) & Notifikasi Ringan
     path("history/", views.grade_history_view, name="grade_history"),
+    path(
+        "notifications/<int:notification_id>/open/",
+        views.notification_open_view,
+        name="notification_open",
+    ),
+    path(
+        "notifications/read-all/",
+        views.notifications_mark_all_read_view,
+        name="notifications_read_all",
+    ),
 ]

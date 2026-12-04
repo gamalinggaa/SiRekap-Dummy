@@ -12,7 +12,15 @@ from django.utils import timezone
 
 from accounts.models import User
 
-from .models import Assessment, ClassRoster, CourseClass, Grade, GradeHistory, PendingGrade
+from .models import (
+    Assessment,
+    ClassRoster,
+    CourseClass,
+    Grade,
+    GradeHistory,
+    Notification,
+    PendingGrade,
+)
 
 NPM_REGEX = re.compile(r"^[0-9]{8,20}$")
 
@@ -98,10 +106,11 @@ def upsert_grade(
     notes: str = "",
     source: str = GradeHistory.Source.MANUAL,
     reason: str = "",
+    notify: bool = True,
 ) -> tuple[Grade, bool]:
     """
     Create or update a student's grade with strict validation (0-100, enrollment check,
-    anti-self-grading invariant) and automatic GradeHistory audit trail logging.
+    anti-self-grading invariant), GradeHistory audit trail logging, and lightweight notification.
     """
     if not assessment.course_class.is_assistant(actor):
         raise PermissionDenied(
@@ -140,6 +149,14 @@ def upsert_grade(
             source=source,
             reason=reason.strip() or "Input nilai awal",
         )
+        if notify and assessment.is_published:
+            Notification.objects.create(
+                recipient=student,
+                category=Notification.Category.GRADE_NEW,
+                title=f"Nilai baru: {assessment.title}",
+                message=f"{assessment.course_class.class_name} · Nilai {score} ({grade.letter_grade})",
+                target_url=f"/grades/my-grades/?course_class={assessment.course_class_id}",
+            )
         return grade, True
 
     previous_score = existing.score
@@ -160,6 +177,14 @@ def upsert_grade(
                 source=source,
                 reason=reason.strip() or "Pembaruan nilai",
             )
+            if notify and assessment.is_published:
+                Notification.objects.create(
+                    recipient=student,
+                    category=Notification.Category.GRADE_UPDATED,
+                    title=f"Nilai diperbarui: {assessment.title}",
+                    message=f"{assessment.course_class.class_name} · {previous_score} → {score} ({existing.letter_grade})",
+                    target_url=f"/grades/my-grades/?course_class={assessment.course_class_id}",
+                )
     return existing, False
 
 
@@ -309,5 +334,22 @@ def sync_user_enrollments_and_pending_grades(user: User) -> dict:
             )
             grades_claimed += 1
         pending.delete()
+
+    if classes_added or grades_claimed:
+        cls_names = ", ".join(c.class_name for c in classes_added[:3])
+        if len(classes_added) > 3:
+            cls_names += f" (+{len(classes_added) - 3} lainnya)"
+        summary_parts = []
+        if classes_added:
+            summary_parts.append(f"Kelas: {cls_names}")
+        if grades_claimed:
+            summary_parts.append(f"{grades_claimed} nilai pra-registrasi terhubung")
+        Notification.objects.create(
+            recipient=user,
+            category=Notification.Category.CLASS_ENROLLED,
+            title="Sinkronisasi Roster SIAK NG",
+            message=" · ".join(summary_parts),
+            target_url="/grades/my-grades/",
+        )
 
     return {"classes_added": classes_added, "grades_claimed": grades_claimed}

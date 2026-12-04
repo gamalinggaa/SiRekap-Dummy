@@ -30,10 +30,8 @@ class AdminUserCreateForm(forms.ModelForm):
             "last_name",
             "email",
             "npm",
-            "sso_username",
             "role",
             "is_staff",
-            "is_sso_linked",
             "is_active",
             "fakultas",
             "program_studi",
@@ -45,10 +43,8 @@ class AdminUserCreateForm(forms.ModelForm):
             "last_name": "Nama Belakang",
             "email": "Email UI",
             "npm": "NPM / NIP",
-            "sso_username": "Username SSO UI",
             "role": "Peran Akademik",
             "is_staff": "Berikan Akses Panel Admin",
-            "is_sso_linked": "Tandai Terhubung SSO UI",
             "is_active": "Akun Aktif",
             "fakultas": "Fakultas",
             "program_studi": "Program Studi",
@@ -66,12 +62,8 @@ class AdminUserCreateForm(forms.ModelForm):
             "npm": forms.TextInput(
                 attrs={"class": "form-control", "placeholder": "Contoh: 2606887784…", "inputmode": "numeric"}
             ),
-            "sso_username": forms.TextInput(
-                attrs={"class": "form-control", "placeholder": "Contoh: dewi.kartika…", "spellcheck": "false"}
-            ),
             "role": forms.Select(attrs={"class": "form-select"}),
             "is_staff": forms.CheckboxInput(attrs={"class": "form-check-input"}),
-            "is_sso_linked": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             "is_active": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             "fakultas": forms.TextInput(attrs={"class": "form-control"}),
             "program_studi": forms.TextInput(attrs={"class": "form-control"}),
@@ -80,10 +72,6 @@ class AdminUserCreateForm(forms.ModelForm):
 
     def clean_npm(self):
         val = (self.cleaned_data.get("npm") or "").strip()
-        return val or None
-
-    def clean_sso_username(self):
-        val = (self.cleaned_data.get("sso_username") or "").strip().lower()
         return val or None
 
     def clean_password(self):
@@ -123,10 +111,8 @@ class AdminUserEditForm(forms.ModelForm):
             "last_name",
             "email",
             "npm",
-            "sso_username",
             "role",
             "is_staff",
-            "is_sso_linked",
             "is_active",
             "fakultas",
             "program_studi",
@@ -137,10 +123,6 @@ class AdminUserEditForm(forms.ModelForm):
 
     def clean_npm(self):
         val = (self.cleaned_data.get("npm") or "").strip()
-        return val or None
-
-    def clean_sso_username(self):
-        val = (self.cleaned_data.get("sso_username") or "").strip().lower()
         return val or None
 
     def clean_new_password(self):
