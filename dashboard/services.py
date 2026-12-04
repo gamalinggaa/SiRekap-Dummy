@@ -11,6 +11,28 @@ from accounts.models import User
 from grades.models import Assessment, CourseClass, Grade
 
 
+def _letter_from_score(score: float | None) -> str:
+    if score is None:
+        return "—"
+    if score >= 85:
+        return "A"
+    if score >= 80:
+        return "A-"
+    if score >= 75:
+        return "B+"
+    if score >= 70:
+        return "B"
+    if score >= 65:
+        return "B-"
+    if score >= 60:
+        return "C+"
+    if score >= 55:
+        return "C"
+    if score >= 40:
+        return "D"
+    return "E"
+
+
 def _score_bucket_counts(scores: list[float]) -> list[int]:
     """Return distribution counts across 5 academic score intervals."""
     buckets = [0, 0, 0, 0, 0]  # <55, 55-64.99, 65-74.99, 75-84.99, 85-100
@@ -109,6 +131,16 @@ def compute_student_dashboard_data(student: User, selected_class_id: int | None 
         .annotate(avg_val=Avg("score"))
     }
     trend_class_avgs = [class_avg_map.get(g.assessment_id, 0.0) for g in grades]
+    overall_class_avg = (
+        round(sum(trend_class_avgs) / len(trend_class_avgs), 2)
+        if trend_class_avgs
+        else None
+    )
+    delta_vs_class = (
+        round(avg_score - overall_class_avg, 2)
+        if (avg_score is not None and overall_class_avg is not None)
+        else None
+    )
 
     chart_payload = {
         "trend": {
@@ -139,6 +171,7 @@ def compute_student_dashboard_data(student: User, selected_class_id: int | None 
         "course_summaries": course_summaries,
         "stats": {
             "avg_score": avg_score,
+            "letter_grade": _letter_from_score(avg_score),
             "median_score": median_score,
             "quiz_avg": round(sum(quiz_scores) / len(quiz_scores), 2) if quiz_scores else None,
             "exam_avg": round(sum(exam_scores) / len(exam_scores), 2) if exam_scores else None,
@@ -146,6 +179,8 @@ def compute_student_dashboard_data(student: User, selected_class_id: int | None 
             "lowest_grade": lowest_grade,
             "total_grades": len(grades),
             "total_classes": len(enrolled_classes),
+            "overall_class_avg": overall_class_avg,
+            "delta_vs_class": delta_vs_class,
         },
         "chart_payload": chart_payload,
     }
@@ -216,6 +251,7 @@ def compute_assistant_dashboard_data(assistant: User, selected_class_id: int | N
             "total_assessments": len(assessments),
             "total_grades": len(all_scores),
             "avg_score": avg_score,
+            "letter_grade": _letter_from_score(avg_score),
             "median_score": median_score,
             "max_score": max_score,
             "min_score": min_score,

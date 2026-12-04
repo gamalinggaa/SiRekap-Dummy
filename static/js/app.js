@@ -1,11 +1,26 @@
 /**
- * SiRekap UI Interactions (CSP-safe: zero inline handlers).
+ * SiRekap Tactile UI Interactions (CSP-safe: zero inline handlers).
  */
 (function () {
   "use strict";
 
   document.addEventListener("DOMContentLoaded", function () {
-    // Demo account quick-fill buttons on Login & Mock SSO pages
+    // 1. Animate SVG Radial Score Rings on mount
+    document.querySelectorAll("[data-ring-score]").forEach(function (circle) {
+      const score = Number(circle.getAttribute("data-ring-score"));
+      const radius = Number(circle.getAttribute("r")) || 50;
+      const circumference = 2 * Math.PI * radius;
+      circle.style.strokeDasharray = String(circumference);
+      circle.style.strokeDashoffset = String(circumference);
+
+      const clamped = Number.isNaN(score) ? 0 : Math.max(0, Math.min(100, score));
+      const targetOffset = circumference - (clamped / 100) * circumference;
+      window.requestAnimationFrame(function () {
+        circle.style.strokeDashoffset = String(targetOffset);
+      });
+    });
+
+    // 2. Demo account quick-fill buttons on Login & Mock SSO pages
     document.querySelectorAll("[data-fill-target]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         const targetSelector = btn.getAttribute("data-fill-target");
@@ -26,7 +41,7 @@
       });
     });
 
-    // Confirmation guard for destructive POST forms
+    // 3. Confirmation guard for destructive POST forms
     document.querySelectorAll("form[data-confirm]").forEach(function (form) {
       form.addEventListener("submit", function (event) {
         const msg = form.getAttribute("data-confirm");
@@ -36,7 +51,7 @@
       });
     });
 
-    // Live 0-100 visual validation on batch grade inputs
+    // 4. Live 0-100 visual validation on batch grade inputs
     document.querySelectorAll("input[data-score-input]").forEach(function (input) {
       const validate = function () {
         const raw = input.value.trim();
@@ -57,7 +72,7 @@
       input.addEventListener("blur", validate);
     });
 
-    // Auto-submit filter selects
+    // 5. Auto-submit filter selects
     document.querySelectorAll("select[data-auto-submit]").forEach(function (selectEl) {
       selectEl.addEventListener("change", function () {
         if (selectEl.form) {
@@ -66,7 +81,7 @@
       });
     });
 
-    // Instant filter for checkbox pickers inside Admin Class assignment form
+    // 6. Instant filter for checkbox pickers inside Admin Class assignment form
     document.querySelectorAll("input[data-filter-list]").forEach(function (searchInput) {
       const containerId = searchInput.getAttribute("data-filter-list");
       const container = document.getElementById(containerId);
@@ -80,5 +95,35 @@
         });
       });
     });
+
+    // 7. Interactive Target Grade Presets & Live Slider Sync on Target Planner
+    const targetInput = document.getElementById("id_target_score");
+    const targetRange = document.getElementById("targetScoreRange");
+    const targetLiveVal = document.getElementById("targetRangeLabel");
+    if (targetInput && targetRange) {
+      const syncFromInput = function () {
+        const val = Math.max(0, Math.min(100, Number(targetInput.value) || 85));
+        targetRange.value = String(val);
+        if (targetLiveVal) targetLiveVal.textContent = val.toFixed(1);
+      };
+      const syncFromRange = function () {
+        const val = Number(targetRange.value);
+        targetInput.value = val.toFixed(2);
+        if (targetLiveVal) targetLiveVal.textContent = val.toFixed(1);
+      };
+      targetInput.addEventListener("input", syncFromInput);
+      targetRange.addEventListener("input", syncFromRange);
+      syncFromInput();
+
+      document.querySelectorAll("[data-target-preset]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const preset = Number(btn.getAttribute("data-target-preset"));
+          if (!Number.isNaN(preset)) {
+            targetInput.value = preset.toFixed(2);
+            syncFromInput();
+          }
+        });
+      });
+    }
   });
 })();

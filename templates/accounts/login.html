@@ -5,20 +5,90 @@
 
 {% block auth_content %}
 <div class="sr-auth-layout">
-  <!-- Left: Primary Sign-In Sheet -->
-  <section class="sr-auth-main">
-    <div class="sr-auth-form-box">
-      <div class="d-flex align-items-center gap-2 mb-4" translate="no">
+  <!-- Left: Obsidian Showcase with Real Product UI Preview (design-taste-frontend) -->
+  <section class="sr-auth-showcase" data-enter>
+    <div class="d-flex align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2" translate="no">
         <span class="sr-mark" aria-hidden="true">SR</span>
         <div>
-          <div class="sr-brand-name">SiRekap</div>
-          <div class="sr-brand-term">Universitas Indonesia · DDP1 A</div>
+          <div class="sr-brand-name text-white">SiRekap</div>
+          <div class="sr-brand-term">Universitas Indonesia · Fasilkom</div>
         </div>
       </div>
+      <span class="sr-tag sr-tag-dark-gold">DDP1 A · OKTO_Kelompok5</span>
+    </div>
 
-      <h1 class="sr-page-title mb-1">Masuk ke akun Anda</h1>
+    <div class="my-4 my-lg-5" style="max-width: 540px;">
+      <h1 class="display-6 fw-bold text-white mb-3" style="line-height: 1.12;">
+        Rekap nilai kuis &amp; ujian dalam satu ruang yang jelas.
+      </h1>
+      <p class="mb-4" style="color: #94a3b8; font-size: 0.96rem; max-width: 48ch;">
+        Asisten dosen menginput dan mengimpor nilai dengan validasi 0–100. Mahasiswa memantau perkembangan skor, grafik kelas, dan simulasi target nilai tanpa perlu mencari lembar kuis di sekretariat.
+      </p>
+
+      <!-- Live HTML Product Preview Frame -->
+      <div class="sr-app-frame" aria-label="Pratinjau antarmuka SiRekap">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="sr-frame-dots mb-0" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <span class="sr-mono" style="color: #94a3b8; font-size: 0.74rem;" translate="no">DDP1 A · Gasal 2026/2027</span>
+        </div>
+
+        <div class="d-flex align-items-center gap-3 pb-3 mb-3" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+          <div class="sr-ring-box" style="width: 82px; height: 82px;">
+            <svg class="sr-ring-svg" viewBox="0 0 120 120" style="width: 82px; height: 82px;" aria-hidden="true">
+              <circle class="sr-ring-track" cx="60" cy="60" r="48"></circle>
+              <circle class="sr-ring-progress" cx="60" cy="60" r="48" data-ring-score="87.8"></circle>
+            </svg>
+            <div class="sr-ring-center">
+              <span class="sr-ring-grade" style="font-size: 1.25rem;">A</span>
+            </div>
+          </div>
+          <div class="min-w-0 flex-grow-1">
+            <div class="small" style="color: #94a3b8;">Rata-rata kumulatif</div>
+            <div class="sr-display fw-bold text-white sr-num" style="font-size: 1.65rem; line-height: 1.1;">87,80</div>
+            <div class="small mt-1" style="color: #5eead4;">
+              <i class="bi bi-arrow-up-right me-1" aria-hidden="true"></i>+4,2 di atas rata-rata kelas
+            </div>
+          </div>
+        </div>
+
+        <div class="sr-frame-row">
+          <div>
+            <div class="fw-medium text-white">Kuis 3: Fungsi &amp; Rekursi</div>
+            <div style="font-size: 0.75rem; color: #94a3b8;">Bobot 10% · Dipublikasikan</div>
+          </div>
+          <span class="sr-mono fw-semibold px-2 py-1 rounded" style="background: rgba(13,148,136,0.2); color: #5eead4;">91,00</span>
+        </div>
+        <div class="sr-frame-row">
+          <div>
+            <div class="fw-medium text-white">Ujian Tengah Semester (UTS)</div>
+            <div style="font-size: 0.75rem; color: #94a3b8;">Bobot 30% · Dipublikasikan</div>
+          </div>
+          <span class="sr-mono fw-semibold px-2 py-1 rounded" style="background: rgba(250,204,21,0.16); color: #facc15;">85,00</span>
+        </div>
+        <div class="sr-frame-row">
+          <div>
+            <div class="fw-medium text-white">Kuis 4: List, Dict &amp; File I/O</div>
+            <div style="font-size: 0.75rem; color: #94a3b8;">Bobot 10% · Dipublikasikan</div>
+          </div>
+          <span class="sr-mono fw-semibold px-2 py-1 rounded" style="background: rgba(13,148,136,0.2); color: #5eead4;">93,00</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="small" style="color: #64748b;">
+      Gama Lingga Mahardhika · Rafi Kusuma Purwanto · Rheisya Andhini Saswanto
+    </div>
+  </section>
+
+  <!-- Right: Tactile Sign-In Card on Warm Alabaster Paper -->
+  <section class="sr-auth-sheet">
+    <div class="sr-auth-card" data-enter>
+      <h2 class="sr-page-title mb-1" style="font-size: 1.5rem;">Masuk ke SiRekap</h2>
       <p class="sr-page-subtitle mb-4">
-        Gunakan akun SSO Universitas Indonesia atau akun lokal yang terdaftar.
+        Pilih SSO Universitas Indonesia atau gunakan akun lokal Anda.
       </p>
 
       {% if messages %}
@@ -33,16 +103,14 @@
       {% endif %}
 
       <a href="{% url 'accounts:sso_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="btn btn-sr-makara btn-lg w-100 d-flex align-items-center justify-content-center gap-2 mb-2">
-        <i class="bi bi-key" aria-hidden="true"></i>
+        <i class="bi bi-key-fill" aria-hidden="true"></i>
         <span>Masuk dengan SSO UI</span>
       </a>
 
       {% if SSO_UI_MODE == 'mock' %}
-        <p class="small text-muted mb-4">
-          Mode simulasi lokal CAS 2.0 aktif untuk pengujian tanpa jaringan kampus.
+        <p class="small text-muted text-center mb-3">
+          Mode simulasi lokal CAS 2.0 aktif untuk pengujian
         </p>
-      {% else %}
-        <div class="mb-4"></div>
       {% endif %}
 
       <div class="d-flex align-items-center gap-3 my-3">
@@ -78,13 +146,16 @@
         </div>
 
         <button type="submit" class="btn btn-sr-primary btn-lg w-100">
-          Masuk
+          Masuk sekarang
         </button>
       </form>
 
       {% if demo_accounts %}
         <div class="mt-4 pt-3 border-top">
-          <div class="small fw-semibold mb-2">Isi cepat akun demo</div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-semibold">Isi cepat akun demo</span>
+            <span class="sr-mono text-muted" style="font-size: 0.72rem;">sirekap123 / admin123</span>
+          </div>
           <div class="d-flex flex-wrap gap-1">
             {% for acc in demo_accounts %}
               <button
@@ -96,45 +167,13 @@
                 data-fill-pass-value="{% if acc.username == 'admin' %}admin123{% else %}sirekap123{% endif %}"
               >
                 <span translate="no">{{ acc.username }}</span>
-                <span class="text-muted ms-1">({{ acc.role_label }})</span>
+                <span class="text-muted ms-1">· {{ acc.role_label }}</span>
               </button>
             {% endfor %}
-          </div>
-          <div class="small text-muted mt-2">
-            Sandi akun demo: <code class="sr-mono">sirekap123</code> (Admin: <code class="sr-mono">admin123</code>).
           </div>
         </div>
       {% endif %}
     </div>
   </section>
-
-  <!-- Right: Calm Institutional Ledger Overview -->
-  <aside class="sr-auth-aside">
-    <div class="sr-auth-aside-inner">
-      <h2 class="h4 fw-semibold mb-3">Buku nilai kuis dan ujian dalam satu sistem terpusat.</h2>
-      <p class="text-muted mb-4">
-        SiRekap menggantikan pengambilan lembar kuis fisik di sekretariat dengan catatan nilai yang rapi, terverifikasi, dan dapat dipantau langsung oleh mahasiswa maupun asisten dosen.
-      </p>
-
-      <div class="border-top pt-3">
-        <div class="d-flex gap-3 py-2 border-bottom">
-          <span class="sr-mono text-muted" style="min-width: 92px;">Mahasiswa</span>
-          <span class="small text-secondary">Pantau nilai kuis, UTS, dan UAS pribadi, lihat grafik tren terhadap rata-rata kelas, simulasi target nilai, dan unduh rekap Excel.</span>
-        </div>
-        <div class="d-flex gap-3 py-2 border-bottom">
-          <span class="sr-mono text-muted" style="min-width: 92px;">Asisten</span>
-          <span class="small text-secondary">Kelola komponen penilaian per kelas, input nilai massal atau impor dari Excel dengan validasi 0–100, serta pantau riwayat perubahan.</span>
-        </div>
-        <div class="d-flex gap-3 py-2">
-          <span class="sr-mono text-muted" style="min-width: 92px;">Admin</span>
-          <span class="small text-secondary">Atur akun pengguna, peran akademik, kelas mata kuliah, dan penugasan peserta langsung dari Panel Admin SiRekap.</span>
-        </div>
-      </div>
-
-      <div class="mt-4 small text-muted">
-        OKTO_Kelompok5 — Gama Lingga Mahardhika, Rafi Kusuma Purwanto, Rheisya Andhini Saswanto.
-      </div>
-    </div>
-  </aside>
 </div>
 {% endblock %}

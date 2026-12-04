@@ -5,49 +5,105 @@
 {% block content %}
 <div class="sr-page-header">
   <div>
-    <h1 class="sr-page-title">Ringkasan sistem</h1>
-    <p class="sr-page-subtitle">Pusat pengelolaan pengguna, peran akademik, kelas mata kuliah, dan pemantauan nilai SiRekap.</p>
+    <h1 class="sr-page-title">Panel kontrol SiRekap</h1>
+    <p class="sr-page-subtitle">Kelola pengguna, peran akademik, kelas mata kuliah, dan audit nilai langsung dari satu tempat.</p>
   </div>
   <div class="d-flex flex-wrap gap-2">
     <a href="{% url 'dashboard:admin_user_create' %}" class="btn btn-sr-secondary btn-sm">
       <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Tambah pengguna
     </a>
-    <a href="{% url 'dashboard:admin_class_create' %}" class="btn btn-sr-primary btn-sm">
+    <a href="{% url 'dashboard:admin_class_create' %}" class="btn btn-sr-makara btn-sm">
       <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Buat kelas baru
     </a>
   </div>
 </div>
 
-<!-- System Metrics Strip -->
-<section class="sr-metric-strip" aria-label="Ringkasan data sistem">
-  <div class="sr-metric-cell">
-    <div class="sr-metric-label">Total pengguna</div>
-    <div class="sr-metric-value">{{ metrics.total_users }}</div>
-    <div class="sr-metric-note sr-num">{{ metrics.total_students }} mahasiswa · {{ metrics.total_assistants }} asdos · {{ metrics.total_admins }} admin</div>
+<!-- Asymmetric Bento Top Row -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <section class="sr-bento-obsidian h-100 d-flex flex-column justify-content-between">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="small fw-medium" style="color: #94a3b8;">Populasi akun aktif</span>
+        <span class="sr-tag sr-tag-dark-gold">Panel Admin Terintegrasi</span>
+      </div>
+      <div>
+        <div class="sr-display fw-bold text-white sr-num" style="font-size: 2.6rem; line-height: 1.05;">
+          {{ metrics.total_users }}
+        </div>
+        <div class="small mt-1" style="color: #94a3b8;">Total pengguna terdaftar di database SiRekap</div>
+      </div>
+      <div class="row g-2 pt-3 mt-4" style="border-top: 1px solid rgba(255,255,255,0.1);">
+        <div class="col-4">
+          <div class="small" style="color: #94a3b8;">Mahasiswa</div>
+          <div class="sr-display fw-bold text-white sr-num fs-5">{{ metrics.total_students }}</div>
+        </div>
+        <div class="col-4">
+          <div class="small" style="color: #94a3b8;">Asisten</div>
+          <div class="sr-display fw-bold sr-num fs-5" style="color: #5eead4;">{{ metrics.total_assistants }}</div>
+        </div>
+        <div class="col-4">
+          <div class="small" style="color: #94a3b8;">Admin</div>
+          <div class="sr-display fw-bold sr-num fs-5" style="color: var(--makara);">{{ metrics.total_admins }}</div>
+        </div>
+      </div>
+    </section>
   </div>
-  <div class="sr-metric-cell">
-    <div class="sr-metric-label">Kelas mata kuliah</div>
-    <div class="sr-metric-value">{{ metrics.total_classes }}</div>
-    <div class="sr-metric-note">Semester aktif</div>
+
+  <div class="col-lg-7">
+    <div class="row g-3 h-100">
+      <div class="col-sm-6">
+        <a href="{% url 'dashboard:admin_classes' %}" class="sr-bento-tile h-100 d-flex flex-column justify-content-between">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="sr-kpi-label">Kelas mata kuliah</span>
+            <span class="sr-tag sr-tag-blue">Semester aktif</span>
+          </div>
+          <div class="sr-kpi-num">{{ metrics.total_classes }}</div>
+          <div class="sr-kpi-sub">Atur asisten pengampu &amp; daftar peserta</div>
+        </a>
+      </div>
+      <div class="col-sm-6">
+        <a href="{% url 'dashboard:admin_grades' %}" class="sr-bento-tile h-100 d-flex flex-column justify-content-between">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="sr-kpi-label">Komponen penilaian</span>
+            <span class="sr-tag sr-tag-amber">Kuis · UTS · UAS</span>
+          </div>
+          <div class="sr-kpi-num">{{ metrics.total_assessments }}</div>
+          <div class="sr-kpi-sub">Seluruh komponen lintas kelas</div>
+        </a>
+      </div>
+      <div class="col-sm-6">
+        <a href="{% url 'dashboard:admin_grades' %}" class="sr-bento-tile h-100 d-flex flex-column justify-content-between">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="sr-kpi-label">Entri nilai tersimpan</span>
+            <span class="sr-tag sr-tag-green">Valid 0–100</span>
+          </div>
+          <div class="sr-kpi-num">{{ metrics.total_grades }}</div>
+          <div class="sr-kpi-sub">Tercatat lengkap dengan audit log</div>
+        </a>
+      </div>
+      <div class="col-sm-6">
+        <a href="{% url 'dashboard:admin_users' %}" class="sr-bento-tile h-100 d-flex flex-column justify-content-between">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="sr-kpi-label">Manajemen pengguna</span>
+            <span class="sr-tag sr-tag-neutral">RBAC</span>
+          </div>
+          <div class="fw-semibold" style="font-family: 'Outfit', sans-serif; font-size: 1.15rem;">Atur peran &amp; SSO UI</div>
+          <div class="d-flex justify-content-between align-items-center sr-kpi-sub mt-2">
+            <span>Kelola akun</span>
+            <span class="fw-semibold" style="color: var(--teal-hover);">Buka <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+          </div>
+        </a>
+      </div>
+    </div>
   </div>
-  <div class="sr-metric-cell">
-    <div class="sr-metric-label">Komponen penilaian</div>
-    <div class="sr-metric-value">{{ metrics.total_assessments }}</div>
-    <div class="sr-metric-note">Kuis, UTS, UAS, dan Tugas</div>
-  </div>
-  <div class="sr-metric-cell">
-    <div class="sr-metric-label">Entri nilai tersimpan</div>
-    <div class="sr-metric-value">{{ metrics.total_grades }}</div>
-    <div class="sr-metric-note">Tervalidasi 0–100</div>
-  </div>
-</section>
+</div>
 
 <!-- Classes Overview Table -->
 <section class="sr-panel mb-4">
   <div class="sr-panel-header">
     <div>
       <h2 class="sr-section-title">Kelas aktif</h2>
-      <p class="sr-section-sub">Kelola penugasan asisten dosen, pendaftaran mahasiswa, atau unduh rekap nilai.</p>
+      <p class="sr-section-sub">Kelola penugasan asisten dosen, pendaftaran mahasiswa, atau unduh rekap Excel.</p>
     </div>
     <a href="{% url 'dashboard:admin_classes' %}" class="btn btn-sr-secondary btn-sm">Kelola semua kelas</a>
   </div>

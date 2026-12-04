@@ -4,11 +4,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#11141b">
   <title>{% block title %}SiRekap — Pengelolaan Nilai Kuis{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="{% static 'css/sirekap.css' %}" rel="stylesheet">
@@ -20,13 +20,13 @@
   {% if user.is_authenticated %}
     <!-- Mobile Top Bar -->
     <header class="sr-mobile-bar d-lg-none">
-      <a href="{% url 'dashboard:home' %}" class="d-flex align-items-center gap-2 text-decoration-none text-dark" translate="no">
+      <a href="{% url 'dashboard:home' %}" class="d-flex align-items-center gap-2 text-decoration-none text-white" translate="no">
         <span class="sr-mark" aria-hidden="true">SR</span>
         <span class="sr-brand-name">SiRekap</span>
       </a>
       <button
         type="button"
-        class="btn btn-sr-secondary btn-sm"
+        class="btn btn-sr-makara btn-sm"
         data-bs-toggle="offcanvas"
         data-bs-target="#mobileSidebar"
         aria-controls="mobileSidebar"
@@ -37,8 +37,8 @@
     </header>
 
     <!-- Mobile Offcanvas Drawer -->
-    <div class="offcanvas offcanvas-start d-lg-none" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel" style="width: 268px; background-color: var(--surface-rail);">
-      <div class="offcanvas-header border-bottom">
+    <div class="offcanvas offcanvas-start d-lg-none text-white" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel" style="width: 272px; background-color: var(--obsidian);">
+      <div class="offcanvas-header border-bottom" style="border-color: var(--obsidian-border) !important;">
         <div class="d-flex align-items-center gap-2" id="mobileSidebarLabel" translate="no">
           <span class="sr-mark" aria-hidden="true">SR</span>
           <div>
@@ -46,7 +46,7 @@
             <div class="sr-brand-term">Gasal 2026/2027</div>
           </div>
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Tutup menu"></button>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Tutup menu"></button>
       </div>
       <div class="offcanvas-body p-0 d-flex flex-column">
         {% include "partials/sidebar_nav.html" %}
@@ -54,7 +54,7 @@
     </div>
 
     <div class="sr-app-shell">
-      <!-- Desktop Fixed Sidebar Rail -->
+      <!-- Desktop Fixed Obsidian Sidebar -->
       <aside class="sr-sidebar d-none d-lg-flex" aria-label="Navigasi utama">
         <a href="{% url 'dashboard:home' %}" class="sr-sidebar-brand" translate="no">
           <span class="sr-mark" aria-hidden="true">SR</span>
@@ -66,15 +66,15 @@
         {% include "partials/sidebar_nav.html" %}
       </aside>
 
-      <!-- Main Workspace -->
+      <!-- Main Warm Paper Workspace -->
       <div class="sr-workspace">
-        <main id="main-content" class="sr-content-inner">
+        <main id="main-content" class="sr-content-inner" data-enter>
           {% if messages %}
             <div aria-live="polite" aria-atomic="true">
               {% for message in messages %}
                 <div class="sr-alert sr-alert-{{ message.tags }}" role="alert">
                   <div class="d-flex align-items-center gap-2">
-                    <i class="bi {% if 'success' in message.tags %}bi-check-circle{% elif 'danger' in message.tags %}bi-exclamation-circle{% elif 'warning' in message.tags %}bi-exclamation-triangle{% else %}bi-info-circle{% endif %}" aria-hidden="true"></i>
+                    <i class="bi {% if 'success' in message.tags %}bi-check-circle-fill{% elif 'danger' in message.tags %}bi-exclamation-circle-fill{% elif 'warning' in message.tags %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %}" aria-hidden="true"></i>
                     <span>{{ message }}</span>
                   </div>
                   <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Tutup notifikasi"></button>
