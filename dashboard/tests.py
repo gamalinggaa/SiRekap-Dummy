@@ -106,6 +106,10 @@ class DashboardPlannerAndExcelTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.context["stats"]["total_classes"], 1)
         self.assertEqual(resp.context["stats"]["avg_score"], 85.0)
+        self.assertEqual(resp.context["NAV_SECTION"], "overview")
+        # Ensure only Ringkasan is highlighted (not Kelas & Kuis via substring bug)
+        html = resp.content.decode("utf-8")
+        self.assertEqual(html.count('class="csui-nav-link active"'), 1)
         self.assertContains(resp, "assistant-chart-data")
         self.assertContains(resp, "assistantDistributionChart")
 
