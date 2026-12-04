@@ -5,18 +5,18 @@
 {% block content %}
 <div class="sr-page-header">
   <div>
-    <h1 class="sr-page-title">Kelas &amp; kode akses</h1>
+    <h1 class="sr-page-title">Kelas &amp; Kode Akses</h1>
     <p class="sr-page-subtitle">Buat kelas, kelola kode gabung mahasiswa, kode verifikasi asisten dosen, dan daftar peserta.</p>
   </div>
   <a href="{% url 'dashboard:admin_class_create' %}" class="btn btn-sr-primary btn-sm">
-    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Buat kelas baru
+    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Buat Kelas Baru
   </a>
 </div>
 
 <div class="sr-toolbar">
   <form method="get" class="row g-2 align-items-end">
     <div class="col-md-10">
-      <label for="adminClassSearch" class="form-label">Cari kode MK, nama kelas, mata kuliah, atau dosen</label>
+      <label for="adminClassSearch" class="form-label">Cari Kode MK, Nama Kelas, Mata Kuliah, atau Dosen</label>
       <input id="adminClassSearch" type="text" name="q" value="{{ query }}" class="form-control" placeholder="Contoh: DDP1 A, CSGE601020…">
     </div>
     <div class="col-md-2 d-flex gap-1">
@@ -36,7 +36,7 @@
           <th>Kelas</th>
           <th>Kode Mahasiswa</th>
           <th>Kode Asisten</th>
-          <th>Asisten dosen</th>
+          <th>Asisten Dosen</th>
           <th class="text-end sr-num">Mhs</th>
           <th class="text-end">Aksi</th>
         </tr>

@@ -633,12 +633,10 @@ h4,
 }
 
 .sr-ring-caption {
-  font-size: 0.66rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--ink-faint);
-  margin-top: 3px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  margin-top: 2px;
 }
 
 /* Score Bullet Bar */
@@ -920,13 +918,12 @@ h4,
 
 .table-ledger thead th {
   background-color: var(--bg-subtle);
-  color: var(--ink-faint);
-  font-weight: 700;
-  font-size: 0.71rem;
-  text-transform: uppercase;
-  letter-spacing: 0.045em;
+  color: var(--ink-muted);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: -0.005em;
   border-bottom: 1px solid var(--line-hairline);
-  padding: 0.72rem 1.2rem;
+  padding: 0.75rem 1.2rem;
   white-space: nowrap;
 }
 

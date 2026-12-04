@@ -6,11 +6,11 @@
 <div class="sr-page-header">
   <div>
     <div class="sr-breadcrumb">
-      <a href="{% url 'grades:grade_list' %}">Daftar nilai</a>
+      <a href="{% url 'grades:grade_list' %}">Daftar Nilai</a>
       <span>/</span>
-      <span>Edit nilai</span>
+      <span>Edit Nilai</span>
     </div>
-    <h1 class="sr-page-title">Perbarui nilai mahasiswa</h1>
+    <h1 class="sr-page-title">Perbarui Nilai Mahasiswa</h1>
     <p class="sr-page-subtitle">
       {{ grade.student.display_name }} (<span class="sr-mono" translate="no">{{ grade.student.npm|default:grade.student.username }}</span>) — {{ grade.assessment.title }} ({{ grade.assessment.course_class.class_name }})
     </p>
@@ -21,7 +21,7 @@
   <div class="col-lg-6">
     <section class="sr-panel">
       <div class="sr-panel-header">
-        <h2 class="sr-section-title">Form pembaruan</h2>
+        <h2 class="sr-section-title">Form Pembaruan</h2>
       </div>
       <div class="sr-panel-body">
         <form method="post" novalidate>
@@ -46,7 +46,7 @@
 
           <div class="pt-3 border-top d-flex justify-content-end gap-2">
             <a href="{% url 'grades:grade_list' %}" class="btn btn-sr-secondary">Batal</a>
-            <button type="submit" class="btn btn-sr-primary">Simpan pembaruan</button>
+            <button type="submit" class="btn btn-sr-primary">Simpan Pembaruan</button>
           </div>
         </form>
       </div>
@@ -56,7 +56,7 @@
   <div class="col-lg-6">
     <section class="sr-panel h-100">
       <div class="sr-panel-header">
-        <h2 class="sr-section-title">Riwayat perubahan nilai ini</h2>
+        <h2 class="sr-section-title">Riwayat Perubahan Nilai Ini</h2>
       </div>
       {% if history %}
         <div class="table-responsive">
@@ -64,8 +64,8 @@
             <thead>
               <tr>
                 <th>Waktu</th>
-                <th>Perubahan nilai</th>
-                <th>Keterangan &amp; sumber</th>
+                <th>Perubahan Nilai</th>
+                <th>Keterangan &amp; Sumber</th>
               </tr>
             </thead>
             <tbody>

@@ -6,7 +6,7 @@
 {% block content %}
 <div class="sr-page-header">
   <div>
-    <h1 class="sr-page-title">Ringkasan kelas</h1>
+    <h1 class="sr-page-title">Ringkasan Kelas</h1>
     <p class="sr-page-subtitle">Pantau rata-rata nilai dan kelola komponen penilaian kelas yang Anda ampu.</p>
   </div>
   <div class="d-flex flex-wrap align-items-center gap-2">
@@ -30,9 +30,9 @@
         {% endfor %}
       </select>
     </form>
-    <a href="{% url 'accounts:join_class' %}" class="btn btn-sr-secondary btn-sm">Gabung kelas</a>
+    <a href="{% url 'accounts:join_class' %}" class="btn btn-sr-secondary btn-sm">Gabung Kelas</a>
     <a href="{% url 'dashboard:import_grades_excel' %}" class="btn btn-sr-secondary btn-sm">Impor Excel</a>
-    <a href="{% url 'grades:assistant_classes' %}" class="btn btn-sr-primary btn-sm">Kelola kuis &amp; nilai</a>
+    <a href="{% url 'grades:assistant_classes' %}" class="btn btn-sr-primary btn-sm">Kelola Kuis &amp; Nilai</a>
   </div>
 </div>
 
@@ -40,7 +40,7 @@
 <div class="row g-4 mb-4">
   <div class="col-lg-5">
     <section class="csui-highlight-card h-100 d-flex flex-column justify-content-between">
-      <div class="small fw-medium text-muted">Rata-rata kelas diampu</div>
+      <div class="small fw-semibold text-muted">Rata-Rata Kelas Diampu</div>
       <div class="d-flex align-items-center gap-4 my-3">
         <div class="sr-ring-box">
           <svg class="sr-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
@@ -55,7 +55,7 @@
           </svg>
           <div class="sr-ring-center">
             <span class="sr-ring-grade">{{ stats.letter_grade }}</span>
-            <span class="sr-ring-caption">Rata kelas</span>
+            <span class="sr-ring-caption">Rata Kelas</span>
           </div>
         </div>
 
@@ -77,7 +77,7 @@
   <div class="col-lg-7">
     <section class="sr-stat-group" aria-label="Ringkasan pengajaran">
       <div class="sr-stat-col">
-        <span class="sr-kpi-label">Kelas diampu</span>
+        <span class="sr-kpi-label">Kelas Diampu</span>
         <div class="sr-kpi-num mt-2">{{ stats.total_classes }}</div>
         <div class="sr-kpi-sub">Tanggung jawab Anda</div>
       </div>
@@ -100,7 +100,7 @@
   <div class="col-lg-8">
     <section class="sr-panel h-100">
       <div class="sr-panel-header">
-        <h2 class="sr-section-title">Rata-rata nilai per komponen</h2>
+        <h2 class="sr-section-title">Rata-Rata Nilai per Komponen</h2>
       </div>
       <div class="sr-panel-body">
         {% if assessments %}
@@ -117,7 +117,7 @@
   <div class="col-lg-4">
     <section class="sr-panel h-100">
       <div class="sr-panel-header">
-        <h2 class="sr-section-title">Distribusi nilai</h2>
+        <h2 class="sr-section-title">Distribusi Nilai</h2>
       </div>
       <div class="sr-panel-body">
         {% if stats.total_grades %}
@@ -135,8 +135,8 @@
 <!-- Row 3: Assigned Classes -->
 <section class="sr-panel">
   <div class="sr-panel-header">
-    <h2 class="sr-section-title">Kelas yang Anda ampu</h2>
-    <a href="{% url 'grades:grade_list' %}" class="btn btn-sr-secondary btn-sm">Cari nilai mahasiswa</a>
+    <h2 class="sr-section-title">Kelas yang Anda Ampu</h2>
+    <a href="{% url 'grades:grade_list' %}" class="btn btn-sr-secondary btn-sm">Cari Nilai Mahasiswa</a>
   </div>
   {% if assigned_classes %}
     <div class="table-responsive">
@@ -146,7 +146,7 @@
             <th>Kelas</th>
             <th>Kode Gabung Mahasiswa</th>
             <th class="text-end sr-num">Mahasiswa</th>
-            <th class="text-end sr-num">Rata-rata</th>
+            <th class="text-end sr-num">Rata-Rata</th>
             <th class="text-end">Aksi</th>
           </tr>
         </thead>
@@ -168,7 +168,7 @@
                 {% if cls.avg_score is not None %}{{ cls.avg_score|floatformat:2 }}{% else %}—{% endif %}
               </td>
               <td class="text-end text-nowrap">
-                <a href="{% url 'grades:class_detail' cls.id %}" class="btn btn-sr-primary btn-sm">Buka kelas</a>
+                <a href="{% url 'grades:class_detail' cls.id %}" class="btn btn-sr-primary btn-sm">Buka Kelas</a>
                 <a href="{% url 'dashboard:export_class_excel' cls.id %}" class="btn btn-sr-secondary btn-sm" aria-label="Ekspor Excel {{ cls.class_name }}" title="Ekspor Rekap Excel">
                   <i class="bi bi-download" aria-hidden="true"></i>
                 </a>

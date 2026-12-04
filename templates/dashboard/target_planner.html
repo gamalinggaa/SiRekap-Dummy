@@ -5,7 +5,7 @@
 {% block content %}
 <div class="sr-page-header">
   <div>
-    <h1 class="sr-page-title">Perencanaan &amp; target nilai</h1>
+    <h1 class="sr-page-title">Perencanaan &amp; Target Nilai</h1>
     <p class="sr-page-subtitle">Geser target skor atau pilih acuan huruf mutu UI untuk menghitung nilai minimal pada komponen berikutnya.</p>
   </div>
 </div>
@@ -22,7 +22,7 @@
     <div class="col-lg-5">
       <section class="sr-panel">
         <div class="sr-panel-header">
-          <h2 class="sr-section-title">Parameter simulasi</h2>
+          <h2 class="sr-section-title">Parameter Simulasi</h2>
         </div>
         <div class="sr-panel-body">
           <form method="get" novalidate>
@@ -61,7 +61,7 @@
               {{ form.component_scope }}
             </div>
 
-            <button type="submit" class="btn btn-sr-primary w-100 btn-lg">Hitung target nilai</button>
+            <button type="submit" class="btn btn-sr-primary w-100 btn-lg">Hitung Target Nilai</button>
           </form>
         </div>
       </section>
@@ -74,7 +74,7 @@
           <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
             <div>
               <div class="small text-muted">{{ plan.course_class.full_label }}</div>
-              <h2 class="h5 fw-bold mb-0">Nilai minimal untuk target {{ plan.target_score|floatformat:2 }}</h2>
+              <h2 class="h5 fw-bold mb-0">Nilai Minimal untuk Target {{ plan.target_score|floatformat:2 }}</h2>
             </div>
             <span class="sr-tag {{ plan.badge_class }}">
               {% if plan.status == 'already_achieved' %}Sudah tercapai
@@ -106,11 +106,11 @@
             <div class="flex-grow-1 min-w-0">
               <div class="row g-3 mb-2">
                 <div class="col-6">
-                  <div class="small text-muted">Rata-rata saat ini</div>
+                  <div class="small text-muted">Rata-Rata Saat Ini</div>
                   <div class="sr-display fw-bold sr-num" style="font-size: 1.45rem;">{{ plan.current_avg|floatformat:2 }}</div>
                 </div>
                 <div class="col-6">
-                  <div class="small text-muted">Target diinginkan</div>
+                  <div class="small text-muted">Target Diinginkan</div>
                   <div class="sr-display fw-bold sr-num" style="font-size: 1.45rem; color: var(--csui-blue);">{{ plan.target_score|floatformat:2 }}</div>
                 </div>
               </div>
@@ -122,15 +122,15 @@
 
         <section class="sr-panel mb-4">
           <div class="sr-panel-header">
-            <h2 class="sr-section-title">Acuan huruf mutu Universitas Indonesia</h2>
+            <h2 class="sr-section-title">Acuan Huruf Mutu Universitas Indonesia</h2>
           </div>
           <div class="table-responsive">
             <table class="table table-ledger">
               <thead>
                 <tr>
-                  <th>Huruf mutu</th>
-                  <th class="text-end sr-num">Batas nilai</th>
-                  <th class="text-end sr-num">Minimal berikutnya</th>
+                  <th>Huruf Mutu</th>
+                  <th class="text-end sr-num">Batas Nilai</th>
+                  <th class="text-end sr-num">Minimal Berikutnya</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -164,7 +164,7 @@
 
         <section class="sr-panel">
           <div class="sr-panel-header">
-            <h2 class="sr-section-title">Nilai yang dihitung ({{ plan.course_class.class_name }})</h2>
+            <h2 class="sr-section-title">Nilai yang Dihitung ({{ plan.course_class.class_name }})</h2>
           </div>
           {% if plan.grades %}
             <div class="table-responsive">

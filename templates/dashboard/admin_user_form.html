@@ -6,11 +6,11 @@
 <div class="sr-page-header">
   <div>
     <div class="sr-breadcrumb">
-      <a href="{% url 'dashboard:admin_users' %}">Pengguna &amp; peran</a>
+      <a href="{% url 'dashboard:admin_users' %}">Pengguna &amp; Peran</a>
       <span>/</span>
-      <span>{% if is_edit %}{{ target_user.display_name }}{% else %}Tambah pengguna{% endif %}</span>
+      <span>{% if is_edit %}{{ target_user.display_name }}{% else %}Tambah Pengguna{% endif %}</span>
     </div>
-    <h1 class="sr-page-title">{% if is_edit %}Edit data pengguna{% else %}Tambah pengguna baru{% endif %}</h1>
+    <h1 class="sr-page-title">{% if is_edit %}Edit Data Pengguna{% else %}Tambah Pengguna Baru{% endif %}</h1>
     <p class="sr-page-subtitle">Atur identitas akademik, NPM, peran, dan hak akses Panel Admin.</p>
   </div>
 </div>
@@ -104,7 +104,7 @@
       <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
         <a href="{% url 'dashboard:admin_users' %}" class="btn btn-sr-secondary">Batal</a>
         <button type="submit" class="btn btn-sr-primary">
-          {% if is_edit %}Simpan perubahan{% else %}Buat pengguna{% endif %}
+          {% if is_edit %}Simpan Perubahan{% else %}Buat Pengguna{% endif %}
         </button>
       </div>
     </form>

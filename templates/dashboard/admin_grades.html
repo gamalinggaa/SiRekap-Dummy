@@ -5,7 +5,7 @@
 {% block content %}
 <div class="sr-page-header">
   <div>
-    <h1 class="sr-page-title">Pantau semua nilai</h1>
+    <h1 class="sr-page-title">Pantau Semua Nilai</h1>
     <p class="sr-page-subtitle">Tinjauan lintas kelas terhadap seluruh nilai yang telah dicatat oleh asisten dosen.</p>
   </div>
   <div class="small text-muted sr-num">
@@ -16,7 +16,7 @@
 <div class="sr-toolbar">
   <form method="get" class="row g-2 align-items-end">
     <div class="col-md-4">
-      <label for="adminGradeQ" class="form-label">Cari mahasiswa, NPM, atau komponen</label>
+      <label for="adminGradeQ" class="form-label">Cari Mahasiswa, NPM, atau Komponen</label>
       <input id="adminGradeQ" type="text" name="q" value="{{ query }}" class="form-control" placeholder="Nama, NPM, atau judul kuis…">
     </div>
     <div class="col-md-3">
@@ -31,7 +31,7 @@
       </select>
     </div>
     <div class="col-md-3">
-      <label for="adminGradeType" class="form-label">Jenis komponen</label>
+      <label for="adminGradeType" class="form-label">Jenis Komponen</label>
       <select id="adminGradeType" name="type" class="form-select">
         <option value="">Semua jenis</option>
         {% for code, label in assessment_types %}
@@ -59,7 +59,7 @@
           <th>Jenis</th>
           <th class="text-end sr-num">Nilai</th>
           <th class="text-center">Huruf</th>
-          <th>Diperbarui oleh</th>
+          <th>Diperbarui Oleh</th>
         </tr>
       </thead>
       <tbody>

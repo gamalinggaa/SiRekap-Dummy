@@ -6,11 +6,11 @@
 <div class="sr-page-header">
   <div>
     <div class="sr-breadcrumb">
-      <a href="{% url 'grades:assistant_classes' %}">Kelas saya</a>
+      <a href="{% url 'grades:assistant_classes' %}">Kelas Saya</a>
       <span>/</span>
       <a href="{% url 'grades:class_detail' course_class.id %}">{{ course_class.class_name }}</a>
       <span>/</span>
-      <span>Input nilai</span>
+      <span>Input Nilai</span>
     </div>
     <h1 class="sr-page-title">
       {{ assessment.title }}
@@ -32,11 +32,11 @@
 
 <section class="sr-metric-strip" aria-label="Statistik komponen">
   <div class="sr-metric-cell">
-    <div class="sr-metric-label">Sudah dinilai</div>
+    <div class="sr-metric-label">Sudah Dinilai</div>
     <div class="sr-metric-value">{{ stats.graded_count|default:0 }} / {{ total_students }}</div>
   </div>
   <div class="sr-metric-cell">
-    <div class="sr-metric-label">Rata-rata</div>
+    <div class="sr-metric-label">Rata-Rata</div>
     <div class="sr-metric-value">{% if stats.avg_score is not None %}{{ stats.avg_score|floatformat:2 }}{% else %}—{% endif %}</div>
   </div>
   <div class="sr-metric-cell">
@@ -56,7 +56,7 @@
       <div class="small text-muted">
         Rentang nilai valid: <strong>0 sampai 100</strong>. Biarkan kosong jika mahasiswa belum dinilai.
       </div>
-      <button type="submit" class="btn btn-sr-primary btn-sm">Simpan semua nilai</button>
+      <button type="submit" class="btn btn-sr-primary btn-sm">Simpan Semua Nilai</button>
     </div>
 
     {% if student_rows or pending_rows %}
@@ -67,10 +67,10 @@
               <tr>
                 <th class="sr-num">No</th>
                 <th>NPM</th>
-                <th>Nama mahasiswa</th>
+                <th>Nama Mahasiswa</th>
                 <th style="width: 170px;">Nilai (0–100)</th>
                 <th class="text-center">Huruf</th>
-                <th>Catatan umpan balik</th>
+                <th>Catatan Umpan Balik</th>
               </tr>
             </thead>
             <tbody>
@@ -131,7 +131,7 @@
                 <th>Nama (Roster SATU UI / SLCM)</th>
                 <th style="width: 170px;">Nilai Pra-Reg (0–100)</th>
                 <th class="text-center">Status</th>
-                <th>Catatan umpan balik</th>
+                <th>Catatan Umpan Balik</th>
               </tr>
             </thead>
             <tbody>
@@ -183,8 +183,8 @@
       {% endif %}
 
       <div class="sr-panel-header border-top border-bottom-0">
-        <a href="{% url 'grades:class_detail' course_class.id %}" class="btn btn-sr-secondary btn-sm">Kembali ke kelas</a>
-        <button type="submit" class="btn btn-sr-primary">Simpan semua nilai</button>
+        <a href="{% url 'grades:class_detail' course_class.id %}" class="btn btn-sr-secondary btn-sm">Kembali ke Kelas</a>
+        <button type="submit" class="btn btn-sr-primary">Simpan Semua Nilai</button>
       </div>
     {% else %}
       <div class="sr-panel-body text-center py-4 text-muted small">Belum ada mahasiswa terdaftar di kelas ini.</div>

@@ -5,15 +5,15 @@
 {% block content %}
 <div class="sr-page-header">
   <div>
-    <h1 class="sr-page-title">Kelas tanggung jawab saya</h1>
+    <h1 class="sr-page-title">Kelas Tanggung Jawab Saya</h1>
     <p class="sr-page-subtitle">Pilih kelas untuk menambah komponen kuis/ujian, menginput nilai mahasiswa, atau mengekspor rekap.</p>
   </div>
   <div class="d-flex flex-wrap gap-2">
     <a href="{% url 'accounts:join_class' %}" class="btn btn-sr-secondary btn-sm">
-      <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Gabung kelas
+      <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Gabung Kelas
     </a>
     <a href="{% url 'dashboard:import_grades_excel' %}" class="btn btn-sr-primary btn-sm">
-      <i class="bi bi-upload me-1" aria-hidden="true"></i>Impor nilai Excel
+      <i class="bi bi-upload me-1" aria-hidden="true"></i>Impor Nilai Excel
     </a>
   </div>
 </div>
@@ -24,11 +24,11 @@
       <table class="table table-ledger">
         <thead>
           <tr>
-            <th>Kelas mata kuliah</th>
-            <th>Semester &amp; dosen</th>
+            <th>Kelas Mata Kuliah</th>
+            <th>Semester &amp; Dosen</th>
             <th class="text-end sr-num">Mahasiswa</th>
             <th class="text-end sr-num">Komponen</th>
-            <th class="text-end sr-num">Rata-rata</th>
+            <th class="text-end sr-num">Rata-Rata</th>
             <th class="text-end">Aksi</th>
           </tr>
         </thead>
@@ -49,8 +49,8 @@
                 {% if cls.avg_score is not None %}{{ cls.avg_score|floatformat:2 }}{% else %}—{% endif %}
               </td>
               <td class="text-end text-nowrap">
-                <a href="{% url 'grades:class_detail' cls.id %}" class="btn btn-sr-primary btn-sm">Buka kelas</a>
-                <a href="{% url 'grades:assessment_create' cls.id %}" class="btn btn-sr-secondary btn-sm">Tambah kuis</a>
+                <a href="{% url 'grades:class_detail' cls.id %}" class="btn btn-sr-primary btn-sm">Buka Kelas</a>
+                <a href="{% url 'grades:assessment_create' cls.id %}" class="btn btn-sr-secondary btn-sm">Tambah Kuis</a>
                 <a href="{% url 'dashboard:export_class_excel' cls.id %}" class="btn btn-sr-secondary btn-sm" aria-label="Ekspor Excel {{ cls.class_name }}" title="Ekspor Rekap Excel">
                   <i class="bi bi-download" aria-hidden="true"></i>
                 </a>

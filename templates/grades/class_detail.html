@@ -21,7 +21,7 @@
 <div class="sr-page-header d-print-none">
   <div>
     <div class="sr-breadcrumb">
-      <a href="{% url 'grades:assistant_classes' %}">Kelas saya</a>
+      <a href="{% url 'grades:assistant_classes' %}">Kelas Saya</a>
       <span>/</span>
       <span>{{ course_class.class_name }}</span>
     </div>
@@ -47,31 +47,31 @@
       Template Excel
     </a>
     <a href="{% url 'dashboard:export_class_excel' course_class.id %}" class="btn btn-sr-secondary btn-sm">
-      <i class="bi bi-download me-1" aria-hidden="true"></i>Ekspor rekap
+      <i class="bi bi-download me-1" aria-hidden="true"></i>Ekspor Rekap
     </a>
     <a href="{% url 'grades:assessment_create' course_class.id %}" class="btn btn-sr-primary btn-sm">
-      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah komponen
+      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah Komponen
     </a>
   </div>
 </div>
 
 <section class="sr-metric-strip" aria-label="Statistik kelas">
   <div class="sr-metric-cell">
-    <div class="sr-metric-label">Mahasiswa terdaftar</div>
+    <div class="sr-metric-label">Mahasiswa Terdaftar</div>
     <div class="sr-metric-value">{{ total_students }}</div>
   </div>
   <div class="sr-metric-cell">
-    <div class="sr-metric-label">Komponen penilaian</div>
+    <div class="sr-metric-label">Komponen Penilaian</div>
     <div class="sr-metric-value">{{ assessments|length }}</div>
   </div>
   <div class="sr-metric-cell">
-    <div class="sr-metric-label">Rata-rata kelas</div>
+    <div class="sr-metric-label">Rata-Rata Kelas</div>
     <div class="sr-metric-value">
       {% if class_summary.avg_score is not None %}{{ class_summary.avg_score|floatformat:2 }}{% else %}—{% endif %}
     </div>
   </div>
   <div class="sr-metric-cell">
-    <div class="sr-metric-label">Rentang nilai</div>
+    <div class="sr-metric-label">Rentang Nilai</div>
     <div class="sr-metric-value">
       {% if class_summary.min_score is not None %}
         {{ class_summary.min_score|floatformat:0 }}–{{ class_summary.max_score|floatformat:0 }}
@@ -84,7 +84,7 @@
 <section class="sr-panel mb-4">
   <div class="sr-panel-header">
     <div>
-      <h2 class="sr-section-title">Komponen penilaian (Kuis, UTS, UAS &amp; Tugas)</h2>
+      <h2 class="sr-section-title">Komponen Penilaian (Kuis, UTS, UAS &amp; Tugas)</h2>
     </div>
     <a href="{% url 'dashboard:import_grades_excel' %}" class="btn btn-sr-secondary btn-sm">Impor Excel</a>
   </div>
@@ -93,12 +93,12 @@
       <table class="table table-ledger">
         <thead>
           <tr>
-            <th>Judul komponen</th>
+            <th>Judul Komponen</th>
             <th>Jenis</th>
             <th>Tanggal</th>
             <th class="text-end sr-num">Bobot</th>
             <th class="text-end sr-num">Dinilai</th>
-            <th class="text-end sr-num">Rata-rata</th>
+            <th class="text-end sr-num">Rata-Rata</th>
             <th>Status</th>
             <th class="text-end">Aksi</th>
           </tr>
@@ -123,7 +123,7 @@
                 {% endif %}
               </td>
               <td class="text-end text-nowrap">
-                <a href="{% url 'grades:grade_batch_input' a.id %}" class="btn btn-sr-primary btn-sm">Input nilai</a>
+                <a href="{% url 'grades:grade_batch_input' a.id %}" class="btn btn-sr-primary btn-sm">Input Nilai</a>
                 <a href="{% url 'dashboard:import_grades_excel' %}?assessment={{ a.id }}" class="btn btn-sr-secondary btn-sm" aria-label="Impor Excel {{ a.title }}" title="Impor Excel">
                   <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>
                 </a>
@@ -150,7 +150,7 @@
 <section class="sr-panel">
   <div class="sr-panel-header">
     <div>
-      <h2 class="sr-section-title">Mahasiswa terdaftar ({{ total_students }})</h2>
+      <h2 class="sr-section-title">Mahasiswa Terdaftar ({{ total_students }})</h2>
       {% if roster_unclaimed_count %}
         <p class="sr-section-sub">{{ roster_unclaimed_count }} NPM lainnya sudah masuk Roster SATU UI / SLCM dan menunggu registrasi akun.</p>
       {% endif %}
@@ -164,10 +164,10 @@
           <tr>
             <th class="sr-num">No</th>
             <th>NPM</th>
-            <th>Nama mahasiswa</th>
+            <th>Nama Mahasiswa</th>
             <th>Angkatan</th>
-            <th class="text-end sr-num">Komponen dinilai</th>
-            <th class="text-end sr-num">Rata-rata</th>
+            <th class="text-end sr-num">Komponen Dinilai</th>
+            <th class="text-end sr-num">Rata-Rata</th>
           </tr>
         </thead>
         <tbody>

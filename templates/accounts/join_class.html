@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 
-{% block title %}Gabung Kelas — SiRekap Fasilkom UI{% endblock %}
+{% block title %}Kelas — SiRekap Fasilkom UI{% endblock %}
 
 {% block content %}
 <div class="sr-page-header">
   <div>
-    <h1 class="sr-page-title">Gabung kelas</h1>
+    <h1 class="sr-page-title">Kelas</h1>
     <p class="sr-page-subtitle">
       {% if user.is_asisten_dosen %}
         Masukkan <strong>Kode Asisten</strong> untuk mengampu kelas baru, atau <strong>Kode Kelas Mahasiswa</strong> jika Anda mengambil mata kuliah lain sebagai mahasiswa.
       {% else %}
-        Masukkan kode kelas dari asisten dosen Anda jika kelas belum otomatis terhubung dari Roster SATU UI / SLCM.
+        Kelola daftar kelas Anda atau bergabung menggunakan kode kelas dari asisten dosen jika belum otomatis terhubung dari Roster SATU UI / SLCM.
       {% endif %}
     </p>
   </div>
@@ -20,26 +20,26 @@
 <section class="csui-highlight-card mb-4">
   <div class="row g-3 align-items-end">
     <div class="col-lg-8">
-      <h2 class="sr-section-title mb-1">Masukkan kode kelas</h2>
+      <h2 class="sr-section-title mb-1">Gabung dengan Kode Kelas</h2>
       <p class="sr-section-sub mb-3">
         {% if user.is_asisten_dosen %}
-          Kode mahasiswa (mis. <code class="sr-mono">BASDATA-2026</code>) akan mendaftarkan Anda sebagai peserta; kode asisten (mis. <code class="sr-mono">ASDOS-DDP1A-2026</code>) menugaskan Anda sebagai asisten.
+          Kode mahasiswa (mis. <code class="sr-mono">BASDATA-2026</code>) mendaftarkan Anda sebagai peserta; kode asisten (mis. <code class="sr-mono">ASDOS-DDP1A-2026</code>) menugaskan Anda sebagai asisten.
         {% else %}
           Contoh format kode kelas: <code class="sr-mono">DDP1A-2026</code> atau <code class="sr-mono">BASDATA-2026</code>.
         {% endif %}
       </p>
       <form method="post" action="{% url 'accounts:join_class' %}" class="d-flex flex-column flex-sm-row gap-2">
         {% csrf_token %}
-        <label for="{{ form.code.id_for_label }}" class="visually-hidden">Kode kelas</label>
+        <label for="{{ form.code.id_for_label }}" class="visually-hidden">Kode Kelas</label>
         {{ form.code }}
         <button type="submit" class="btn btn-sr-primary text-nowrap px-4">
-          <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Gabung kelas
+          <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Gabung Kelas
         </button>
       </form>
     </div>
     <div class="col-lg-4">
-      <div class="p-3 rounded-3 small" style="background-color: rgba(255, 255, 255, 0.8); border: 1px solid var(--line-hairline);">
-        <div class="fw-semibold mb-1" style="color: var(--csui-blue);">Info Auto-Catch SATU UI / SLCM</div>
+      <div class="p-3 rounded-3 small" style="background-color: rgba(255, 255, 255, 0.85); border: 1px solid var(--line-hairline);">
+        <div class="fw-semibold mb-1" style="color: var(--csui-blue);">Auto-Catch SATU UI / SLCM</div>
         <div class="text-muted">
           Jika asisten telah mengunggah daftar peserta dari <strong>SATU UI / SLCM</strong>, NPM Anda (<span class="sr-mono" translate="no">{{ user.npm|default:"—" }}</span>) otomatis masuk ke kelas tanpa perlu mengetik kode.
         </div>
@@ -52,7 +52,7 @@
 <div class="sr-toolbar">
   <form method="get" class="row g-2 align-items-end">
     <div class="col-md-10">
-      <label for="catalogSearch" class="form-label">Cari kelas aktif di Fasilkom UI</label>
+      <label for="catalogSearch" class="form-label">Cari Kelas Aktif di Fasilkom UI</label>
       <input id="catalogSearch" type="text" name="q" value="{{ query }}" class="form-control" placeholder="Cari kode MK, nama kelas, mata kuliah, dosen, atau semester…">
     </div>
     <div class="col-md-2 d-flex gap-1">
@@ -67,7 +67,7 @@
 <section class="sr-panel">
   <div class="sr-panel-header">
     <div>
-      <h2 class="sr-section-title">Daftar kelas Fasilkom UI ({{ catalog_rows|length }})</h2>
+      <h2 class="sr-section-title">Daftar Kelas Fasilkom UI ({{ catalog_rows|length }})</h2>
       <p class="sr-section-sub">Lihat kelas yang tersedia lalu minta kode kelas ke asisten dosen pengampu untuk bergabung.</p>
     </div>
   </div>
@@ -76,9 +76,9 @@
       <table class="table table-ledger">
         <thead>
           <tr>
-            <th>Kelas &amp; mata kuliah</th>
+            <th>Kelas &amp; Mata Kuliah</th>
             <th>Semester</th>
-            <th>Dosen pengampu</th>
+            <th>Dosen Pengampu</th>
             <th class="text-end sr-num">Peserta</th>
             <th class="text-end">Status Anda</th>
           </tr>
@@ -108,7 +108,7 @@
                       action="{% url 'accounts:leave_class' row.course_class.id %}"
                       class="d-inline m-0"
                       data-confirm="Yakin ingin keluar dari kelas {{ row.course_class.class_name }} ({{ row.course_class.name }})? Nilai yang sudah tercatat tetap aman dan Anda dapat bergabung kembali kapan saja dengan kode kelas."
-                      data-confirm-title="Keluar dari kelas {{ row.course_class.class_name }}?"
+                      data-confirm-title="Keluar dari Kelas {{ row.course_class.class_name }}?"
                       data-confirm-btn="Ya, Keluar Kelas"
                     >
                       {% csrf_token %}
@@ -119,7 +119,7 @@
                     </form>
                   </div>
                 {% else %}
-                  <span class="sr-tag sr-tag-neutral">Perlu kode kelas</span>
+                  <span class="sr-tag sr-tag-neutral">Perlu Kode Kelas</span>
                 {% endif %}
               </td>
             </tr>

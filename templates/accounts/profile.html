@@ -1,18 +1,18 @@
 {% extends "base.html" %}
 
-{% block title %}Profil & Gabung Kelas — SiRekap{% endblock %}
+{% block title %}Profil Saya — SiRekap{% endblock %}
 
 {% block content %}
 <div class="sr-page-header">
   <div>
-    <h1 class="sr-page-title">Profil &amp; kelas saya</h1>
-    <p class="sr-page-subtitle">Kelola identitas akun Anda atau bergabung ke kelas mata kuliah menggunakan kode kelas.</p>
+    <h1 class="sr-page-title">Profil Saya</h1>
+    <p class="sr-page-subtitle">Kelola identitas akun, informasi akademik, dan keamanan kata sandi Anda.</p>
   </div>
 </div>
 
 <div class="row g-4">
   <div class="col-lg-5">
-    <section class="sr-panel mb-4">
+    <section class="sr-panel">
       <div class="sr-panel-header">
         <div class="d-flex align-items-center gap-3">
           <span class="sr-avatar" style="width:42px;height:42px;font-size:0.95rem;" aria-hidden="true">
@@ -45,7 +45,7 @@
 
         {% if user.has_assistant_access %}
           <div class="border-top pt-3 {% if enrolled_classes %}mb-3{% endif %}">
-            <h3 class="sr-section-title mb-2">Kelas yang diampu (Asisten)</h3>
+            <h3 class="sr-section-title mb-2">Kelas yang Diampu (Asisten)</h3>
             {% if assisted_classes %}
               <div class="d-flex flex-column gap-2">
                 {% for cls in assisted_classes %}
@@ -66,9 +66,14 @@
 
         {% if user.has_student_access %}
           <div class="border-top pt-3">
-            <h3 class="sr-section-title mb-2">
-              {% if user.is_dual_role %}Kelas diikuti (Mahasiswa){% else %}Kelas diikuti{% endif %}
-            </h3>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h3 class="sr-section-title">
+                {% if user.is_dual_role %}Kelas yang Diikuti (Mahasiswa){% else %}Kelas yang Diikuti{% endif %}
+              </h3>
+              {% if not user.is_admin_panel %}
+                <a href="{% url 'accounts:join_class' %}" class="small fw-semibold text-decoration-none" style="color: var(--csui-blue);">Kelola Kelas →</a>
+              {% endif %}
+            </div>
             {% if enrolled_classes %}
               <div class="d-flex flex-column gap-2">
                 {% for cls in enrolled_classes %}
@@ -84,7 +89,7 @@
                         action="{% url 'accounts:leave_class' cls.id %}"
                         class="d-inline m-0"
                         data-confirm="Yakin ingin keluar dari kelas {{ cls.class_name }} ({{ cls.name }})? Nilai yang sudah tercatat tetap aman dan Anda dapat bergabung kembali kapan saja dengan kode kelas."
-                        data-confirm-title="Keluar dari kelas {{ cls.class_name }}?"
+                        data-confirm-title="Keluar dari Kelas {{ cls.class_name }}?"
                         data-confirm-btn="Ya, Keluar Kelas"
                       >
                         {% csrf_token %}
@@ -104,39 +109,13 @@
         {% endif %}
       </div>
     </section>
-
-    <!-- Join Class Form -->
-    {% if not user.is_admin_panel %}
-      <section class="sr-panel">
-        <div class="sr-panel-header">
-          <div>
-            <h2 class="sr-section-title">Gabung kelas baru</h2>
-            <p class="sr-section-sub">
-              {% if user.is_asisten_dosen %}
-                Masukkan <strong>kode asisten</strong> untuk mengampu kelas baru, atau <strong>kode kelas mahasiswa</strong> untuk mengambil mata kuliah lain sebagai mahasiswa.
-              {% else %}
-                Masukkan kode kelas yang dibagikan asisten dosen Anda (jika belum otomatis masuk lewat Roster SATU UI / SLCM).
-              {% endif %}
-            </p>
-          </div>
-        </div>
-        <div class="sr-panel-body">
-          <form method="post" action="{% url 'accounts:join_class' %}" class="d-flex gap-2">
-            {% csrf_token %}
-            <label for="{{ join_class_form.code.id_for_label }}" class="visually-hidden">Kode kelas</label>
-            {{ join_class_form.code }}
-            <button type="submit" class="btn btn-sr-primary text-nowrap">Gabung</button>
-          </form>
-        </div>
-      </section>
-    {% endif %}
   </div>
 
   <div class="col-lg-7">
     <section class="sr-panel mb-4">
       <div class="sr-panel-header">
         <div>
-          <h2 class="sr-section-title">Perbarui profil</h2>
+          <h2 class="sr-section-title">Perbarui Profil</h2>
           <p class="sr-section-sub">Peran akademik dan NPM dikelola oleh sistem untuk menjaga keabsahan data nilai.</p>
         </div>
       </div>
@@ -173,7 +152,7 @@
           </div>
 
           <div class="mt-4 pt-3 border-top d-flex justify-content-end">
-            <button type="submit" class="btn btn-sr-primary">Simpan perubahan</button>
+            <button type="submit" class="btn btn-sr-primary">Simpan Perubahan</button>
           </div>
         </form>
       </div>
@@ -182,7 +161,7 @@
     <section class="sr-panel">
       <div class="sr-panel-header">
         <div>
-          <h2 class="sr-section-title">Ubah kata sandi</h2>
+          <h2 class="sr-section-title">Ubah Kata Sandi</h2>
           <p class="sr-section-sub">Gunakan kata sandi yang kuat (minimal 8 karakter) agar akun Anda tetap aman.</p>
         </div>
       </div>
@@ -209,7 +188,7 @@
           </div>
 
           <div class="mt-4 pt-3 border-top d-flex justify-content-end">
-            <button type="submit" class="btn btn-sr-secondary">Perbarui kata sandi</button>
+            <button type="submit" class="btn btn-sr-secondary">Perbarui Kata Sandi</button>
           </div>
         </form>
       </div>

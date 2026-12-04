@@ -5,18 +5,18 @@
 {% block content %}
 <div class="sr-page-header">
   <div>
-    <h1 class="sr-page-title">Pengguna &amp; peran</h1>
+    <h1 class="sr-page-title">Pengguna &amp; Peran</h1>
     <p class="sr-page-subtitle">Tambah akun baru, ubah peran Mahasiswa/Asisten Dosen/Admin, pantau angkatan, atau reset kata sandi.</p>
   </div>
   <a href="{% url 'dashboard:admin_user_create' %}" class="btn btn-sr-primary btn-sm">
-    <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Tambah pengguna
+    <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Tambah Pengguna
   </a>
 </div>
 
 <div class="sr-toolbar">
   <form method="get" class="row g-2 align-items-end">
     <div class="col-md-5">
-      <label for="adminUserSearch" class="form-label">Cari nama, username, NPM, atau email</label>
+      <label for="adminUserSearch" class="form-label">Cari Nama, Username, NPM, atau Email</label>
       <input id="adminUserSearch" type="text" name="q" value="{{ query }}" class="form-control" placeholder="Ketik kata kunci…">
     </div>
     <div class="col-md-3">

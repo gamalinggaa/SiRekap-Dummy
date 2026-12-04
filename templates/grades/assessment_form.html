@@ -6,13 +6,13 @@
 <div class="sr-page-header">
   <div>
     <div class="sr-breadcrumb">
-      <a href="{% url 'grades:assistant_classes' %}">Kelas saya</a>
+      <a href="{% url 'grades:assistant_classes' %}">Kelas Saya</a>
       <span>/</span>
       <a href="{% url 'grades:class_detail' course_class.id %}">{{ course_class.class_name }}</a>
       <span>/</span>
-      <span>{% if is_edit %}Edit komponen{% else %}Tambah komponen{% endif %}</span>
+      <span>{% if is_edit %}Edit Komponen{% else %}Tambah Komponen{% endif %}</span>
     </div>
-    <h1 class="sr-page-title">{% if is_edit %}Edit komponen penilaian{% else %}Tambah kuis atau ujian baru{% endif %}</h1>
+    <h1 class="sr-page-title">{% if is_edit %}Edit Komponen Penilaian{% else %}Tambah Kuis atau Ujian Baru{% endif %}</h1>
     <p class="sr-page-subtitle">{{ course_class.full_label }}</p>
   </div>
 </div>
@@ -62,7 +62,7 @@
       <div class="pt-3 border-top d-flex justify-content-end gap-2">
         <a href="{% url 'grades:class_detail' course_class.id %}" class="btn btn-sr-secondary">Batal</a>
         <button type="submit" class="btn btn-sr-primary">
-          {% if is_edit %}Simpan perubahan{% else %}Buat komponen{% endif %}
+          {% if is_edit %}Simpan Perubahan{% else %}Buat Komponen{% endif %}
         </button>
       </div>
     </form>

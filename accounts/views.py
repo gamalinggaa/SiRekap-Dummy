@@ -357,7 +357,6 @@ def profile_view(request):
             "assisted_classes": assisted_classes,
             "enrolled_classes": enrolled_classes,
             "related_classes": assisted_classes if user.is_asisten_dosen else enrolled_classes,
-            "join_class_form": JoinClassForm(),
         },
     )
 

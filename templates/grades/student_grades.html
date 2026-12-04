@@ -22,7 +22,7 @@
 
 <div class="sr-page-header d-print-none">
   <div>
-    <h1 class="sr-page-title">Rekap &amp; rincian nilai</h1>
+    <h1 class="sr-page-title">Rekap &amp; Rincian Nilai</h1>
     <p class="sr-page-subtitle">Seluruh nilai kuis, UTS, UAS, dan tugas pribadi Anda yang telah dipublikasikan.</p>
   </div>
   <div class="d-flex flex-wrap gap-2">
@@ -33,7 +33,7 @@
       <i class="bi bi-download me-1" aria-hidden="true"></i>Ekspor Excel
     </a>
     <a href="{% url 'dashboard:target_planner' %}" class="btn btn-sr-primary btn-sm">
-      Target nilai
+      Target Nilai
     </a>
   </div>
 </div>
@@ -41,7 +41,7 @@
 <div class="sr-toolbar">
   <form method="get" class="row g-2 align-items-end">
     <div class="{% if available_semesters|length > 1 %}col-md-3{% else %}col-md-4{% endif %}">
-      <label class="form-label" for="studentSearch">Cari komponen atau mata kuliah</label>
+      <label class="form-label" for="studentSearch">Cari Komponen atau Mata Kuliah</label>
       <input id="studentSearch" type="text" name="q" value="{{ query }}" class="form-control" placeholder="Contoh: Kuis 1, UTS, DDP1…">
     </div>
     {% if available_semesters|length > 1 %}
@@ -86,11 +86,11 @@
 
 <section class="sr-metric-strip" aria-label="Ringkasan filter nilai">
   <div class="sr-metric-cell">
-    <div class="sr-metric-label">Total komponen</div>
+    <div class="sr-metric-label">Total Komponen</div>
     <div class="sr-metric-value">{{ summary.total_count|default:0 }}</div>
   </div>
   <div class="sr-metric-cell">
-    <div class="sr-metric-label">Rata-rata</div>
+    <div class="sr-metric-label">Rata-Rata</div>
     <div class="sr-metric-value">{% if summary.avg_score is not None %}{{ summary.avg_score|floatformat:2 }}{% else %}—{% endif %}</div>
   </div>
   <div class="sr-metric-cell">
@@ -116,7 +116,7 @@
             <th class="text-end sr-num">Bobot</th>
             <th class="text-end sr-num">Nilai</th>
             <th class="text-center">Huruf</th>
-            <th>Catatan &amp; pembaruan</th>
+            <th>Catatan &amp; Pembaruan</th>
           </tr>
         </thead>
         <tbody>

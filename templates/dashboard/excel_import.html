@@ -5,7 +5,7 @@
 {% block content %}
 <div class="sr-page-header">
   <div>
-    <h1 class="sr-page-title">Impor nilai dari Excel</h1>
+    <h1 class="sr-page-title">Impor Nilai dari Excel</h1>
     <p class="sr-page-subtitle">Unggah berkas <code class="sr-mono">.xlsx</code> untuk memasukkan nilai seluruh mahasiswa dalam satu komponen penilaian secara massal.</p>
   </div>
 </div>
@@ -14,7 +14,7 @@
   <div class="col-lg-7">
     <section class="sr-panel mb-4">
       <div class="sr-panel-header">
-        <h2 class="sr-section-title">Unggah berkas Excel</h2>
+        <h2 class="sr-section-title">Unggah Berkas Excel</h2>
       </div>
       <div class="sr-panel-body">
         <form method="post" enctype="multipart/form-data" novalidate>
@@ -32,7 +32,7 @@
             {% if form.excel_file.errors %}<div class="text-danger small mt-1">{{ form.excel_file.errors|join:", " }}</div>{% endif %}
           </div>
 
-          <button type="submit" class="btn btn-sr-primary">Proses impor nilai</button>
+          <button type="submit" class="btn btn-sr-primary">Proses Impor Nilai</button>
         </form>
       </div>
     </section>
@@ -41,16 +41,16 @@
       <section class="sr-panel">
         <div class="sr-panel-header">
           <div>
-            <h2 class="sr-section-title">Hasil impor — {{ target_assessment.title }}</h2>
+            <h2 class="sr-section-title">Hasil Impor — {{ target_assessment.title }}</h2>
           </div>
           <a href="{% url 'grades:grade_batch_input' target_assessment.id %}" class="btn btn-sr-secondary btn-sm">
-            Lihat nilai komponen
+            Lihat Nilai Komponen
           </a>
         </div>
 
         <div class="sr-metric-strip m-0 border-0 border-bottom rounded-0">
           <div class="sr-metric-cell">
-            <div class="sr-metric-label">Nilai baru</div>
+            <div class="sr-metric-label">Nilai Baru</div>
             <div class="sr-metric-value" style="color: var(--status-green-fg);">{{ import_result.created_count }}</div>
           </div>
           <div class="sr-metric-cell">
@@ -58,7 +58,7 @@
             <div class="sr-metric-value" style="color: var(--csui-blue);">{{ import_result.updated_count }}</div>
           </div>
           <div class="sr-metric-cell">
-            <div class="sr-metric-label">Pra-registrasi</div>
+            <div class="sr-metric-label">Pra-Registrasi</div>
             <div class="sr-metric-value" style="color: var(--status-amber-fg);">{{ import_result.pending_count }}</div>
           </div>
           <div class="sr-metric-cell">
@@ -69,7 +69,7 @@
 
         <div class="sr-panel-body">
           {% if import_result.errors %}
-            <h3 class="sr-section-title mb-2" style="color: var(--status-red-fg);">Baris ditolak ({{ import_result.errors|length }})</h3>
+            <h3 class="sr-section-title mb-2" style="color: var(--status-red-fg);">Baris Ditolak ({{ import_result.errors|length }})</h3>
             <div class="table-responsive">
               <table class="table table-ledger">
                 <thead>
@@ -104,7 +104,7 @@
     <section class="sr-panel mb-4">
       <div class="sr-panel-header">
         <div>
-          <h2 class="sr-section-title">Template Excel per kelas</h2>
+          <h2 class="sr-section-title">Template Excel per Kelas</h2>
           <p class="sr-section-sub">Sudah berisi daftar NPM dan nama mahasiswa terdaftar.</p>
         </div>
       </div>
@@ -122,7 +122,7 @@
 
     <section class="sr-panel">
       <div class="sr-panel-header">
-        <h2 class="sr-section-title">Aturan validasi impor</h2>
+        <h2 class="sr-section-title">Aturan Validasi Impor</h2>
       </div>
       <div class="sr-panel-body">
         <ul class="small text-muted ps-3 mb-0">

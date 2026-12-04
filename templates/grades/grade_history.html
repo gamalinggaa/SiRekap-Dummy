@@ -5,7 +5,7 @@
 {% block content %}
 <div class="sr-page-header">
   <div>
-    <h1 class="sr-page-title">Riwayat perubahan nilai</h1>
+    <h1 class="sr-page-title">Riwayat Perubahan Nilai</h1>
     <p class="sr-page-subtitle">
       {% if ACTIVE_MODE == 'admin' %}
         Log audit global seluruh pencatatan dan revisi nilai di semua kelas.
@@ -24,9 +24,9 @@
     <div class="col-md-4">
       <label for="historyQuery" class="form-label">
         {% if ACTIVE_MODE == 'assistant' or ACTIVE_MODE == 'admin' %}
-          Cari mahasiswa, NPM, komponen, atau alasan
+          Cari Mahasiswa, NPM, Komponen, atau Alasan
         {% else %}
-          Cari komponen, kelas, atau keterangan
+          Cari Komponen, Kelas, atau Keterangan
         {% endif %}
       </label>
       <input
@@ -50,11 +50,11 @@
       </select>
     </div>
     <div class="col-md-2">
-      <label for="historyType" class="form-label">Jenis aktivitas</label>
+      <label for="historyType" class="form-label">Jenis Aktivitas</label>
       <select id="historyType" name="change_type" class="form-select">
         <option value="">Semua</option>
-        <option value="revision" {% if selected_change_type == 'revision' %}selected{% endif %}>Revisi nilai</option>
-        <option value="initial" {% if selected_change_type == 'initial' %}selected{% endif %}>Input awal</option>
+        <option value="revision" {% if selected_change_type == 'revision' %}selected{% endif %}>Revisi Nilai</option>
+        <option value="initial" {% if selected_change_type == 'initial' %}selected{% endif %}>Input Awal</option>
       </select>
     </div>
     <div class="col-md-2">
@@ -78,15 +78,15 @@
 <!-- Summary Strip -->
 <section class="sr-metric-strip" style="grid-template-columns: repeat(3, minmax(0, 1fr));" aria-label="Ringkasan riwayat">
   <div class="sr-metric-cell">
-    <div class="sr-metric-label">Total catatan</div>
+    <div class="sr-metric-label">Total Catatan</div>
     <div class="sr-metric-value">{{ summary.total_count }}</div>
   </div>
   <div class="sr-metric-cell">
-    <div class="sr-metric-label">Input nilai awal</div>
+    <div class="sr-metric-label">Input Nilai Awal</div>
     <div class="sr-metric-value" style="color: var(--csui-blue);">{{ summary.initial_count }}</div>
   </div>
   <div class="sr-metric-cell">
-    <div class="sr-metric-label">Revisi / koreksi nilai</div>
+    <div class="sr-metric-label">Revisi / Koreksi Nilai</div>
     <div class="sr-metric-value" style="color: var(--status-amber-fg);">{{ summary.revision_count }}</div>
   </div>
 </section>
@@ -102,9 +102,9 @@
             {% if ACTIVE_MODE == 'assistant' or ACTIVE_MODE == 'admin' %}
               <th>Mahasiswa</th>
             {% endif %}
-            <th>Komponen &amp; kelas</th>
-            <th>Perubahan nilai</th>
-            <th>Keterangan &amp; sumber</th>
+            <th>Komponen &amp; Kelas</th>
+            <th>Perubahan Nilai</th>
+            <th>Keterangan &amp; Sumber</th>
           </tr>
         </thead>
         <tbody>
@@ -145,7 +145,7 @@
                 {% else %}
                   <div class="d-inline-flex align-items-center gap-2">
                     <span class="sr-score {{ h.grade.score_badge_class }}">{{ h.new_score|floatformat:2 }}</span>
-                    <span class="sr-tag sr-tag-blue">Input awal</span>
+                    <span class="sr-tag sr-tag-blue">Input Awal</span>
                   </div>
                 {% endif %}
               </td>

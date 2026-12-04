@@ -5,7 +5,7 @@
 {% block content %}
 <div class="sr-page-header">
   <div>
-    <h1 class="sr-page-title">Konfirmasi hapus komponen</h1>
+    <h1 class="sr-page-title">Konfirmasi Hapus Komponen</h1>
     <p class="sr-page-subtitle">{{ course_class.full_label }}</p>
   </div>
 </div>
@@ -21,7 +21,7 @@
     <form method="post" class="d-flex justify-content-end gap-2">
       {% csrf_token %}
       <a href="{% url 'grades:class_detail' course_class.id %}" class="btn btn-sr-secondary">Batal</a>
-      <button type="submit" class="btn btn-danger">Hapus permanen</button>
+      <button type="submit" class="btn btn-danger">Hapus Permanen</button>
     </form>
   </div>
 </div>
