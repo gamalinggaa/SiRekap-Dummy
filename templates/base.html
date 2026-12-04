@@ -45,7 +45,7 @@
             <ul class="navbar-nav align-items-lg-center mx-lg-auto gap-1 mb-3 mb-lg-0">
               {% if ACTIVE_MODE == 'admin' %}
                 <li class="nav-item">
-                  <a class="csui-nav-link {% if NAV_SECTION == 'overview' %}active{% endif %}" href="{% url 'dashboard:admin_overview' %}">Ringkasan</a>
+                  <a class="csui-nav-link {% if NAV_SECTION == 'overview' %}active{% endif %}" href="{% url 'dashboard:admin_overview' %}">Beranda</a>
                 </li>
                 <li class="nav-item">
                   <a class="csui-nav-link {% if NAV_SECTION == 'users' %}active{% endif %}" href="{% url 'dashboard:admin_users' %}">Pengguna</a>
@@ -61,7 +61,7 @@
                 </li>
               {% elif ACTIVE_MODE == 'assistant' %}
                 <li class="nav-item">
-                  <a class="csui-nav-link {% if NAV_SECTION == 'overview' %}active{% endif %}" href="{% url 'dashboard:assistant' %}">Ringkasan</a>
+                  <a class="csui-nav-link {% if NAV_SECTION == 'overview' %}active{% endif %}" href="{% url 'dashboard:assistant' %}">Beranda</a>
                 </li>
                 <li class="nav-item">
                   <a class="csui-nav-link {% if NAV_SECTION == 'classes' %}active{% endif %}" href="{% url 'grades:assistant_classes' %}">Kelas &amp; Kuis</a>
@@ -77,7 +77,7 @@
                 </li>
               {% else %}
                 <li class="nav-item">
-                  <a class="csui-nav-link {% if NAV_SECTION == 'overview' %}active{% endif %}" href="{% url 'dashboard:student' %}">Ringkasan</a>
+                  <a class="csui-nav-link {% if NAV_SECTION == 'overview' %}active{% endif %}" href="{% url 'dashboard:student' %}">Beranda</a>
                 </li>
                 <li class="nav-item">
                   <a class="csui-nav-link {% if NAV_SECTION == 'grades' %}active{% endif %}" href="{% url 'grades:student_grades' %}">Rekap Nilai</a>
