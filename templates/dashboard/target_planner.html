@@ -73,12 +73,13 @@
               </div>
             </div>
 
-            <div class="mb-3 pt-2 border-top">
-              <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="mb-3 pt-3 border-top">
+              <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
                 <label for="{{ form.target_score.id_for_label }}" class="form-label mb-0">{{ form.target_score.label }}</label>
-                <span class="sr-tag sr-tag-blue sr-num" id="targetRangeLabel">
-                  {% if plan %}{{ plan.target_score|floatformat:1 }} · {{ plan.target_letter }}{% else %}85,0 · A{% endif %}
-                </span>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="csui-target-input">{{ form.target_score }}</div>
+                  <span class="sr-tag sr-tag-blue" id="targetRangeLabel" aria-live="polite">{% if plan %}{{ plan.target_letter }}{% else %}A{% endif %}</span>
+                </div>
               </div>
 
               <input
@@ -88,9 +89,12 @@
                 max="100"
                 step="0.5"
                 value="{% if plan %}{{ plan.target_score|stringformat:'0.1f' }}{% else %}85.0{% endif %}"
-                class="csui-range-slider mb-3"
+                class="csui-range-slider mb-1"
                 aria-label="Slider target nilai"
               >
+              <div class="d-flex justify-content-between small text-muted sr-num mb-3" aria-hidden="true">
+                <span>40</span><span>70</span><span>100</span>
+              </div>
 
               <div class="csui-preset-grid mb-3" role="group" aria-label="Preset huruf mutu UI">
                 <button type="button" class="csui-preset-btn {% if plan and plan.target_score == 85 %}active{% endif %}" data-target-preset="85">
@@ -111,7 +115,6 @@
                 </button>
               </div>
 
-              {{ form.target_score }}
               {% if form.target_score.errors %}<div class="text-danger small mt-1">{{ form.target_score.errors|join:", " }}</div>{% endif %}
             </div>
 
@@ -155,7 +158,7 @@
             </span>
           </div>
 
-          <div class="d-flex align-items-center gap-4 flex-wrap my-2">
+          <div class="csui-plan-hero-body">
             <div class="sr-ring-box">
               <svg class="sr-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
                 <circle class="sr-ring-track" cx="60" cy="60" r="50"></circle>
@@ -176,7 +179,7 @@
               </div>
             </div>
 
-            <div class="flex-grow-1 min-w-0">
+            <div class="csui-plan-hero-stats">
               <div class="row g-3 mb-2">
                 <div class="col-6">
                   <div class="small text-muted">Rata-Rata Saat Ini</div>
@@ -306,7 +309,7 @@
                   {% for g in plan.grades %}
                     <tr>
                       <td class="fw-medium">{{ g.assessment.title }}</td>
-                      <td><span class="sr-tag {{ g.assessment.type_badge_class }}">{{ g.assessment.get_assessment_type_display }}</span></td>
+                      <td><span class="sr-tag {{ g.assessment.type_badge_class }}">{{ g.assessment.short_type_label }}</span></td>
                       <td class="text-end sr-num text-muted">{{ g.assessment.weight|floatformat:0 }}%</td>
                       <td class="text-end sr-num"><span class="sr-score {{ g.score_badge_class }}">{{ g.score|floatformat:2 }}</span></td>
                       <td class="text-center fw-bold" style="color: var(--csui-blue);">{{ g.letter_grade }}</td>

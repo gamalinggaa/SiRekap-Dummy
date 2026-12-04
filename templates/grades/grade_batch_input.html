@@ -14,7 +14,7 @@
     </div>
     <h1 class="sr-page-title">
       {{ assessment.title }}
-      <span class="sr-tag {{ assessment.type_badge_class }} ms-2 align-middle">{{ assessment.get_assessment_type_display }}</span>
+      <span class="sr-tag {{ assessment.type_badge_class }} ms-2 align-middle">{{ assessment.short_type_label }}</span>
     </h1>
     <p class="sr-page-subtitle">
       {{ course_class.full_label }} · {{ assessment.date|date:"d M Y" }} · Bobot {{ assessment.weight|floatformat:0 }}%

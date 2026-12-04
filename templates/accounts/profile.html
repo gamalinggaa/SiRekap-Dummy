@@ -71,7 +71,7 @@
                 {% if user.is_dual_role %}Kelas yang Diikuti (Mahasiswa){% else %}Kelas yang Diikuti{% endif %}
               </h3>
               {% if not user.is_admin_panel %}
-                <a href="{% url 'accounts:join_class' %}" class="small fw-semibold text-decoration-none" style="color: var(--csui-blue);">Kelola Kelas →</a>
+                <a href="{% url 'accounts:join_class' %}" class="small fw-semibold text-decoration-none" style="color: var(--csui-blue);">Kelola Kelas <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
               {% endif %}
             </div>
             {% if enrolled_classes %}

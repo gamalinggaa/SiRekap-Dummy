@@ -180,27 +180,20 @@
   <div class="col-md-4">
     <section class="csui-bento-card">
       <div class="sr-kpi-head">
-        <span class="sr-kpi-label">Skor Tertinggi &amp; Rentang</span>
+        <span class="sr-kpi-label">Skor Tertinggi</span>
         <span class="sr-kpi-icon sr-kpi-icon-amber" aria-hidden="true"><i class="bi bi-trophy"></i></span>
       </div>
       <div class="my-2">
-        <div class="d-flex align-items-baseline gap-2">
-          <span class="sr-kpi-num" style="color: var(--status-green-fg);">
-            {% if stats.highest_grade %}{{ stats.highest_grade.score|floatformat:1 }}{% else %}—{% endif %}
-          </span>
-          {% if stats.highest_grade %}
-            <span class="small text-muted text-truncate" title="{{ stats.highest_grade.assessment.title }}">{{ stats.highest_grade.assessment.title }}</span>
-          {% endif %}
+        <div class="sr-kpi-num" style="color: var(--status-green-fg);">
+          {% if stats.highest_grade %}{{ stats.highest_grade.score|floatformat:2 }}{% else %}—{% endif %}
         </div>
-        <div class="csui-bento-range">
-          <span class="text-muted">Nilai Terendah</span>
-          <span class="sr-num fw-semibold text-dark">
-            {% if stats.lowest_grade %}{{ stats.lowest_grade.score|floatformat:1 }} <span class="text-muted fw-normal">({{ stats.lowest_grade.assessment.title }})</span>{% else %}—{% endif %}
-          </span>
+        <div class="small text-muted text-truncate mt-1" title="{% if stats.highest_grade %}{{ stats.highest_grade.assessment.title }}{% endif %}">
+          {% if stats.highest_grade %}{{ stats.highest_grade.assessment.title }} · {{ stats.highest_grade.assessment.course_class.class_name }}{% else %}Belum ada komponen dinilai{% endif %}
         </div>
       </div>
-      <div class="sr-kpi-sub">
-        {% if stats.highest_grade %}{{ stats.highest_grade.assessment.course_class.class_name }}{% else %}Belum ada komponen dinilai{% endif %}
+      <div class="d-flex justify-content-between align-items-center sr-kpi-sub">
+        <span>Skor terendah</span>
+        <span class="sr-num fw-semibold text-dark">{% if stats.lowest_grade %}{{ stats.lowest_grade.score|floatformat:2 }}{% else %}—{% endif %}</span>
       </div>
     </section>
   </div>
@@ -213,7 +206,7 @@
       <div class="sr-panel-header">
         <div>
           <h2 class="sr-section-title">Tren Nilai terhadap Rata-Rata Kelas</h2>
-          <p class="sr-section-sub">Perkembangan skor Anda sepanjang semester dibandingkan rata-rata kelas.</p>
+          <p class="sr-section-sub">Skor Anda dibandingkan rata-rata kelas. Garis merah putus-putus menandai batas A (85).</p>
         </div>
         {% if grades %}
           <span class="sr-tag sr-tag-neutral sr-num">{{ grades|length }} Komponen</span>
@@ -313,7 +306,7 @@
               <td>
                 <div class="d-flex align-items-center gap-2 flex-wrap">
                   <span class="fw-semibold">{{ g.assessment.title }}</span>
-                  <span class="sr-tag {{ g.assessment.type_badge_class }}">{{ g.assessment.get_assessment_type_display }}</span>
+                  <span class="sr-tag {{ g.assessment.type_badge_class }}">{{ g.assessment.short_type_label }}</span>
                 </div>
               </td>
               <td>
@@ -340,5 +333,5 @@
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="{% static 'js/charts.js' %}?v=3"></script>
+<script src="{% static 'js/charts.js' %}?v=4"></script>
 {% endblock %}

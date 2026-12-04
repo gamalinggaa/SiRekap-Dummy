@@ -40,10 +40,27 @@
     return val.toFixed(2).replace(".", ",");
   }
 
-  // Subtle horizontal reference line at y = 85 ("Batas A") for score charts
+  // Short axis labels: "Kuis 4: List, Dict & File I/O" -> "Kuis 4"
+  function shortAxisLabel(label) {
+    const text = String(label || "");
+    const head = text.split(":")[0].trim();
+    return head.length > 16 ? head.slice(0, 15).trim() + "…" : head;
+  }
+
+  // Zoom the y-axis toward the data so small differences stay visible
+  function niceMin(values) {
+    const nums = (values || []).filter(function (v) {
+      return typeof v === "number" && !Number.isNaN(v);
+    });
+    if (!nums.length) return 0;
+    const lowest = Math.min.apply(null, nums);
+    return Math.max(0, Math.min(60, Math.floor((lowest - 10) / 10) * 10));
+  }
+
+  // Quiet dashed reference line at y = 85 ("Batas A"); explained in panel subtitle
   const threshold85Plugin = {
     id: "csuiThreshold85",
-    afterDatasetsDraw: function (chart) {
+    beforeDatasetsDraw: function (chart) {
       const yScale = chart.scales && chart.scales.y;
       const area = chart.chartArea;
       if (!yScale || !area) return;
@@ -53,19 +70,12 @@
       const ctx = chart.ctx;
       ctx.save();
       ctx.beginPath();
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = "rgba(214, 27, 35, 0.42)";
-      ctx.lineWidth = 1.25;
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = "rgba(214, 27, 35, 0.55)";
+      ctx.lineWidth = 1.3;
       ctx.moveTo(area.left, yPos);
       ctx.lineTo(area.right, yPos);
       ctx.stroke();
-
-      ctx.setLineDash([]);
-      ctx.font = "600 10.5px " + FONT_FAMILY;
-      ctx.fillStyle = "rgba(185, 28, 28, 0.85)";
-      ctx.textAlign = "right";
-      ctx.textBaseline = "bottom";
-      ctx.fillText("Batas A (85)", area.right - 4, yPos - 4);
       ctx.restore();
     },
   };
@@ -146,16 +156,22 @@
           interaction: { mode: "index", intersect: false },
           scales: {
             y: {
-              min: 0,
+              min: niceMin(payload.trend.studentScores.concat(payload.trend.classAverages)),
               max: 100,
-              ticks: { stepSize: 20 },
+              ticks: { stepSize: 10 },
               border: { display: false },
               grid: { color: GRID_COLOR },
             },
             x: {
               border: { display: false },
               grid: { display: false },
-              ticks: { maxRotation: 0, autoSkipPadding: 14 },
+              ticks: {
+                maxRotation: 0,
+                autoSkipPadding: 18,
+                callback: function (value) {
+                  return shortAxisLabel(this.getLabelForValue(value));
+                },
+              },
             },
           },
           plugins: {
@@ -166,6 +182,12 @@
             },
             tooltip: {
               callbacks: {
+                title: function (items) {
+                  if (!items.length) return "";
+                  const idx = items[0].dataIndex;
+                  const cls = (payload.trend.classNames || [])[idx];
+                  return items[0].label + (cls ? " · " + cls : "");
+                },
                 label: function (context) {
                   return " " + context.dataset.label + ": " + fmtIdScore(context.parsed.y);
                 },
@@ -195,9 +217,9 @@
               data: payload.assessments.averages,
               backgroundColor: "#163269",
               hoverBackgroundColor: "#274c94",
-              borderRadius: 8,
+              borderRadius: 6,
               borderSkipped: false,
-              maxBarThickness: 40,
+              maxBarThickness: 34,
             },
           ],
         },
@@ -215,13 +237,25 @@
             x: {
               border: { display: false },
               grid: { display: false },
-              ticks: { maxRotation: 0, autoSkipPadding: 14 },
+              ticks: {
+                maxRotation: 0,
+                autoSkipPadding: 18,
+                callback: function (value) {
+                  return shortAxisLabel(this.getLabelForValue(value));
+                },
+              },
             },
           },
           plugins: {
             legend: { display: false },
             tooltip: {
               callbacks: {
+                title: function (items) {
+                  if (!items.length) return "";
+                  const idx = items[0].dataIndex;
+                  const cls = (payload.assessments.classNames || [])[idx];
+                  return items[0].label + (cls ? " · " + cls : "");
+                },
                 label: function (context) {
                   const count = gradedCounts[context.dataIndex];
                   const suffix = typeof count === "number" ? " (" + count + " mahasiswa)" : "";

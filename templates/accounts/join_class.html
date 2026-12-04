@@ -96,12 +96,12 @@
               <td class="text-end text-nowrap">
                 {% if row.relation == 'assistant' %}
                   <a href="{% url 'grades:class_detail' row.course_class.id %}" class="sr-tag sr-tag-blue text-decoration-none">
-                    Anda Pengampu →
+                    Anda Pengampu
                   </a>
                 {% elif row.relation == 'student' %}
                   <div class="d-inline-flex align-items-center gap-2">
                     <a href="{% url 'grades:student_grades' %}?course_class={{ row.course_class.id }}" class="sr-tag sr-tag-green text-decoration-none">
-                      Sudah Terdaftar →
+                      Sudah Terdaftar
                     </a>
                     <form
                       method="post"

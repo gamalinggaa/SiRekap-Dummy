@@ -329,7 +329,7 @@
 
         updateSliderFill(clampedTarget);
         if (targetLiveVal) {
-          targetLiveVal.textContent = fmtComma(clampedTarget, 1) + " · " + targetLetter;
+          targetLiveVal.textContent = targetLetter;
         }
 
         // Sync active preset pills & milestone card selection

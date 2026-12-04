@@ -177,6 +177,17 @@ class Assessment(models.Model):
         }
         return mapping.get(self.assessment_type, "sr-tag-neutral")
 
+    @property
+    def short_type_label(self) -> str:
+        """Compact label for tags in tables (Kuis, UTS, UAS, Tugas)."""
+        mapping = {
+            self.AssessmentType.KUIS: "Kuis",
+            self.AssessmentType.UTS: "UTS",
+            self.AssessmentType.UAS: "UAS",
+            self.AssessmentType.TUGAS: "Tugas",
+        }
+        return mapping.get(self.assessment_type, self.get_assessment_type_display())
+
     def __str__(self) -> str:
         return f"{self.title} [{self.course_class.class_name}]"
 

@@ -110,7 +110,7 @@
                 <div class="fw-medium">{{ a.title }}</div>
                 {% if a.description %}<div class="small text-muted">{{ a.description|truncatechars:60 }}</div>{% endif %}
               </td>
-              <td><span class="sr-tag {{ a.type_badge_class }}">{{ a.get_assessment_type_display }}</span></td>
+              <td><span class="sr-tag {{ a.type_badge_class }}">{{ a.short_type_label }}</span></td>
               <td class="sr-num text-muted">{{ a.date|date:"d M Y" }}</td>
               <td class="text-end sr-num text-muted">{{ a.weight|floatformat:0 }}%</td>
               <td class="text-end sr-num">{{ a.graded_count }} / {{ total_students }}</td>

@@ -132,8 +132,8 @@
                   <div class="small text-muted">{{ g.assessment.description|truncatechars:65 }}</div>
                 {% endif %}
               </td>
-              <td><span class="sr-tag {{ g.assessment.type_badge_class }}">{{ g.assessment.get_assessment_type_display }}</span></td>
-              <td class="sr-num text-muted">{{ g.assessment.date|date:"d M Y" }}</td>
+              <td><span class="sr-tag {{ g.assessment.type_badge_class }}">{{ g.assessment.short_type_label }}</span></td>
+              <td class="sr-num text-muted text-nowrap">{{ g.assessment.date|date:"d M Y" }}</td>
               <td class="text-end sr-num text-muted">{{ g.assessment.weight|floatformat:0 }}%</td>
               <td class="text-end sr-num"><span class="sr-score {{ g.score_badge_class }}">{{ g.score|floatformat:2 }}</span></td>
               <td class="text-center fw-semibold">{{ g.letter_grade }}</td>

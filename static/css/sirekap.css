@@ -1086,6 +1086,10 @@ h4,
   background-color: var(--bg-subtle);
 }
 
+.table-ledger .sr-tag {
+  white-space: nowrap;
+}
+
 .sr-tag {
   display: inline-flex;
   align-items: center;
@@ -1180,6 +1184,19 @@ h4,
   align-items: center;
   justify-content: center;
   padding: 2rem 1rem;
+  position: relative;
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(900px 420px at 50% -8%, rgba(22, 50, 105, 0.11) 0%, rgba(22, 50, 105, 0) 70%),
+    radial-gradient(rgba(22, 50, 105, 0.07) 1px, transparent 1px);
+  background-size: auto, 22px 22px;
+}
+
+.sr-auth-foot {
+  margin-top: 1.4rem;
+  font-size: 0.76rem;
+  color: var(--ink-faint);
+  text-align: center;
 }
 
 .sr-auth-card {
@@ -1188,7 +1205,7 @@ h4,
   background-color: #ffffff;
   border: 1px solid var(--line-hairline);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 1px 2px rgba(17, 27, 46, 0.04), 0 24px 48px -28px rgba(22, 50, 105, 0.32);
   overflow: hidden;
 }
 
@@ -1293,12 +1310,21 @@ h4,
 }
 
 .csui-footer-inner {
-  max-width: 1180px;
+  max-width: 1140px;
   margin: 0 auto;
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+/* Inline code chips use brand blue instead of Bootstrap pink */
+code {
+  color: var(--csui-blue);
+  background-color: var(--csui-blue-soft);
+  padding: 0.08rem 0.36rem;
+  border-radius: 5px;
+  font-size: 0.84em;
 }
 
 @keyframes srEnter {
@@ -1366,12 +1392,12 @@ h4,
 
 .csui-hero-glow {
   position: absolute;
-  top: -90px;
-  right: -60px;
-  width: 320px;
-  height: 320px;
+  top: -140px;
+  right: -120px;
+  width: 420px;
+  height: 420px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(245, 183, 0, 0.16) 0%, rgba(39, 76, 148, 0.08) 48%, rgba(22, 50, 105, 0) 72%);
+  background: radial-gradient(circle, rgba(74, 116, 196, 0.32) 0%, rgba(39, 76, 148, 0.12) 45%, rgba(22, 50, 105, 0) 70%);
   pointer-events: none;
 }
 
@@ -1716,6 +1742,37 @@ h4,
 .csui-panel-footer-link:hover {
   background-color: var(--bg-hover);
   color: var(--csui-blue-hover);
+}
+
+/* Target Planner: Result hero layout (ring + stats side by side, wraps gracefully) */
+.csui-plan-hero-body {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin: 0.5rem 0;
+}
+
+.csui-plan-hero-stats {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+@media (max-width: 575.98px) {
+  .csui-plan-hero-body {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.csui-target-input {
+  width: 92px;
+}
+
+.csui-target-input .form-control {
+  padding: 0.3rem 0.55rem;
+  font-size: 0.85rem;
+  text-align: center;
+  border-radius: 8px;
 }
 
 /* Target Planner: Segmented Mode Control */

@@ -161,9 +161,8 @@ def compute_student_dashboard_data(
         course_chart_labels.append(c.class_name)
         course_chart_values.append(c_avg)
 
-    trend_labels = [
-        f"{g.assessment.title} ({g.assessment.course_class.class_name})" for g in grades
-    ]
+    trend_labels = [g.assessment.title for g in grades]
+    trend_class_names = [g.assessment.course_class.class_name for g in grades]
     trend_scores = scores
 
     # Class average comparison for each assessment the student took
@@ -189,6 +188,7 @@ def compute_student_dashboard_data(
     chart_payload = {
         "trend": {
             "labels": trend_labels,
+            "classNames": trend_class_names,
             "studentScores": trend_scores,
             "classAverages": trend_class_avgs,
         },
@@ -310,7 +310,8 @@ def compute_assistant_dashboard_data(
 
     chart_payload = {
         "assessments": {
-            "labels": [f"{a.title} ({a.course_class.class_name})" for a in assessments],
+            "labels": [a.title for a in assessments],
+            "classNames": [a.course_class.class_name for a in assessments],
             "averages": [round(float(a.avg_score), 2) if a.avg_score is not None else 0.0 for a in assessments],
             "gradedCounts": [a.graded_count for a in assessments],
         },
