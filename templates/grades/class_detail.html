@@ -11,9 +11,15 @@
       <span>{{ course_class.class_name }}</span>
     </div>
     <h1 class="sr-page-title">{{ course_class.class_name }} — {{ course_class.name }}</h1>
-    <p class="sr-page-subtitle">
-      <span class="sr-mono" translate="no">{{ course_class.code }}</span> · {{ course_class.semester }} · {{ course_class.lecturer|default:"—" }}
-    </p>
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+      <span class="sr-page-subtitle m-0">
+        <span class="sr-mono" translate="no">{{ course_class.code }}</span> · {{ course_class.semester }} · {{ course_class.lecturer|default:"—" }}
+      </span>
+      <button type="button" class="csui-code-chip" data-copy-code="{{ course_class.join_code }}" title="Salin kode gabung mahasiswa">
+        <span>Kode Kelas: {{ course_class.join_code }}</span>
+        <i class="bi bi-copy" aria-hidden="true"></i>
+      </button>
+    </div>
   </div>
   <div class="d-flex flex-wrap gap-2">
     <a href="{% url 'dashboard:download_import_template' course_class.id %}" class="btn btn-sr-secondary btn-sm">

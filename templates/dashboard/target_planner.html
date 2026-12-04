@@ -6,14 +6,14 @@
 <div class="sr-page-header">
   <div>
     <h1 class="sr-page-title">Perencanaan &amp; target nilai</h1>
-    <p class="sr-page-subtitle">Geser target skor atau pilih huruf mutu UI untuk menghitung nilai minimal pada komponen berikutnya.</p>
+    <p class="sr-page-subtitle">Geser target skor atau pilih acuan huruf mutu UI untuk menghitung nilai minimal pada komponen berikutnya.</p>
   </div>
 </div>
 
 {% if not has_classes %}
   <div class="sr-panel">
     <div class="sr-panel-body py-5 text-center text-muted small">
-      Anda belum terdaftar pada kelas mata kuliah mana pun sehingga simulasi target nilai belum tersedia.
+      Anda belum terdaftar pada kelas mata kuliah mana pun. Gabung kelas menggunakan kode kelas di Dashboard terlebih dahulu.
     </div>
   </div>
 {% else %}
@@ -33,13 +33,13 @@
             <div class="mb-3">
               <div class="d-flex justify-content-between align-items-center mb-1">
                 <label for="{{ form.target_score.id_for_label }}" class="form-label mb-0">{{ form.target_score.label }}</label>
-                <span class="sr-mono fw-semibold" id="targetRangeLabel">85.0</span>
+                <span class="sr-mono fw-semibold" style="color: var(--csui-blue);" id="targetRangeLabel">85.0</span>
               </div>
               <input id="targetScoreRange" type="range" min="40" max="100" step="0.5" value="85" class="form-range mb-2" aria-label="Slider target nilai">
               {{ form.target_score }}
               {% if form.target_score.errors %}<div class="text-danger small mt-1">{{ form.target_score.errors|join:", " }}</div>{% endif %}
               <div class="d-flex flex-wrap gap-1 mt-2">
-                <button type="button" class="btn btn-sr-secondary btn-sm" data-target-preset="85">Target A (85)</button>
+                <button type="button" class="btn btn-sr-secondary btn-sm" data-target-preset="85">A (85)</button>
                 <button type="button" class="btn btn-sr-secondary btn-sm" data-target-preset="80">A- (80)</button>
                 <button type="button" class="btn btn-sr-secondary btn-sm" data-target-preset="75">B+ (75)</button>
                 <button type="button" class="btn btn-sr-secondary btn-sm" data-target-preset="70">B (70)</button>
@@ -60,7 +60,7 @@
               {{ form.component_scope }}
             </div>
 
-            <button type="submit" class="btn btn-sr-makara w-100 btn-lg">Hitung target nilai</button>
+            <button type="submit" class="btn btn-sr-primary w-100 btn-lg">Hitung target nilai</button>
           </form>
         </div>
       </section>
@@ -68,12 +68,12 @@
 
     <div class="col-lg-7">
       {% if plan %}
-        <!-- Obsidian Target Outcome Tile with Animated SVG Ring -->
-        <section class="sr-bento-obsidian mb-4">
+        <!-- Light CS UI Target Result Highlight Card -->
+        <section class="csui-highlight-card mb-4">
           <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
             <div>
-              <div class="small" style="color: #94a3b8;">{{ plan.course_class.full_label }}</div>
-              <h2 class="h5 fw-bold text-white mb-0">Skor minimal untuk target {{ plan.target_score|floatformat:2 }}</h2>
+              <div class="small text-muted">{{ plan.course_class.full_label }}</div>
+              <h2 class="h5 fw-bold mb-0">Nilai minimal untuk target {{ plan.target_score|floatformat:2 }}</h2>
             </div>
             <span class="sr-tag {{ plan.badge_class }}">
               {% if plan.status == 'already_achieved' %}Sudah tercapai
@@ -105,21 +105,20 @@
             <div class="flex-grow-1 min-w-0">
               <div class="row g-3 mb-2">
                 <div class="col-6">
-                  <div class="small" style="color: #94a3b8;">Rata-rata saat ini</div>
-                  <div class="sr-display fw-bold text-white sr-num" style="font-size: 1.5rem;">{{ plan.current_avg|floatformat:2 }}</div>
+                  <div class="small text-muted">Rata-rata saat ini</div>
+                  <div class="sr-display fw-bold sr-num" style="font-size: 1.45rem;">{{ plan.current_avg|floatformat:2 }}</div>
                 </div>
                 <div class="col-6">
-                  <div class="small" style="color: #94a3b8;">Target diinginkan</div>
-                  <div class="sr-display fw-bold sr-num" style="font-size: 1.5rem; color: var(--makara);">{{ plan.target_score|floatformat:2 }}</div>
+                  <div class="small text-muted">Target diinginkan</div>
+                  <div class="sr-display fw-bold sr-num" style="font-size: 1.45rem; color: var(--csui-blue);">{{ plan.target_score|floatformat:2 }}</div>
                 </div>
               </div>
-              <p class="small mb-1 text-white">{{ plan.guidance }}</p>
-              <p class="small mb-0" style="color: #94a3b8;">{{ plan.formula_note }}</p>
+              <p class="small fw-medium mb-1">{{ plan.guidance }}</p>
+              <p class="small text-muted mb-0">{{ plan.formula_note }}</p>
             </div>
           </div>
         </section>
 
-        <!-- UI Letter Grade Milestones -->
         <section class="sr-panel mb-4">
           <div class="sr-panel-header">
             <h2 class="sr-section-title">Acuan huruf mutu Universitas Indonesia</h2>
@@ -143,7 +142,7 @@
                       {% if m.possible %}
                         {{ m.required|floatformat:2 }}
                       {% else %}
-                        <span style="color: var(--crimson);">&gt; 100 ({{ m.raw_required|floatformat:1 }})</span>
+                        <span style="color: var(--status-red-fg);">&gt; 100 ({{ m.raw_required|floatformat:1 }})</span>
                       {% endif %}
                     </td>
                     <td>

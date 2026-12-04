@@ -1,12 +1,12 @@
 /**
- * SiRekap Chart.js Visualizations — Teal & Makara Paper Palette (CSP-safe).
+ * SiRekap Chart.js Visualizations — Official Fasilkom UI Blue (#163269) Palette.
  */
 (function () {
   "use strict";
 
   const FONT_FAMILY = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-  const GRID_COLOR = "rgba(17, 20, 27, 0.06)";
-  const TICK_COLOR = "#5b6474";
+  const GRID_COLOR = "#eef2f8";
+  const TICK_COLOR = "#53607a";
 
   function readJsonScript(elementId) {
     const el = document.getElementById(elementId);
@@ -23,11 +23,11 @@
     Chart.defaults.font.family = FONT_FAMILY;
     Chart.defaults.font.size = 12;
     Chart.defaults.color = TICK_COLOR;
-    Chart.defaults.plugins.tooltip.backgroundColor = "#11141b";
-    Chart.defaults.plugins.tooltip.titleColor = "#facc15";
-    Chart.defaults.plugins.tooltip.bodyColor = "#f8fafc";
-    Chart.defaults.plugins.tooltip.padding = 12;
-    Chart.defaults.plugins.tooltip.cornerRadius = 10;
+    Chart.defaults.plugins.tooltip.backgroundColor = "#163269";
+    Chart.defaults.plugins.tooltip.titleColor = "#ffffff";
+    Chart.defaults.plugins.tooltip.bodyColor = "#e2e8f0";
+    Chart.defaults.plugins.tooltip.padding = 10;
+    Chart.defaults.plugins.tooltip.cornerRadius = 8;
   }
 
   function renderStudentCharts() {
@@ -38,8 +38,8 @@
     if (trendCanvas && payload.trend && payload.trend.labels.length > 0) {
       const ctx = trendCanvas.getContext("2d");
       const gradient = ctx.createLinearGradient(0, 0, 0, 260);
-      gradient.addColorStop(0, "rgba(13, 148, 136, 0.22)");
-      gradient.addColorStop(1, "rgba(13, 148, 136, 0.0)");
+      gradient.addColorStop(0, "rgba(22, 50, 105, 0.16)");
+      gradient.addColorStop(1, "rgba(22, 50, 105, 0.0)");
 
       new Chart(trendCanvas, {
         type: "line",
@@ -49,16 +49,16 @@
             {
               label: "Nilai saya",
               data: payload.trend.studentScores,
-              borderColor: "#0d9488",
+              borderColor: "#163269",
               backgroundColor: gradient,
               pointBackgroundColor: "#ffffff",
-              pointBorderColor: "#0d9488",
-              pointBorderWidth: 2.5,
-              pointRadius: 5,
-              pointHoverRadius: 7,
-              borderWidth: 2.75,
+              pointBorderColor: "#163269",
+              pointBorderWidth: 2.25,
+              pointRadius: 4.5,
+              pointHoverRadius: 6.5,
+              borderWidth: 2.5,
               fill: true,
-              tension: 0.3,
+              tension: 0.28,
             },
             {
               label: "Rata-rata kelas",
@@ -67,9 +67,9 @@
               borderDash: [5, 5],
               pointRadius: 3,
               pointBackgroundColor: "#94a3b8",
-              borderWidth: 2,
+              borderWidth: 1.8,
               fill: false,
-              tension: 0.28,
+              tension: 0.25,
             },
           ],
         },
@@ -100,45 +100,6 @@
         },
       });
     }
-
-    const courseCanvas = document.getElementById("studentCourseChart");
-    if (courseCanvas && payload.courses && payload.courses.labels.length > 0) {
-      new Chart(courseCanvas, {
-        type: "bar",
-        data: {
-          labels: payload.courses.labels,
-          datasets: [
-            {
-              label: "Rata-rata nilai",
-              data: payload.courses.averages,
-              backgroundColor: ["#11141b", "#0d9488", "#1d4ed8", "#d97706"],
-              borderRadius: 8,
-              maxBarThickness: 38,
-            },
-          ],
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            y: {
-              min: 0,
-              max: 100,
-              ticks: { stepSize: 25 },
-              border: { display: false },
-              grid: { color: GRID_COLOR },
-            },
-            x: {
-              border: { display: false },
-              grid: { display: false },
-            },
-          },
-          plugins: {
-            legend: { display: false },
-          },
-        },
-      });
-    }
   }
 
   function renderAssistantCharts() {
@@ -155,10 +116,10 @@
             {
               label: "Rata-rata kelas",
               data: payload.assessments.averages,
-              backgroundColor: "#11141b",
-              hoverBackgroundColor: "#0d9488",
-              borderRadius: 8,
-              maxBarThickness: 40,
+              backgroundColor: "#163269",
+              hoverBackgroundColor: "#274c94",
+              borderRadius: 7,
+              maxBarThickness: 38,
             },
           ],
         },
@@ -198,11 +159,11 @@
             {
               data: payload.distribution.counts,
               backgroundColor: [
-                "#dc2626",
-                "#d97706",
+                "#d61b23",
+                "#f59e0b",
                 "#64748b",
                 "#2563eb",
-                "#0d9488",
+                "#0f766e",
               ],
               borderWidth: 3,
               borderColor: "#ffffff",
@@ -212,7 +173,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: "68%",
+          cutout: "66%",
           plugins: {
             legend: {
               position: "bottom",

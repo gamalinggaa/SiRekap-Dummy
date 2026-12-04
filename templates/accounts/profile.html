@@ -1,18 +1,18 @@
 {% extends "base.html" %}
 
-{% block title %}Profil Pengguna — SiRekap{% endblock %}
+{% block title %}Profil & Gabung Kelas — SiRekap{% endblock %}
 
 {% block content %}
 <div class="sr-page-header">
   <div>
-    <h1 class="sr-page-title">Profil pengguna</h1>
-    <p class="sr-page-subtitle">Identitas akademik dan daftar kelas yang terkait dengan akun Anda.</p>
+    <h1 class="sr-page-title">Profil &amp; kelas saya</h1>
+    <p class="sr-page-subtitle">Kelola identitas akun Anda atau bergabung ke kelas mata kuliah menggunakan kode kelas.</p>
   </div>
 </div>
 
 <div class="row g-4">
   <div class="col-lg-5">
-    <div class="sr-panel h-100">
+    <section class="sr-panel mb-4">
       <div class="sr-panel-header">
         <div class="d-flex align-items-center gap-3">
           <span class="sr-avatar" style="width:42px;height:42px;font-size:0.95rem;" aria-hidden="true">
@@ -20,24 +20,21 @@
           </span>
           <div>
             <h2 class="sr-section-title">{{ user.display_name }}</h2>
-            <div class="small text-muted">{{ user.role_label }}{% if user.is_google_linked %} · Google terhubung{% endif %}</div>
+            <div class="small text-muted">{{ user.role_label }}</div>
           </div>
         </div>
       </div>
 
       <div class="sr-panel-body">
         <dl class="row small mb-4">
+          <dt class="col-5 text-muted fw-medium py-1">NPM / NIP</dt>
+          <dd class="col-7 sr-mono py-1 mb-0" translate="no">{{ user.npm|default:"—" }}</dd>
+
           <dt class="col-5 text-muted fw-medium py-1">Username</dt>
           <dd class="col-7 sr-mono py-1 mb-0" translate="no">{{ user.username }}</dd>
 
           <dt class="col-5 text-muted fw-medium py-1">Email</dt>
           <dd class="col-7 py-1 mb-0 text-truncate">{{ user.email|default:"—" }}</dd>
-
-          <dt class="col-5 text-muted fw-medium py-1">NPM / NIP</dt>
-          <dd class="col-7 sr-mono py-1 mb-0" translate="no">{{ user.npm|default:"—" }}</dd>
-
-          <dt class="col-5 text-muted fw-medium py-1">Fakultas</dt>
-          <dd class="col-7 py-1 mb-0">{{ user.fakultas|default:"—" }}</dd>
 
           <dt class="col-5 text-muted fw-medium py-1">Program Studi</dt>
           <dd class="col-7 py-1 mb-0">{{ user.program_studi|default:"—" }}</dd>
@@ -45,7 +42,7 @@
 
         <div class="border-top pt-3">
           <h3 class="sr-section-title mb-2">
-            {% if user.is_asisten_dosen %}Kelas tanggung jawab{% else %}Kelas diikuti{% endif %}
+            {% if user.is_asisten_dosen %}Kelas yang diampu{% else %}Kelas diikuti{% endif %}
           </h3>
           {% if related_classes %}
             <div class="d-flex flex-column gap-2">
@@ -66,15 +63,43 @@
           {% endif %}
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- Join Class Form -->
+    {% if not user.is_admin_panel %}
+      <section class="sr-panel">
+        <div class="sr-panel-header">
+          <div>
+            <h2 class="sr-section-title">
+              {% if user.is_asisten_dosen %}Gabung mengampu kelas{% else %}Gabung kelas baru{% endif %}
+            </h2>
+            <p class="sr-section-sub">
+              {% if user.is_asisten_dosen %}
+                Masukkan kode undangan asisten dari Admin atau Dosen pengampu.
+              {% else %}
+                Masukkan kode kelas yang dibagikan asisten dosen Anda.
+              {% endif %}
+            </p>
+          </div>
+        </div>
+        <div class="sr-panel-body">
+          <form method="post" action="{% url 'accounts:join_class' %}" class="d-flex gap-2">
+            {% csrf_token %}
+            <label for="{{ join_class_form.code.id_for_label }}" class="visually-hidden">Kode kelas</label>
+            {{ join_class_form.code }}
+            <button type="submit" class="btn btn-sr-primary text-nowrap">Gabung</button>
+          </form>
+        </div>
+      </section>
+    {% endif %}
   </div>
 
   <div class="col-lg-7">
-    <div class="sr-panel">
+    <section class="sr-panel">
       <div class="sr-panel-header">
         <div>
           <h2 class="sr-section-title">Perbarui profil</h2>
-          <p class="sr-section-sub">Peran dan NPM dikelola oleh administrator sistem.</p>
+          <p class="sr-section-sub">Peran akademik dan NPM dikelola oleh sistem untuk menjaga keabsahan data nilai.</p>
         </div>
       </div>
       <div class="sr-panel-body">
@@ -113,7 +138,7 @@
           </div>
         </form>
       </div>
-    </div>
+    </section>
   </div>
 </div>
 {% endblock %}

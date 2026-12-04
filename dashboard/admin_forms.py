@@ -183,6 +183,8 @@ class AdminCourseClassForm(forms.ModelForm):
             "class_name",
             "semester",
             "lecturer",
+            "join_code",
+            "assistant_invite_code",
             "description",
             "assistants",
             "students",
@@ -193,6 +195,8 @@ class AdminCourseClassForm(forms.ModelForm):
             "class_name": "Nama Kelas",
             "semester": "Semester",
             "lecturer": "Dosen Pengampu",
+            "join_code": "Kode Gabung Mahasiswa",
+            "assistant_invite_code": "Kode Undangan Asisten Dosen",
             "description": "Deskripsi Singkat",
         }
         widgets = {
@@ -210,6 +214,12 @@ class AdminCourseClassForm(forms.ModelForm):
             ),
             "lecturer": forms.TextInput(
                 attrs={"class": "form-control", "placeholder": "Contoh: Dr. Rahmat Hidayat, M.Kom.…"}
+            ),
+            "join_code": forms.TextInput(
+                attrs={"class": "form-control sr-mono", "placeholder": "Kosongkan untuk generate otomatis…", "spellcheck": "false"}
+            ),
+            "assistant_invite_code": forms.TextInput(
+                attrs={"class": "form-control sr-mono", "placeholder": "Kosongkan untuk generate otomatis…", "spellcheck": "false"}
             ),
             "description": forms.Textarea(
                 attrs={"class": "form-control", "rows": 3, "placeholder": "Ringkasan materi kelas (opsional)…"}

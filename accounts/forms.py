@@ -1,9 +1,12 @@
-"""Forms for login (username/email), registration, Google demo login, and safe profile edits."""
+"""Forms for Login (NPM/Username/Email), Role-Verified Registration, Join Class, and Profile."""
 
 from django import forms
 from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from django.core.validators import RegexValidator
+from django.db import transaction
+
+from grades.models import CourseClass
 
 from .models import User, npm_validator
 
@@ -14,15 +17,15 @@ username_validator = RegexValidator(
 
 
 class LoginForm(forms.Form):
-    """Clean login form supporting either username or email."""
+    """Login supporting NPM, Username, or Email + Password."""
 
     identifier = forms.CharField(
-        label="Username atau Email",
+        label="NPM, Username, atau Email",
         max_length=150,
         widget=forms.TextInput(
             attrs={
                 "class": "form-control",
-                "placeholder": "nama@ui.ac.id atau username…",
+                "placeholder": "Contoh: 2606887784 atau gamalinggaa…",
                 "autocomplete": "username",
                 "spellcheck": "false",
             }
@@ -55,11 +58,15 @@ class LoginForm(forms.Form):
                 matched = User.objects.filter(email__iexact=identifier).first()
                 if matched:
                     username_to_auth = matched.username
+            elif identifier.isdigit():
+                matched = User.objects.filter(npm=identifier).first()
+                if matched:
+                    username_to_auth = matched.username
 
             user = authenticate(self.request, username=username_to_auth, password=password)
             if user is None:
                 raise forms.ValidationError(
-                    "Username/email atau kata sandi tidak cocok. Periksa kembali lalu coba lagi."
+                    "NPM/username/email atau kata sandi tidak cocok. Periksa kembali lalu coba lagi."
                 )
             if not user.is_active:
                 raise forms.ValidationError(
@@ -74,14 +81,29 @@ class LoginForm(forms.Form):
 
 
 class RegisterForm(forms.Form):
-    """Self-registration form for Mahasiswa accounts (server strictly enforces Role.MAHASISWA)."""
+    """
+    Registration supporting two verified tracks:
+    - Mahasiswa: requires NPM, optional class join_code to auto-enroll.
+    - Asisten Dosen: requires a valid secret CourseClass.assistant_invite_code
+      managed by Admin so unauthorized students cannot self-register as assistants.
+    """
 
+    ACCOUNT_TYPE_CHOICES = [
+        (User.Role.MAHASISWA, "Mahasiswa"),
+        (User.Role.ASISTEN_DOSEN, "Asisten Dosen"),
+    ]
     PROGRAM_CHOICES = [
         ("Ilmu Komputer", "Ilmu Komputer"),
         ("Sistem Informasi", "Sistem Informasi"),
         ("Ilmu Komputer (KKI)", "Ilmu Komputer (KKI)"),
     ]
 
+    account_type = forms.ChoiceField(
+        label="Daftar Sebagai",
+        choices=ACCOUNT_TYPE_CHOICES,
+        initial=User.Role.MAHASISWA,
+        widget=forms.HiddenInput(),
+    )
     full_name = forms.CharField(
         label="Nama Lengkap",
         max_length=150,
@@ -90,6 +112,18 @@ class RegisterForm(forms.Form):
                 "class": "form-control",
                 "placeholder": "Contoh: Gama Lingga Mahardhika…",
                 "autocomplete": "name",
+            }
+        ),
+    )
+    npm = forms.CharField(
+        label="NPM / NIP",
+        max_length=20,
+        validators=[npm_validator],
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control sr-mono",
+                "placeholder": "Contoh: 2606887784…",
+                "inputmode": "numeric",
             }
         ),
     )
@@ -107,26 +141,13 @@ class RegisterForm(forms.Form):
         ),
     )
     email = forms.EmailField(
-        label="Email",
+        label="Email UI / Aktif",
         widget=forms.EmailInput(
             attrs={
                 "class": "form-control",
-                "placeholder": "nama@ui.ac.id atau gmail.com…",
+                "placeholder": "nama@ui.ac.id…",
                 "autocomplete": "email",
                 "spellcheck": "false",
-            }
-        ),
-    )
-    npm = forms.CharField(
-        label="NPM (Opsional)",
-        max_length=20,
-        required=False,
-        validators=[npm_validator],
-        widget=forms.TextInput(
-            attrs={
-                "class": "form-control",
-                "placeholder": "Contoh: 2606887784…",
-                "inputmode": "numeric",
             }
         ),
     )
@@ -134,6 +155,30 @@ class RegisterForm(forms.Form):
         label="Program Studi",
         choices=PROGRAM_CHOICES,
         widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    class_code = forms.CharField(
+        label="Kode Kelas (Opsional)",
+        max_length=32,
+        required=False,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control sr-mono",
+                "placeholder": "Contoh: DDP1A-2026 (bisa diisi nanti)…",
+                "spellcheck": "false",
+            }
+        ),
+    )
+    invite_code = forms.CharField(
+        label="Kode Verifikasi Asisten Dosen",
+        max_length=32,
+        required=False,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control sr-mono",
+                "placeholder": "Masukkan kode undangan dari Admin/Dosen…",
+                "spellcheck": "false",
+            }
+        ),
     )
     password1 = forms.CharField(
         label="Kata Sandi",
@@ -157,6 +202,11 @@ class RegisterForm(forms.Form):
         ),
     )
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.matched_student_class: CourseClass | None = None
+        self.matched_assistant_class: CourseClass | None = None
+
     def clean_username(self):
         val = self.cleaned_data["username"].strip().lower()
         if User.objects.filter(username__iexact=val).exists():
@@ -170,27 +220,66 @@ class RegisterForm(forms.Form):
         return val
 
     def clean_npm(self):
-        val = (self.cleaned_data.get("npm") or "").strip()
-        if not val:
-            return None
+        val = self.cleaned_data["npm"].strip()
         if User.objects.filter(npm=val).exists():
-            raise forms.ValidationError("NPM ini sudah terdaftar pada akun lain.")
+            raise forms.ValidationError("NPM/NIP ini sudah terdaftar pada akun lain.")
         return val
 
     def clean(self):
         cleaned = super().clean()
+        account_type = cleaned.get("account_type") or User.Role.MAHASISWA
         pw1 = cleaned.get("password1")
         pw2 = cleaned.get("password2")
+
         if pw1 and pw2 and pw1 != pw2:
             self.add_error("password2", "Konfirmasi kata sandi tidak sama.")
         elif pw1:
             validate_password(pw1)
+
+        if account_type == User.Role.ASISTEN_DOSEN:
+            code = (cleaned.get("invite_code") or "").strip().upper()
+            if not code:
+                self.add_error(
+                    "invite_code",
+                    "Kode verifikasi asisten dosen wajib diisi agar peran dapat diverifikasi.",
+                )
+            else:
+                cls = CourseClass.objects.filter(assistant_invite_code__iexact=code).first()
+                if cls is None:
+                    self.add_error(
+                        "invite_code",
+                        "Kode verifikasi asisten tidak valid. Minta kode resmi dari Admin atau Dosen pengampu.",
+                    )
+                else:
+                    self.matched_assistant_class = cls
+        else:
+            join_code = (cleaned.get("class_code") or "").strip().upper()
+            if join_code:
+                cls = CourseClass.objects.filter(join_code__iexact=join_code).first()
+                if cls is None:
+                    self.add_error(
+                        "class_code",
+                        "Kode kelas tidak ditemukan. Periksa kembali atau kosongkan untuk gabung nanti.",
+                    )
+                else:
+                    self.matched_student_class = cls
+
         return cleaned
 
+    @transaction.atomic
     def save(self) -> User:
+        account_type = self.cleaned_data["account_type"]
+        # Security invariant: Asisten Dosen role is ONLY granted if matched_assistant_class is verified
+        assigned_role = (
+            User.Role.ASISTEN_DOSEN
+            if (account_type == User.Role.ASISTEN_DOSEN and self.matched_assistant_class is not None)
+            else User.Role.MAHASISWA
+        )
+
         parts = self.cleaned_data["full_name"].strip().split()
         first_name = parts[0]
         last_name = " ".join(parts[1:]) if len(parts) > 1 else ""
+
         user = User(
             username=self.cleaned_data["username"],
             email=self.cleaned_data["email"],
@@ -199,53 +288,31 @@ class RegisterForm(forms.Form):
             npm=self.cleaned_data["npm"],
             program_studi=self.cleaned_data["program_studi"],
             fakultas="Fakultas Ilmu Komputer",
-            role=User.Role.MAHASISWA,
+            role=assigned_role,
             is_staff=False,
             is_superuser=False,
         )
         user.set_password(self.cleaned_data["password1"])
         user.save()
+
+        if assigned_role == User.Role.ASISTEN_DOSEN and self.matched_assistant_class is not None:
+            self.matched_assistant_class.assistants.add(user)
+        elif assigned_role == User.Role.MAHASISWA and self.matched_student_class is not None:
+            self.matched_student_class.students.add(user)
+
         return user
 
 
-class GoogleDemoLoginForm(forms.Form):
-    """Local Google Sign-In demo form (active only when Google OAuth keys are unset)."""
+class JoinClassForm(forms.Form):
+    """Join a class by entering its student join_code or assistant_invite_code."""
 
-    email = forms.EmailField(
-        label="Email Akun Google",
-        widget=forms.EmailInput(
-            attrs={
-                "class": "form-control",
-                "placeholder": "nama@gmail.com atau nama@ui.ac.id…",
-                "autocomplete": "email",
-                "spellcheck": "false",
-            }
-        ),
-    )
-    full_name = forms.CharField(
-        label="Nama Lengkap (untuk akun baru)",
-        max_length=150,
-        required=False,
+    code = forms.CharField(
+        label="Kode Kelas",
+        max_length=32,
         widget=forms.TextInput(
             attrs={
-                "class": "form-control",
-                "placeholder": "Opsional jika email sudah terdaftar…",
-            }
-        ),
-    )
-
-
-class MockSSOLoginForm(forms.Form):
-    """Retained for optional SSO UI compatibility."""
-
-    sso_username = forms.CharField(
-        label="Username SSO UI",
-        max_length=150,
-        widget=forms.TextInput(
-            attrs={
-                "class": "form-control",
-                "placeholder": "Contoh: gama.lingga…",
-                "autocomplete": "username",
+                "class": "form-control sr-mono",
+                "placeholder": "Contoh: DDP1A-2026…",
                 "spellcheck": "false",
             }
         ),
@@ -255,8 +322,7 @@ class MockSSOLoginForm(forms.Form):
 class ProfileUpdateForm(forms.ModelForm):
     """
     User profile edit form with strict field allowlist.
-    Role, NPM, SSO/Google ID, and staff flags are immutable here to prevent
-    mass-assignment privilege escalation.
+    Role, NPM, and staff flags are immutable here to prevent mass-assignment escalation.
     """
 
     class Meta:

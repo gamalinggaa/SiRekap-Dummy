@@ -121,7 +121,7 @@ class Command(BaseCommand):
             bio="Mahasiswa DDP1 B.",
         )
 
-        # 4. Course Classes
+        # 4. Course Classes (with readable join_code & assistant_invite_code)
         ddp1_a, _ = CourseClass.objects.get_or_create(
             code="CSGE601020",
             class_name="DDP1 A",
@@ -129,9 +129,15 @@ class Command(BaseCommand):
             defaults={
                 "name": "Dasar-Dasar Pemrograman 1",
                 "lecturer": "Dr. Rahmat Hidayat, M.Kom.",
+                "join_code": "DDP1A-2026",
+                "assistant_invite_code": "ASDOS-DDP1A-2026",
                 "description": "Pengenalan pemrograman Python, struktur kontrol, fungsi, koleksi data, dan OOP dasar.",
             },
         )
+        if ddp1_a.join_code != "DDP1A-2026" or ddp1_a.assistant_invite_code != "ASDOS-DDP1A-2026":
+            ddp1_a.join_code = "DDP1A-2026"
+            ddp1_a.assistant_invite_code = "ASDOS-DDP1A-2026"
+            ddp1_a.save(update_fields=["join_code", "assistant_invite_code"])
         ddp1_a.assistants.set([asdos_a])
         ddp1_a.students.set([gama, rafi, rheisya, budi])
 
@@ -142,9 +148,15 @@ class Command(BaseCommand):
             defaults={
                 "name": "Dasar-Dasar Pemrograman 1",
                 "lecturer": "Ir. Hendra Wijaya, M.Sc.",
+                "join_code": "DDP1B-2026",
+                "assistant_invite_code": "ASDOS-DDP1B-2026",
                 "description": "Kelas paralel DDP1 B untuk demonstrasi pembatasan hak akses antar asisten dosen.",
             },
         )
+        if ddp1_b.join_code != "DDP1B-2026" or ddp1_b.assistant_invite_code != "ASDOS-DDP1B-2026":
+            ddp1_b.join_code = "DDP1B-2026"
+            ddp1_b.assistant_invite_code = "ASDOS-DDP1B-2026"
+            ddp1_b.save(update_fields=["join_code", "assistant_invite_code"])
         ddp1_b.assistants.set([asdos_b])
         ddp1_b.students.set([citra])
 
@@ -155,9 +167,15 @@ class Command(BaseCommand):
             defaults={
                 "name": "Pengantar Sistem Digital",
                 "lecturer": "Dr. Siti Aminah, M.T.",
+                "join_code": "PSDA-2026",
+                "assistant_invite_code": "ASDOS-PSDA-2026",
                 "description": "Sistem bilangan, aljabar Boolean, rangkaian kombinasional, dan rangkaian sekuensial.",
             },
         )
+        if psd_a.join_code != "PSDA-2026" or psd_a.assistant_invite_code != "ASDOS-PSDA-2026":
+            psd_a.join_code = "PSDA-2026"
+            psd_a.assistant_invite_code = "ASDOS-PSDA-2026"
+            psd_a.save(update_fields=["join_code", "assistant_invite_code"])
         psd_a.assistants.set([asdos_a])
         psd_a.students.set([gama, rafi, rheisya])
 

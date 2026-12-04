@@ -51,6 +51,18 @@
             <label for="{{ form.lecturer.id_for_label }}" class="form-label">{{ form.lecturer.label }}</label>
             {{ form.lecturer }}
           </div>
+          <div class="row g-2 mb-3">
+            <div class="col-sm-6">
+              <label for="{{ form.join_code.id_for_label }}" class="form-label">{{ form.join_code.label }}</label>
+              {{ form.join_code }}
+              {% if form.join_code.errors %}<div class="text-danger small mt-1">{{ form.join_code.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="col-sm-6">
+              <label for="{{ form.assistant_invite_code.id_for_label }}" class="form-label">{{ form.assistant_invite_code.label }}</label>
+              {{ form.assistant_invite_code }}
+              {% if form.assistant_invite_code.errors %}<div class="text-danger small mt-1">{{ form.assistant_invite_code.errors|join:", " }}</div>{% endif %}
+            </div>
+          </div>
           <div class="mb-0">
             <label for="{{ form.description.id_for_label }}" class="form-label">{{ form.description.label }}</label>
             {{ form.description }}

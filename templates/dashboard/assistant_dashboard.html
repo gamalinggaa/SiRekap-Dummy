@@ -22,15 +22,15 @@
       </select>
     </form>
     <a href="{% url 'dashboard:import_grades_excel' %}" class="btn btn-sr-secondary btn-sm">Impor Excel</a>
-    <a href="{% url 'grades:assistant_classes' %}" class="btn btn-sr-makara btn-sm">Kelola kuis &amp; nilai</a>
+    <a href="{% url 'grades:assistant_classes' %}" class="btn btn-sr-primary btn-sm">Kelola kuis &amp; nilai</a>
   </div>
 </div>
 
-<!-- Row 1: Calm 2-Panel Top -->
+<!-- Row 1: Light CS UI Score Card + Divided Stat Group -->
 <div class="row g-4 mb-4">
   <div class="col-lg-5">
-    <section class="sr-bento-obsidian h-100 d-flex flex-column justify-content-between">
-      <div class="small" style="color: #94a3b8;">Rata-rata kelas diampu</div>
+    <section class="csui-highlight-card h-100 d-flex flex-column justify-content-between">
+      <div class="small fw-medium text-muted">Rata-rata kelas diampu</div>
       <div class="d-flex align-items-center gap-4 my-3">
         <div class="sr-ring-box">
           <svg class="sr-ring-svg" viewBox="0 0 120 120" aria-hidden="true">
@@ -50,13 +50,13 @@
         </div>
 
         <div class="min-w-0">
-          <div class="sr-display fw-bold text-white sr-num" style="font-size: 2.35rem; line-height: 1.05;">
+          <div class="sr-display fw-bold sr-num" style="font-size: 2.3rem; line-height: 1.05; color: var(--csui-blue);">
             {% if stats.avg_score is not None %}{{ stats.avg_score|floatformat:2 }}{% else %}—{% endif %}
           </div>
-          <div class="small mt-1" style="color: #94a3b8;">
-            Median <span class="text-white sr-num">{% if stats.median_score is not None %}{{ stats.median_score|floatformat:2 }}{% else %}—{% endif %}</span>
+          <div class="small text-muted mt-1">
+            Median <strong class="text-dark sr-num">{% if stats.median_score is not None %}{{ stats.median_score|floatformat:2 }}{% else %}—{% endif %}</strong>
           </div>
-          <div class="small mt-2" style="color: #5eead4;">
+          <div class="small mt-2 fw-medium" style="color: var(--status-green-fg);">
             Rentang {% if stats.min_score is not None %}{{ stats.min_score|floatformat:0 }}–{{ stats.max_score|floatformat:0 }}{% else %}—{% endif %} · {{ stats.total_grades }} entri
           </div>
         </div>
@@ -69,7 +69,7 @@
       <div class="sr-stat-col">
         <span class="sr-kpi-label">Kelas diampu</span>
         <div class="sr-kpi-num mt-2">{{ stats.total_classes }}</div>
-        <div class="sr-kpi-sub">Hak akses per kelas</div>
+        <div class="sr-kpi-sub">Tanggung jawab Anda</div>
       </div>
       <div class="sr-stat-col">
         <span class="sr-kpi-label">Mahasiswa</span>
@@ -134,8 +134,8 @@
         <thead>
           <tr>
             <th>Kelas</th>
+            <th>Kode Gabung Mahasiswa</th>
             <th class="text-end sr-num">Mahasiswa</th>
-            <th class="text-end sr-num">Komponen</th>
             <th class="text-end sr-num">Rata-rata</th>
             <th class="text-end">Aksi</th>
           </tr>
@@ -147,8 +147,13 @@
                 <div class="fw-semibold">{{ cls.class_name }} — {{ cls.name }}</div>
                 <div class="small text-muted"><span class="sr-mono" translate="no">{{ cls.code }}</span> · {{ cls.semester }}</div>
               </td>
+              <td>
+                <button type="button" class="csui-code-chip" data-copy-code="{{ cls.join_code }}" title="Salin kode gabung mahasiswa">
+                  <span>{{ cls.join_code }}</span>
+                  <i class="bi bi-copy" aria-hidden="true"></i>
+                </button>
+              </td>
               <td class="text-end sr-num">{{ cls.student_count }}</td>
-              <td class="text-end sr-num">{{ cls.assessment_count }}</td>
               <td class="text-end sr-num fw-semibold">
                 {% if cls.avg_score is not None %}{{ cls.avg_score|floatformat:2 }}{% else %}—{% endif %}
               </td>

@@ -21,13 +21,15 @@ Mahasiswa sering kali harus mengambil lembar kuis secara fisik di sekretariat ha
 ## Fitur yang Diimplementasikan
 
 ### Fitur Utama
-1. **Login, Registrasi Mandiri & Masuk dengan Google (Google OAuth 2.0)**
-   - Mahasiswa dapat mendaftar akun sendiri di `/accounts/register/` atau langsung masuk menggunakan **Google OAuth 2.0** (`/accounts/google/login/`). Jika kredensial Google Cloud belum diisi di `.env`, tombol Google otomatis memakai mode demo lokal agar langsung bisa diuji.
-   - Penentuan peran (`Mahasiswa` / `Asisten Dosen` / `Admin`) dikendalikan penuh di database server agar tidak dapat dimanipulasi dari klien.
+1. **Login (NPM / Username / Email) & Registrasi Terverifikasi Peran**
+   - Login langsung menggunakan **NPM, Username, atau Email + Kata Sandi** (100% mandiri tanpa ketergantungan SSO/Google OAuth eksternal).
+   - **Registrasi Mahasiswa** (`/accounts/register/`): Wajib mengisi NPM agar langsung terhubung dengan data nilai kelas, serta opsional memasukkan **Kode Kelas** (mis. `DDP1A-2026`) atau bergabung kapan saja lewat fitur **Gabung Kelas**.
+   - **Registrasi Asisten Dosen**: Dilindungi dengan **Kode Verifikasi Asisten** unik per kelas (mis. `ASDOS-DDP1A-2026`) yang dikelola di Panel Admin — mencegah mahasiswa mendaftar sendiri sebagai asisten dosen tanpa izin.
 2. **Dashboard Berbasis Peran & Panel Admin Terintegrasi**
-   - **Dashboard Mahasiswa**: Ringkasan performa dengan cincin skor SVG, rata-rata kuis vs ujian, grafik tren perkembangan nilai dibandingkan rata-rata kelas, progres per kelas, dan tabel nilai terbaru.
-   - **Dashboard Asisten Dosen**: Ringkasan kelas yang diampu, statistik rata-rata per kuis/ujian, distribusi rentang nilai mahasiswa, dan akses cepat pengelolaan kelas.
-   - **Panel Admin Terintegrasi (`/panel-admin/`)**: Kelola pengguna, ubah peran, buat/edit kelas, tugaskan asisten dosen & mahasiswa, serta pantau nilai global langsung di dalam aplikasi tanpa perlu membuka Django Admin.
+   - Desain terang & lapang bergaya situs resmi **Fasilkom UI (`cs.ui.ac.id`)** dengan **Top Navigation Bar** putih, logo resmi Fasilkom UI, serta palet **Biru (`#163269`) & Merah (`#D61B23`)**.
+   - **Dashboard Mahasiswa**: Cincin skor SVG, rata-rata kuis vs ujian, grafik tren terhadap rata-rata kelas, progres per kelas, gabung kelas cepat, dan nilai terbaru.
+   - **Dashboard Asisten Dosen**: Ringkasan rata-rata kelas, grafik per komponen & distribusi nilai, salin kode gabung mahasiswa 1 klik, serta pengelolaan kuis/UTS/UAS.
+   - **Panel Admin Terintegrasi (`/panel-admin/`)**: Kelola pengguna, ubah peran, buat/edit kelas beserta kode gabung & kode undangan asisten, serta pantau nilai lintas kelas tanpa perlu membuka Django Admin.
 3. **Pengelolaan & Input Nilai Kuis oleh Asisten Dosen**
    - Tambah, edit, dan hapus komponen penilaian per kelas.
    - Input nilai massal satu kuis untuk seluruh mahasiswa dalam satu halaman maupun edit satuan, disertai pencatatan **Riwayat Perubahan Nilai** (*audit trail*).

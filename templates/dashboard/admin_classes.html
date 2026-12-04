@@ -5,8 +5,8 @@
 {% block content %}
 <div class="sr-page-header">
   <div>
-    <h1 class="sr-page-title">Kelas &amp; peserta</h1>
-    <p class="sr-page-subtitle">Buat kelas mata kuliah, tugaskan asisten dosen pengampu, dan atur daftar mahasiswa terdaftar.</p>
+    <h1 class="sr-page-title">Kelas &amp; kode akses</h1>
+    <p class="sr-page-subtitle">Buat kelas, kelola kode gabung mahasiswa, kode verifikasi asisten dosen, dan daftar peserta.</p>
   </div>
   <a href="{% url 'dashboard:admin_class_create' %}" class="btn btn-sr-primary btn-sm">
     <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Buat kelas baru
@@ -34,10 +34,10 @@
       <thead>
         <tr>
           <th>Kelas</th>
+          <th>Kode Mahasiswa</th>
+          <th>Kode Asisten</th>
           <th>Asisten dosen</th>
-          <th class="text-end sr-num">Mahasiswa</th>
-          <th class="text-end sr-num">Komponen</th>
-          <th class="text-end sr-num">Rata-rata</th>
+          <th class="text-end sr-num">Mhs</th>
           <th class="text-end">Aksi</th>
         </tr>
       </thead>
@@ -47,8 +47,20 @@
             <td>
               <div class="fw-semibold">{{ cls.class_name }} — {{ cls.name }}</div>
               <div class="small text-muted">
-                <span class="sr-mono" translate="no">{{ cls.code }}</span> · {{ cls.semester }} · {{ cls.lecturer|default:"—" }}
+                <span class="sr-mono" translate="no">{{ cls.code }}</span> · {{ cls.semester }}
               </div>
+            </td>
+            <td>
+              <button type="button" class="csui-code-chip" data-copy-code="{{ cls.join_code }}" title="Salin kode gabung mahasiswa">
+                <span>{{ cls.join_code }}</span>
+                <i class="bi bi-copy" aria-hidden="true"></i>
+              </button>
+            </td>
+            <td>
+              <button type="button" class="csui-code-chip" style="background-color: var(--csui-red-soft); color: var(--csui-red); border-color: #fecaca;" data-copy-code="{{ cls.assistant_invite_code }}" title="Salin kode verifikasi asisten">
+                <span>{{ cls.assistant_invite_code }}</span>
+                <i class="bi bi-copy" aria-hidden="true"></i>
+              </button>
             </td>
             <td class="small">
               {% for asdos in cls.assistants.all %}
@@ -58,12 +70,8 @@
               {% endfor %}
             </td>
             <td class="text-end sr-num">{{ cls.student_count }}</td>
-            <td class="text-end sr-num">{{ cls.assessment_count }}</td>
-            <td class="text-end sr-num fw-semibold">
-              {% if cls.avg_score is not None %}{{ cls.avg_score|floatformat:2 }}{% else %}—{% endif %}
-            </td>
             <td class="text-end text-nowrap">
-              <a href="{% url 'dashboard:admin_class_edit' cls.id %}" class="btn btn-sr-secondary btn-sm">Edit &amp; peserta</a>
+              <a href="{% url 'dashboard:admin_class_edit' cls.id %}" class="btn btn-sr-secondary btn-sm">Edit</a>
               <a href="{% url 'dashboard:admin_export_class_excel' cls.id %}" class="btn btn-sr-secondary btn-sm" aria-label="Ekspor Excel {{ cls.class_name }}" title="Ekspor Rekap Excel">
                 <i class="bi bi-download" aria-hidden="true"></i>
               </a>

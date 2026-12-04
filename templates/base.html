@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#11141b">
+  <meta name="theme-color" content="#163269">
   <title>{% block title %}SiRekap — Fasilkom UI{% endblock %}</title>
   <link rel="icon" type="image/png" href="{% static 'img/fasilkom-favicon.png' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,75 +19,148 @@
   <a href="#main-content" class="sr-skip-link">Lewati ke konten utama</a>
 
   {% if user.is_authenticated %}
-    <!-- Mobile Top Bar -->
-    <header class="sr-mobile-bar d-lg-none">
-      <a href="{% url 'dashboard:home' %}" class="d-flex align-items-center text-decoration-none" aria-label="SiRekap Fasilkom UI">
-        <img src="{% static 'img/fasilkom-ui-white.png' %}" alt="Fasilkom UI" class="sr-fasilkom-logo-dark" style="height: 28px;">
-      </a>
-      <button
-        type="button"
-        class="btn btn-sr-makara btn-sm"
-        data-bs-toggle="offcanvas"
-        data-bs-target="#mobileSidebar"
-        aria-controls="mobileSidebar"
-        aria-label="Buka menu navigasi"
-      >
-        <i class="bi bi-list" aria-hidden="true"></i> Menu
-      </button>
-    </header>
+    {% with active_url=request.resolver_match.url_name %}
+    <header class="csui-navbar">
+      <div class="csui-ribbon" aria-hidden="true"></div>
+      <nav class="navbar navbar-expand-lg p-0" aria-label="Navigasi utama">
+        <div class="csui-navbar-inner container-fluid d-flex align-items-center justify-content-between">
+          <a href="{% url 'dashboard:home' %}" class="csui-brand-link" translate="no">
+            <img src="{% static 'img/fasilkom-ui-color.png' %}" alt="Fakultas Ilmu Komputer Universitas Indonesia" class="csui-logo-nav">
+            <span class="csui-brand-divider d-none d-sm-inline-block" aria-hidden="true"></span>
+            <span class="csui-app-title d-none d-sm-inline-block">SiRekap</span>
+          </a>
 
-    <!-- Mobile Offcanvas Drawer -->
-    <div class="offcanvas offcanvas-start d-lg-none text-white" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel" style="width: 268px; background-color: var(--obsidian);">
-      <div class="offcanvas-header border-bottom" style="border-color: var(--obsidian-border) !important;">
-        <div id="mobileSidebarLabel">
-          <img src="{% static 'img/fasilkom-ui-white.png' %}" alt="Fasilkom UI" class="sr-fasilkom-logo-dark" style="height: 30px;">
-        </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Tutup menu"></button>
-      </div>
-      <div class="offcanvas-body p-0 d-flex flex-column">
-        {% include "partials/sidebar_nav.html" %}
-      </div>
-    </div>
+          <button
+            class="navbar-toggler border-0 shadow-none"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#csuiMainNav"
+            aria-controls="csuiMainNav"
+            aria-expanded="false"
+            aria-label="Buka menu navigasi"
+          >
+            <i class="bi bi-list fs-3" style="color: var(--csui-blue);" aria-hidden="true"></i>
+          </button>
 
-    <div class="sr-app-shell">
-      <!-- Desktop Fixed Obsidian Sidebar -->
-      <aside class="sr-sidebar d-none d-lg-flex" aria-label="Navigasi utama">
-        <a href="{% url 'dashboard:home' %}" class="sr-sidebar-brand">
-          <img src="{% static 'img/fasilkom-ui-white.png' %}" alt="Fakultas Ilmu Komputer Universitas Indonesia" class="sr-fasilkom-logo-dark">
-          <div class="sr-brand-sub" translate="no">
-            <span class="sr-brand-dot" aria-hidden="true"></span>
-            <span>SiRekap · Gasal 2026/2027</span>
-          </div>
-        </a>
-        {% include "partials/sidebar_nav.html" %}
-      </aside>
+          <div class="collapse navbar-collapse py-3 py-lg-0" id="csuiMainNav">
+            <ul class="navbar-nav mx-lg-auto gap-1 mb-3 mb-lg-0">
+              {% if user.is_admin_panel %}
+                <li class="nav-item">
+                  <a class="csui-nav-link {% if active_url == 'admin_overview' %}active{% endif %}" href="{% url 'dashboard:admin_overview' %}">Ringkasan</a>
+                </li>
+                <li class="nav-item">
+                  <a class="csui-nav-link {% if active_url in 'admin_users,admin_user_create,admin_user_edit' %}active{% endif %}" href="{% url 'dashboard:admin_users' %}">Pengguna</a>
+                </li>
+                <li class="nav-item">
+                  <a class="csui-nav-link {% if active_url in 'admin_classes,admin_class_create,admin_class_edit' %}active{% endif %}" href="{% url 'dashboard:admin_classes' %}">Kelas</a>
+                </li>
+                <li class="nav-item">
+                  <a class="csui-nav-link {% if active_url == 'admin_grades' %}active{% endif %}" href="{% url 'dashboard:admin_grades' %}">Semua Nilai</a>
+                </li>
+                <li class="nav-item">
+                  <a class="csui-nav-link {% if active_url == 'grade_history' %}active{% endif %}" href="{% url 'grades:grade_history' %}">Log Audit</a>
+                </li>
+              {% elif user.is_asisten_dosen %}
+                <li class="nav-item">
+                  <a class="csui-nav-link {% if active_url == 'assistant' %}active{% endif %}" href="{% url 'dashboard:assistant' %}">Ringkasan</a>
+                </li>
+                <li class="nav-item">
+                  <a class="csui-nav-link {% if active_url in 'assistant_classes,class_detail,assessment_create,assessment_edit,assessment_delete,grade_batch_input' %}active{% endif %}" href="{% url 'grades:assistant_classes' %}">Kelas &amp; Kuis</a>
+                </li>
+                <li class="nav-item">
+                  <a class="csui-nav-link {% if active_url in 'grade_list,grade_edit' %}active{% endif %}" href="{% url 'grades:grade_list' %}">Daftar Nilai</a>
+                </li>
+                <li class="nav-item">
+                  <a class="csui-nav-link {% if active_url == 'import_grades_excel' %}active{% endif %}" href="{% url 'dashboard:import_grades_excel' %}">Impor Excel</a>
+                </li>
+                <li class="nav-item">
+                  <a class="csui-nav-link {% if active_url == 'grade_history' %}active{% endif %}" href="{% url 'grades:grade_history' %}">Riwayat</a>
+                </li>
+              {% else %}
+                <li class="nav-item">
+                  <a class="csui-nav-link {% if active_url == 'student' %}active{% endif %}" href="{% url 'dashboard:student' %}">Ringkasan</a>
+                </li>
+                <li class="nav-item">
+                  <a class="csui-nav-link {% if active_url == 'student_grades' %}active{% endif %}" href="{% url 'grades:student_grades' %}">Rekap Nilai</a>
+                </li>
+                <li class="nav-item">
+                  <a class="csui-nav-link {% if active_url == 'target_planner' %}active{% endif %}" href="{% url 'dashboard:target_planner' %}">Target Nilai</a>
+                </li>
+                <li class="nav-item">
+                  <a class="csui-nav-link {% if active_url == 'grade_history' %}active{% endif %}" href="{% url 'grades:grade_history' %}">Riwayat</a>
+                </li>
+              {% endif %}
+            </ul>
 
-      <!-- Main Warm Paper Workspace -->
-      <div class="sr-workspace">
-        <main id="main-content" class="sr-content-inner" data-enter>
-          {% if messages %}
-            <div aria-live="polite" aria-atomic="true">
-              {% for message in messages %}
-                <div class="sr-alert sr-alert-{{ message.tags }}" role="alert">
-                  <div class="d-flex align-items-center gap-2">
-                    <i class="bi {% if 'success' in message.tags %}bi-check-circle-fill{% elif 'danger' in message.tags %}bi-exclamation-circle-fill{% elif 'warning' in message.tags %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %}" aria-hidden="true"></i>
-                    <span>{{ message }}</span>
-                  </div>
-                  <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Tutup notifikasi"></button>
-                </div>
-              {% endfor %}
+            <div class="dropdown">
+              <button
+                type="button"
+                class="csui-user-trigger dropdown-toggle"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <span class="sr-avatar" aria-hidden="true">{{ user.display_name|slice:":2"|upper }}</span>
+                <span class="d-inline-block text-truncate" style="max-width: 140px;">{{ user.first_name|default:user.username }}</span>
+                <span class="sr-tag sr-tag-neutral d-none d-xl-inline-flex">{{ user.role_label }}</span>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm border mt-2" style="min-width: 220px; border-radius: 12px;">
+                <li class="px-3 py-2 border-bottom">
+                  <div class="fw-semibold small">{{ user.display_name }}</div>
+                  <div class="small text-muted">{{ user.role_label }}{% if user.npm %} · <span class="sr-mono" translate="no">{{ user.npm }}</span>{% endif %}</div>
+                </li>
+                <li>
+                  <a class="dropdown-item small py-2" href="{% url 'accounts:profile' %}">
+                    <i class="bi bi-person me-2 text-muted" aria-hidden="true"></i>Profil &amp; Gabung Kelas
+                  </a>
+                </li>
+                {% if user.is_admin_panel and user.is_asisten_dosen %}
+                  <li>
+                    <a class="dropdown-item small py-2" href="{% url 'dashboard:assistant' %}">
+                      <i class="bi bi-collection me-2 text-muted" aria-hidden="true"></i>Mode Asisten Dosen
+                    </a>
+                  </li>
+                {% endif %}
+                <li><hr class="dropdown-divider my-1"></li>
+                <li>
+                  <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-item small py-2 text-danger">
+                      <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Keluar
+                    </button>
+                  </form>
+                </li>
+              </ul>
             </div>
-          {% endif %}
+          </div>
+        </div>
+      </nav>
+    </header>
+    {% endwith %}
 
-          {% block content %}{% endblock %}
-        </main>
+    <main id="main-content" class="csui-main" data-enter>
+      {% if messages %}
+        <div aria-live="polite" aria-atomic="true">
+          {% for message in messages %}
+            <div class="sr-alert sr-alert-{{ message.tags }}" role="alert">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi {% if 'success' in message.tags %}bi-check-circle-fill{% elif 'danger' in message.tags %}bi-exclamation-circle-fill{% elif 'warning' in message.tags %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %}" aria-hidden="true"></i>
+                <span>{{ message }}</span>
+              </div>
+              <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Tutup notifikasi"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
 
-        <footer class="sr-foot-note">
-          <span><strong class="text-dark" translate="no">SiRekap</strong> — Fakultas Ilmu Komputer Universitas Indonesia</span>
-          <span>{{ SIREKAP_TEAM }}</span>
-        </footer>
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="csui-footer mt-auto">
+      <div class="csui-footer-inner">
+        <span><strong class="text-dark" translate="no">SiRekap</strong> — Fakultas Ilmu Komputer Universitas Indonesia</span>
+        <span>{{ SIREKAP_TEAM }} · Gasal 2026/2027</span>
       </div>
-    </div>
+    </footer>
   {% else %}
     <main id="main-content">
       {% block auth_content %}{% endblock %}

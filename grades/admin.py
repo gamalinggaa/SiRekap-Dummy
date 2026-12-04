@@ -5,9 +5,9 @@ from .models import Assessment, CourseClass, Grade, GradeHistory
 
 @admin.register(CourseClass)
 class CourseClassAdmin(admin.ModelAdmin):
-    list_display = ("code", "class_name", "name", "semester", "lecturer")
+    list_display = ("code", "class_name", "name", "semester", "join_code", "assistant_invite_code")
     list_filter = ("semester", "code")
-    search_fields = ("code", "name", "class_name", "lecturer")
+    search_fields = ("code", "name", "class_name", "lecturer", "join_code")
     filter_horizontal = ("assistants", "students")
 
 

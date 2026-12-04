@@ -6,36 +6,36 @@
 <div class="sr-page-header">
   <div>
     <h1 class="sr-page-title">Panel admin</h1>
-    <p class="sr-page-subtitle">Kelola pengguna, peran akademik, dan kelas mata kuliah dari satu tempat.</p>
+    <p class="sr-page-subtitle">Kelola pengguna, kode undangan asisten dosen, dan kelas mata kuliah dari satu tempat.</p>
   </div>
   <div class="d-flex flex-wrap gap-2">
     <a href="{% url 'dashboard:admin_user_create' %}" class="btn btn-sr-secondary btn-sm">Tambah pengguna</a>
-    <a href="{% url 'dashboard:admin_class_create' %}" class="btn btn-sr-makara btn-sm">Buat kelas baru</a>
+    <a href="{% url 'dashboard:admin_class_create' %}" class="btn btn-sr-primary btn-sm">Buat kelas baru</a>
   </div>
 </div>
 
-<!-- Row 1: Calm 2-Panel Top -->
+<!-- Row 1: Light CS UI Population Card + Divided System Stat Group -->
 <div class="row g-4 mb-4">
   <div class="col-lg-5">
-    <section class="sr-bento-obsidian h-100 d-flex flex-column justify-content-between">
-      <div class="small" style="color: #94a3b8;">Total pengguna terdaftar</div>
+    <section class="csui-highlight-card h-100 d-flex flex-column justify-content-between">
+      <div class="small fw-medium text-muted">Total pengguna terdaftar</div>
       <div class="my-2">
-        <div class="sr-display fw-bold text-white sr-num" style="font-size: 2.5rem; line-height: 1.05;">
+        <div class="sr-display fw-bold sr-num" style="font-size: 2.4rem; line-height: 1.05; color: var(--csui-blue);">
           {{ metrics.total_users }}
         </div>
       </div>
-      <div class="row g-2 pt-3 mt-2" style="border-top: 1px solid rgba(255,255,255,0.1);">
+      <div class="row g-2 pt-3 mt-2 border-top">
         <div class="col-4">
-          <div class="small" style="color: #94a3b8;">Mahasiswa</div>
-          <div class="sr-display fw-bold text-white sr-num fs-5">{{ metrics.total_students }}</div>
+          <div class="small text-muted">Mahasiswa</div>
+          <div class="sr-display fw-bold sr-num fs-5">{{ metrics.total_students }}</div>
         </div>
         <div class="col-4">
-          <div class="small" style="color: #94a3b8;">Asisten</div>
-          <div class="sr-display fw-bold sr-num fs-5" style="color: #5eead4;">{{ metrics.total_assistants }}</div>
+          <div class="small text-muted">Asisten</div>
+          <div class="sr-display fw-bold sr-num fs-5" style="color: var(--csui-blue);">{{ metrics.total_assistants }}</div>
         </div>
         <div class="col-4">
-          <div class="small" style="color: #94a3b8;">Admin</div>
-          <div class="sr-display fw-bold sr-num fs-5" style="color: var(--makara);">{{ metrics.total_admins }}</div>
+          <div class="small text-muted">Admin</div>
+          <div class="sr-display fw-bold sr-num fs-5" style="color: var(--csui-red);">{{ metrics.total_admins }}</div>
         </div>
       </div>
     </section>
@@ -46,7 +46,7 @@
       <div class="sr-stat-col">
         <span class="sr-kpi-label">Kelas aktif</span>
         <div class="sr-kpi-num mt-2">{{ metrics.total_classes }}</div>
-        <a href="{% url 'dashboard:admin_classes' %}" class="sr-kpi-sub text-decoration-none fw-medium" style="color: var(--teal-hover);">Atur kelas →</a>
+        <a href="{% url 'dashboard:admin_classes' %}" class="sr-kpi-sub text-decoration-none fw-semibold" style="color: var(--csui-blue);">Kelola kelas →</a>
       </div>
       <div class="sr-stat-col">
         <span class="sr-kpi-label">Komponen nilai</span>
@@ -56,16 +56,19 @@
       <div class="sr-stat-col">
         <span class="sr-kpi-label">Entri nilai</span>
         <div class="sr-kpi-num mt-2">{{ metrics.total_grades }}</div>
-        <a href="{% url 'dashboard:admin_grades' %}" class="sr-kpi-sub text-decoration-none fw-medium" style="color: var(--teal-hover);">Pantau nilai →</a>
+        <a href="{% url 'dashboard:admin_grades' %}" class="sr-kpi-sub text-decoration-none fw-semibold" style="color: var(--csui-blue);">Pantau nilai →</a>
       </div>
     </section>
   </div>
 </div>
 
-<!-- Row 2: Active Classes -->
+<!-- Row 2: Active Classes with Student Join Codes & Assistant Invite Codes -->
 <section class="sr-panel">
   <div class="sr-panel-header">
-    <h2 class="sr-section-title">Kelas aktif</h2>
+    <div>
+      <h2 class="sr-section-title">Kelas aktif &amp; kode akses</h2>
+      <p class="sr-section-sub">Bagikan Kode Mahasiswa ke peserta kelas dan Kode Asisten khusus ke Asisten Dosen.</p>
+    </div>
     <a href="{% url 'dashboard:admin_classes' %}" class="btn btn-sr-secondary btn-sm">Kelola semua kelas</a>
   </div>
   {% if classes %}
@@ -74,10 +77,9 @@
         <thead>
           <tr>
             <th>Kelas</th>
-            <th class="text-end sr-num">Asisten</th>
-            <th class="text-end sr-num">Mahasiswa</th>
-            <th class="text-end sr-num">Komponen</th>
-            <th class="text-end sr-num">Rata-rata</th>
+            <th>Kode Mahasiswa</th>
+            <th>Kode Verifikasi Asisten</th>
+            <th class="text-end sr-num">Peserta</th>
             <th class="text-end">Aksi</th>
           </tr>
         </thead>
@@ -88,14 +90,23 @@
                 <div class="fw-semibold">{{ cls.class_name }} — {{ cls.name }}</div>
                 <div class="small text-muted"><span class="sr-mono" translate="no">{{ cls.code }}</span> · {{ cls.semester }}</div>
               </td>
-              <td class="text-end sr-num">{{ cls.assistant_count }}</td>
-              <td class="text-end sr-num">{{ cls.student_count }}</td>
-              <td class="text-end sr-num">{{ cls.assessment_count }}</td>
-              <td class="text-end sr-num fw-semibold">
-                {% if cls.avg_score is not None %}{{ cls.avg_score|floatformat:2 }}{% else %}—{% endif %}
+              <td>
+                <button type="button" class="csui-code-chip" data-copy-code="{{ cls.join_code }}" title="Salin kode mahasiswa">
+                  <span>{{ cls.join_code }}</span>
+                  <i class="bi bi-copy" aria-hidden="true"></i>
+                </button>
+              </td>
+              <td>
+                <button type="button" class="csui-code-chip" style="background-color: var(--csui-red-soft); color: var(--csui-red); border-color: #fecaca;" data-copy-code="{{ cls.assistant_invite_code }}" title="Salin kode verifikasi asisten">
+                  <span>{{ cls.assistant_invite_code }}</span>
+                  <i class="bi bi-copy" aria-hidden="true"></i>
+                </button>
+              </td>
+              <td class="text-end sr-num small text-muted">
+                {{ cls.student_count }} mhs · {{ cls.assistant_count }} asdos
               </td>
               <td class="text-end text-nowrap">
-                <a href="{% url 'dashboard:admin_class_edit' cls.id %}" class="btn btn-sr-secondary btn-sm">Atur peserta</a>
+                <a href="{% url 'dashboard:admin_class_edit' cls.id %}" class="btn btn-sr-secondary btn-sm">Atur</a>
                 <a href="{% url 'dashboard:admin_export_class_excel' cls.id %}" class="btn btn-sr-secondary btn-sm" aria-label="Ekspor Excel {{ cls.class_name }}" title="Ekspor Rekap Excel">
                   <i class="bi bi-download" aria-hidden="true"></i>
                 </a>

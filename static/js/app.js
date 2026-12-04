@@ -1,11 +1,11 @@
 /**
- * SiRekap Tactile UI Interactions (CSP-safe: zero inline handlers).
+ * SiRekap UI Interactions (CSP-safe: zero inline handlers).
  */
 (function () {
   "use strict";
 
   document.addEventListener("DOMContentLoaded", function () {
-    // 1. Animate SVG Radial Score Rings on mount
+    // 1. Animate SVG Radial Score Rings
     document.querySelectorAll("[data-ring-score]").forEach(function (circle) {
       const score = Number(circle.getAttribute("data-ring-score"));
       const radius = Number(circle.getAttribute("r")) || 50;
@@ -20,7 +20,60 @@
       });
     });
 
-    // 2. Demo account quick-fill buttons on Login & Mock SSO pages
+    // 2. Register page role tab switcher (Mahasiswa vs Asisten Dosen)
+    const roleHidden = document.getElementById("id_account_type");
+    const roleTabs = document.querySelectorAll("[data-role-tab]");
+    const studentFields = document.getElementById("registerStudentCodeGroup");
+    const assistantFields = document.getElementById("registerAssistantCodeGroup");
+    const registerSubmitBtn = document.getElementById("registerSubmitBtn");
+
+    function activateRoleTab(roleValue) {
+      if (!roleHidden) return;
+      roleHidden.value = roleValue;
+      roleTabs.forEach(function (tab) {
+        const isActive = tab.getAttribute("data-role-tab") === roleValue;
+        tab.classList.toggle("active", isActive);
+        tab.setAttribute("aria-selected", isActive ? "true" : "false");
+      });
+      if (studentFields) {
+        studentFields.classList.toggle("d-none", roleValue !== "mahasiswa");
+      }
+      if (assistantFields) {
+        assistantFields.classList.toggle("d-none", roleValue !== "asisten_dosen");
+      }
+      if (registerSubmitBtn) {
+        registerSubmitBtn.textContent =
+          roleValue === "asisten_dosen"
+            ? "Verifikasi & Daftar Asisten Dosen"
+            : "Daftar sebagai Mahasiswa";
+      }
+    }
+
+    if (roleHidden && roleTabs.length > 0) {
+      roleTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          activateRoleTab(tab.getAttribute("data-role-tab"));
+        });
+      });
+      activateRoleTab(roleHidden.value || "mahasiswa");
+    }
+
+    // 3. Copy code chips (for class join codes & assistant invite codes)
+    document.querySelectorAll("[data-copy-code]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const code = btn.getAttribute("data-copy-code");
+        if (!code || !navigator.clipboard) return;
+        navigator.clipboard.writeText(code).then(function () {
+          const original = btn.innerHTML;
+          btn.textContent = "Tersalin";
+          window.setTimeout(function () {
+            btn.innerHTML = original;
+          }, 1400);
+        });
+      });
+    });
+
+    // 4. Demo account quick-fill buttons
     document.querySelectorAll("[data-fill-target]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         const targetSelector = btn.getAttribute("data-fill-target");
@@ -41,7 +94,7 @@
       });
     });
 
-    // 3. Confirmation guard for destructive POST forms
+    // 5. Confirmation guard for destructive POST forms
     document.querySelectorAll("form[data-confirm]").forEach(function (form) {
       form.addEventListener("submit", function (event) {
         const msg = form.getAttribute("data-confirm");
@@ -51,7 +104,7 @@
       });
     });
 
-    // 4. Live 0-100 visual validation on batch grade inputs
+    // 6. Live 0-100 visual validation on batch grade inputs
     document.querySelectorAll("input[data-score-input]").forEach(function (input) {
       const validate = function () {
         const raw = input.value.trim();
@@ -72,7 +125,7 @@
       input.addEventListener("blur", validate);
     });
 
-    // 5. Auto-submit filter selects
+    // 7. Auto-submit filter selects
     document.querySelectorAll("select[data-auto-submit]").forEach(function (selectEl) {
       selectEl.addEventListener("change", function () {
         if (selectEl.form) {
@@ -81,7 +134,7 @@
       });
     });
 
-    // 6. Instant filter for checkbox pickers inside Admin Class assignment form
+    // 8. Instant filter for Admin Class assignment pickers
     document.querySelectorAll("input[data-filter-list]").forEach(function (searchInput) {
       const containerId = searchInput.getAttribute("data-filter-list");
       const container = document.getElementById(containerId);
@@ -96,7 +149,7 @@
       });
     });
 
-    // 7. Interactive Target Grade Presets & Live Slider Sync on Target Planner
+    // 9. Interactive Target Grade Presets & Live Slider Sync
     const targetInput = document.getElementById("id_target_score");
     const targetRange = document.getElementById("targetScoreRange");
     const targetLiveVal = document.getElementById("targetRangeLabel");

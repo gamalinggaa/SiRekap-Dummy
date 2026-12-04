@@ -24,19 +24,19 @@
       </select>
     </form>
     <a href="{% url 'dashboard:export_student_excel' %}{% if selected_class_id %}?course_class={{ selected_class_id }}{% endif %}" class="btn btn-sr-secondary btn-sm">
-      <i class="bi bi-download me-1" aria-hidden="true"></i>Excel
+      <i class="bi bi-download me-1" aria-hidden="true"></i>Ekspor Excel
     </a>
-    <a href="{% url 'dashboard:target_planner' %}" class="btn btn-sr-makara btn-sm">
+    <a href="{% url 'dashboard:target_planner' %}" class="btn btn-sr-primary btn-sm">
       Target nilai
     </a>
   </div>
 </div>
 
-<!-- Row 1: Calm 2-Panel Asymmetric Top (Obsidian Score Ring + Single Divided Stat Panel) -->
+<!-- Row 1: Light CS UI Score Card + Clean Divided Stat Group -->
 <div class="row g-4 mb-4">
   <div class="col-lg-5">
-    <section class="sr-bento-obsidian h-100 d-flex flex-column justify-content-between">
-      <div class="small" style="color: #94a3b8;">Rata-rata kumulatif</div>
+    <section class="csui-highlight-card h-100 d-flex flex-column justify-content-between">
+      <div class="small fw-medium text-muted">Rata-rata kumulatif</div>
 
       <div class="d-flex align-items-center gap-4 my-3">
         <div class="sr-ring-box">
@@ -57,14 +57,14 @@
         </div>
 
         <div class="min-w-0">
-          <div class="sr-display fw-bold text-white sr-num" style="font-size: 2.35rem; line-height: 1.05;">
+          <div class="sr-display fw-bold sr-num" style="font-size: 2.3rem; line-height: 1.05; color: var(--csui-blue);">
             {% if stats.avg_score is not None %}{{ stats.avg_score|floatformat:2 }}{% else %}—{% endif %}
           </div>
-          <div class="small mt-1" style="color: #94a3b8;">
-            Median <span class="text-white sr-num">{% if stats.median_score is not None %}{{ stats.median_score|floatformat:2 }}{% else %}—{% endif %}</span> · {{ stats.total_grades }} nilai
+          <div class="small text-muted mt-1">
+            Median <strong class="text-dark sr-num">{% if stats.median_score is not None %}{{ stats.median_score|floatformat:2 }}{% else %}—{% endif %}</strong> · {{ stats.total_grades }} nilai
           </div>
           {% if stats.delta_vs_class is not None %}
-            <div class="small mt-2 fw-medium" style="color: {% if stats.delta_vs_class >= 0 %}#5eead4{% else %}#fca5a5{% endif %};">
+            <div class="small mt-2 fw-semibold" style="color: {% if stats.delta_vs_class >= 0 %}var(--status-green-fg){% else %}var(--status-red-fg){% endif %};">
               {% if stats.delta_vs_class >= 0 %}+{% endif %}{{ stats.delta_vs_class|floatformat:2 }} dari rata-rata kelas
             </div>
           {% endif %}
@@ -96,7 +96,7 @@
             {% if stats.exam_avg is not None %}{{ stats.exam_avg|floatformat:2 }}{% else %}—{% endif %}
           </div>
           <div class="sr-bullet-track mt-3" aria-hidden="true">
-            <div class="sr-bullet-fill sr-bullet-fill-royal" style="width: {% if stats.exam_avg is not None %}{{ stats.exam_avg|stringformat:'0.0f' }}{% else %}0{% endif %}%;"></div>
+            <div class="sr-bullet-fill sr-bullet-fill-teal" style="width: {% if stats.exam_avg is not None %}{{ stats.exam_avg|stringformat:'0.0f' }}{% else %}0{% endif %}%;"></div>
             <span class="sr-bullet-marker" style="left: 85%;" title="Batas A (85)"></span>
           </div>
         </div>
@@ -106,7 +106,7 @@
       <div class="sr-stat-col">
         <span class="sr-kpi-label">Tertinggi / Terendah</span>
         <div class="mt-2">
-          <div class="sr-kpi-num" style="color: var(--teal-hover);">
+          <div class="sr-kpi-num" style="color: var(--status-green-fg);">
             {% if stats.highest_grade %}{{ stats.highest_grade.score|floatformat:1 }}{% else %}—{% endif %}
           </div>
           <div class="small text-muted sr-num mt-1">
@@ -121,14 +121,14 @@
   </div>
 </div>
 
-<!-- Row 2: Trend Chart + Per-Class Progress List (No duplicate bar chart) -->
+<!-- Row 2: Trend Chart + Per-Class Progress & Join Class -->
 <div class="row g-4 mb-4">
   <div class="col-lg-8">
     <section class="sr-panel h-100">
       <div class="sr-panel-header">
         <div>
           <h2 class="sr-section-title">Tren nilai terhadap rata-rata kelas</h2>
-          <p class="sr-section-sub">Perkembangan skor Anda dari waktu ke waktu.</p>
+          <p class="sr-section-sub">Perkembangan skor Anda sepanjang semester.</p>
         </div>
       </div>
       <div class="sr-panel-body">
@@ -138,7 +138,7 @@
           </div>
         {% else %}
           <div class="py-5 text-center text-muted small">
-            Belum ada nilai yang dipublikasikan untuk kelas yang dipilih.
+            Belum ada nilai yang dipublikasikan. Bergabung ke kelas menggunakan kode kelas untuk mulai memantau nilai.
           </div>
         {% endif %}
       </div>
@@ -146,41 +146,53 @@
   </div>
 
   <div class="col-lg-4">
-    <section class="sr-panel h-100">
-      <div class="sr-panel-header">
-        <div>
-          <h2 class="sr-section-title">Performa per kelas</h2>
-          <p class="sr-section-sub">Garis tegak menandai batas A (85).</p>
+    <section class="sr-panel h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="sr-panel-header">
+          <div>
+            <h2 class="sr-section-title">Kelas Anda</h2>
+            <p class="sr-section-sub">Garis merah menandai batas A (85).</p>
+          </div>
+        </div>
+        <div class="sr-panel-body">
+          {% if course_summaries %}
+            <div class="d-flex flex-column gap-4">
+              {% for item in course_summaries %}
+                <div>
+                  <div class="d-flex justify-content-between align-items-baseline mb-1">
+                    <span class="fw-semibold small">{{ item.course_class.class_name }}</span>
+                    <span class="sr-mono fw-semibold" style="color: var(--csui-blue);">
+                      {% if item.avg is not None %}{{ item.avg|floatformat:2 }}{% else %}—{% endif %}
+                    </span>
+                  </div>
+                  <div class="small text-muted mb-2">{{ item.course_class.name }} · {{ item.count }} nilai</div>
+                  <div class="sr-bullet-track" aria-hidden="true">
+                    <div class="sr-bullet-fill {% if item.avg is not None and item.avg < 70 %}sr-bullet-fill-amber{% endif %}" style="width: {% if item.avg is not None %}{{ item.avg|stringformat:'0.0f' }}{% else %}0{% endif %}%;"></div>
+                    <span class="sr-bullet-marker" style="left: 85%;"></span>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="small text-muted mb-0">Anda belum bergabung ke kelas mana pun.</p>
+          {% endif %}
         </div>
       </div>
-      <div class="sr-panel-body">
-        {% if course_summaries %}
-          <div class="d-flex flex-column gap-4">
-            {% for item in course_summaries %}
-              <div>
-                <div class="d-flex justify-content-between align-items-baseline mb-1">
-                  <span class="fw-semibold small">{{ item.course_class.class_name }}</span>
-                  <span class="sr-mono fw-semibold">
-                    {% if item.avg is not None %}{{ item.avg|floatformat:2 }}{% else %}—{% endif %}
-                  </span>
-                </div>
-                <div class="small text-muted mb-2">{{ item.course_class.name }} · {{ item.count }} nilai</div>
-                <div class="sr-bullet-track" aria-hidden="true">
-                  <div class="sr-bullet-fill {% if item.avg is not None and item.avg < 70 %}sr-bullet-fill-amber{% endif %}" style="width: {% if item.avg is not None %}{{ item.avg|stringformat:'0.0f' }}{% else %}0{% endif %}%;"></div>
-                  <span class="sr-bullet-marker" style="left: 85%;"></span>
-                </div>
-              </div>
-            {% endfor %}
-          </div>
-        {% else %}
-          <p class="small text-muted mb-0">Anda belum terdaftar pada kelas mana pun. Hubungi asisten dosen atau admin.</p>
-        {% endif %}
+
+      <!-- Quick Join Class Bar -->
+      <div class="p-3 border-top" style="background-color: var(--bg-subtle);">
+        <form method="post" action="{% url 'accounts:join_class' %}" class="d-flex gap-2">
+          {% csrf_token %}
+          <label for="quickJoinCode" class="visually-hidden">Gabung kelas dengan kode</label>
+          <input id="quickJoinCode" type="text" name="code" class="form-control form-control-sm sr-mono" placeholder="Kode kelas (mis. DDP1A-2026)…" required>
+          <button type="submit" class="btn btn-sr-secondary btn-sm text-nowrap">Gabung</button>
+        </form>
       </div>
     </section>
   </div>
 </div>
 
-<!-- Row 3: Clean Recent Grades Table -->
+<!-- Row 3: Recent Grades -->
 <section class="sr-panel">
   <div class="sr-panel-header">
     <h2 class="sr-section-title">Nilai terbaru</h2>

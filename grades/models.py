@@ -1,6 +1,7 @@
 """Database models for Course Classes, Assessments (Quiz/UTS/UAS), Grades, and History."""
 
 from decimal import Decimal
+import secrets
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -9,6 +10,10 @@ from django.db import models
 from django.db.models import Q
 
 from accounts.models import User
+
+
+def _generate_code(prefix: str) -> str:
+    return f"{prefix}-{secrets.token_hex(3).upper()}"
 
 
 class CourseClass(models.Model):
@@ -28,6 +33,22 @@ class CourseClass(models.Model):
         verbose_name="Dosen Pengampu",
     )
     description = models.TextField(blank=True, verbose_name="Deskripsi Kelas")
+    join_code = models.CharField(
+        max_length=32,
+        unique=True,
+        blank=True,
+        null=True,
+        verbose_name="Kode Gabung Mahasiswa",
+        help_text="Dibagikan ke mahasiswa agar bisa gabung kelas saat daftar atau dari dashboard.",
+    )
+    assistant_invite_code = models.CharField(
+        max_length=32,
+        unique=True,
+        blank=True,
+        null=True,
+        verbose_name="Kode Undangan Asisten Dosen",
+        help_text="Kode rahasia untuk verifikasi pendaftaran Asisten Dosen pada kelas ini.",
+    )
     assistants = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         related_name="assisted_classes",
@@ -54,6 +75,15 @@ class CourseClass(models.Model):
                 name="unique_course_class_semester",
             )
         ]
+
+    def save(self, *args, **kwargs):
+        if not self.join_code:
+            self.join_code = _generate_code("KLS")
+        if not self.assistant_invite_code:
+            self.assistant_invite_code = _generate_code("ASDOS")
+        self.join_code = self.join_code.strip().upper()
+        self.assistant_invite_code = self.assistant_invite_code.strip().upper()
+        super().save(*args, **kwargs)
 
     @property
     def full_label(self) -> str:
