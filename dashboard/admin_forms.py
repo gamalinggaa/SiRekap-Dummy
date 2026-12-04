@@ -60,7 +60,7 @@ class AdminUserCreateForm(forms.ModelForm):
                 attrs={"class": "form-control", "placeholder": "nama@ui.ac.id…", "spellcheck": "false"}
             ),
             "npm": forms.TextInput(
-                attrs={"class": "form-control", "placeholder": "Contoh: 2606887784…", "inputmode": "numeric"}
+                attrs={"class": "form-control", "placeholder": "Contoh: 2606123456…", "inputmode": "numeric"}
             ),
             "role": forms.Select(attrs={"class": "form-select"}),
             "is_staff": forms.CheckboxInput(attrs={"class": "form-check-input"}),

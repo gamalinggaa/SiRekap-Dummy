@@ -26,7 +26,7 @@ class LoginForm(forms.Form):
         widget=forms.TextInput(
             attrs={
                 "class": "form-control",
-                "placeholder": "Contoh: 2606887784 atau gamalinggaa…",
+                "placeholder": "Contoh: 2606123456 atau budi.santoso…",
                 "autocomplete": "username",
                 "spellcheck": "false",
             }
@@ -111,7 +111,7 @@ class RegisterForm(forms.Form):
         widget=forms.TextInput(
             attrs={
                 "class": "form-control",
-                "placeholder": "Contoh: Gama Lingga Mahardhika…",
+                "placeholder": "Contoh: Budi Santoso…",
                 "autocomplete": "name",
             }
         ),
@@ -123,7 +123,7 @@ class RegisterForm(forms.Form):
         widget=forms.TextInput(
             attrs={
                 "class": "form-control sr-mono",
-                "placeholder": "Contoh: 2606887784…",
+                "placeholder": "Contoh: 2606123456…",
                 "inputmode": "numeric",
             }
         ),
@@ -135,7 +135,7 @@ class RegisterForm(forms.Form):
         widget=forms.TextInput(
             attrs={
                 "class": "form-control",
-                "placeholder": "Contoh: gama.lingga…",
+                "placeholder": "Contoh: budi.santoso…",
                 "autocomplete": "username",
                 "spellcheck": "false",
             }
@@ -399,7 +399,7 @@ class StyledPasswordResetForm(PasswordResetForm):
             attrs={
                 "class": "form-control",
                 "autocomplete": "email",
-                "placeholder": "Contoh: gama.lingga@ui.ac.id…",
+                "placeholder": "Contoh: budi.santoso@ui.ac.id…",
                 "spellcheck": "false",
             }
         ),
