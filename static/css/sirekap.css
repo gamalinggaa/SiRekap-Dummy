@@ -2082,6 +2082,445 @@ code {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
+/* ==========================================================================
+   Beranda Asisten: Teaching ledger strip, component range plot, grade bands
+   ========================================================================== */
+.asd-ledger {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.35fr);
+  background-color: var(--bg-card);
+  border: 1px solid var(--line-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.asd-ledger-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.15rem;
+  padding: 1.15rem 1.4rem;
+  border-right: 1px solid var(--line-hairline);
+  text-decoration: none;
+  color: var(--ink-primary);
+  transition: background-color 0.14s ease;
+  min-width: 0;
+}
+
+.asd-ledger-cell:last-child {
+  border-right: none;
+}
+
+a.asd-ledger-cell:hover {
+  background-color: var(--bg-subtle);
+  color: var(--ink-primary);
+}
+
+.asd-ledger-num {
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.asd-ledger-label {
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.asd-ledger-hint {
+  font-size: 0.76rem;
+  color: var(--status-red-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 0.1rem;
+}
+
+.asd-ledger-alert {
+  background-color: #fff7f7;
+  box-shadow: inset 3px 0 0 var(--csui-red);
+}
+
+.asd-ledger-alert .asd-ledger-num {
+  color: var(--csui-red);
+}
+
+a.asd-ledger-alert:hover {
+  background-color: var(--status-red-bg);
+}
+
+.asd-ledger-ok {
+  background-color: #f4fbf9;
+  box-shadow: inset 3px 0 0 var(--status-green-fg);
+}
+
+.asd-ledger-ok .asd-ledger-num {
+  color: var(--status-green-fg);
+}
+
+@media (max-width: 767.98px) {
+  .asd-ledger {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .asd-ledger-cell:nth-child(2) {
+    border-right: none;
+  }
+  .asd-ledger-cell:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line-hairline);
+  }
+  .asd-ledger-cell:nth-child(3) {
+    border-right: 1px solid var(--line-hairline);
+  }
+}
+
+/* Legend in panel header */
+.asd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.asd-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.asd-legend-range {
+  width: 18px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: rgba(22, 50, 105, 0.32);
+}
+
+.asd-legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--csui-blue);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px var(--csui-blue);
+}
+
+.asd-legend-line {
+  width: 2px;
+  height: 12px;
+  background-color: var(--csui-red);
+}
+
+/* Range plot rows */
+.asd-spread {
+  padding: 0.35rem 0 0.6rem;
+}
+
+.asd-row {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 5.4rem 3.6rem;
+  align-items: center;
+  column-gap: 1.1rem;
+  padding: 0 1.4rem;
+}
+
+.asd-axis {
+  padding-top: 0.55rem;
+  padding-bottom: 0.35rem;
+}
+
+.asd-axis-ticks {
+  position: relative;
+  height: 1rem;
+}
+
+.asd-axis-ticks span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 0.72rem;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.asd-axis-ticks span:first-child {
+  transform: none;
+}
+
+.asd-axis-ticks span:last-child {
+  transform: translateX(-100%);
+}
+
+.asd-col-head {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-faint);
+  text-align: right;
+}
+
+.asd-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.85rem 1.4rem 0.35rem;
+  font-size: 0.8rem;
+  border-top: 1px solid var(--line-hairline);
+  margin-top: 0.35rem;
+}
+
+.asd-group-head:first-of-type {
+  border-top: none;
+  margin-top: 0;
+}
+
+.asd-item {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+  text-decoration: none;
+  color: var(--ink-primary);
+  transition: background-color 0.12s ease;
+}
+
+.asd-item:hover {
+  background-color: var(--bg-subtle);
+  color: var(--ink-primary);
+}
+
+.asd-item-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.asd-item-title .sr-tag {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  padding: 0.08rem 0.45rem;
+}
+
+.asd-track {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  overflow: visible;
+}
+
+/* Background encodes UI grade bands: < 75, 75–85 (B+/A-), >= 85 (A) on a 40–100 scale */
+.asd-track-band {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    #eef1f6 0%,
+    #eef1f6 58.33%,
+    #e7eefb 58.33%,
+    #e7eefb 75%,
+    #e2f2ee 75%,
+    #e2f2ee 100%
+  );
+}
+
+.asd-track-a {
+  position: absolute;
+  left: 75%;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background-color: rgba(214, 27, 35, 0.75);
+}
+
+.asd-track-range {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  min-width: 4px;
+  border-radius: 999px;
+  background-color: rgba(22, 50, 105, 0.3);
+}
+
+.asd-track-dot {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background-color: var(--csui-blue);
+  box-shadow: 0 0 0 2px #ffffff, 0 1px 4px rgba(17, 27, 46, 0.3);
+}
+
+.asd-track-dot.is-a {
+  background-color: var(--status-green-fg);
+}
+
+.asd-item-avg {
+  text-align: right;
+  font-size: 0.88rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.asd-item-letter {
+  display: inline-block;
+  min-width: 1.6rem;
+  margin-left: 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--csui-blue);
+  text-align: left;
+}
+
+.asd-item-graded {
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.asd-item-graded.is-missing {
+  color: var(--status-red-fg);
+  font-weight: 700;
+}
+
+@media (max-width: 767.98px) {
+  .asd-row {
+    grid-template-columns: minmax(0, 1fr) 4.6rem 3rem;
+    row-gap: 0.45rem;
+  }
+  .asd-item-title,
+  .asd-axis > span:first-child {
+    grid-column: 1 / -1;
+  }
+  .asd-axis > span:first-child {
+    display: none;
+  }
+}
+
+/* Letter-grade distribution */
+.asd-dist-headline {
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+  margin: 0 0 0.85rem;
+}
+
+.asd-dist-headline .sr-num {
+  display: block;
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--status-green-fg);
+}
+
+.asd-stack {
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background-color: #eef1f6;
+  gap: 2px;
+  margin-bottom: 1.1rem;
+}
+
+.asd-stack-seg {
+  display: block;
+  height: 100%;
+  min-width: 4px;
+}
+
+.band-a { background-color: #0f766e; }
+.band-b-plus { background-color: #2f63d6; }
+.band-b { background-color: #7c8aa3; }
+.band-c { background-color: #d48a0b; }
+.band-d { background-color: #d61b23; }
+
+.asd-dist-table {
+  width: 100%;
+  font-size: 0.84rem;
+  border-collapse: collapse;
+}
+
+.asd-dist-table td {
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line-hairline);
+}
+
+.asd-dist-table tr:first-child td {
+  border-top: none;
+}
+
+.asd-dist-table td + td {
+  padding-left: 0.6rem;
+}
+
+.asd-dist-table tr.is-empty td {
+  color: var(--ink-faint) !important;
+}
+
+.asd-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 0.55rem;
+  vertical-align: -1px;
+}
+
+.asd-dist-table tr.is-empty .asd-swatch {
+  opacity: 0.35;
+}
+
+.asd-extremes {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.15rem;
+}
+
+.asd-extreme {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--line-hairline);
+  text-decoration: none;
+  color: var(--ink-primary);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.asd-extreme:hover {
+  border-color: #c3d1ea;
+  background-color: #ffffff;
+  color: var(--ink-primary);
+}
+
+.asd-extreme-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+
+.asd-extreme-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.asd-extreme-meta {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
 /* Print / Save as PDF Academic Transcript Layout (Fasilkom UI) */
 .csui-print-header {
   display: none;

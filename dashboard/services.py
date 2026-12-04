@@ -6,7 +6,7 @@ from decimal import Decimal
 import re
 from statistics import median
 
-from django.db.models import Avg, Count
+from django.db.models import Avg, Count, Max, Min
 
 from accounts.models import User
 from grades.models import Assessment, CourseClass, Grade
@@ -288,9 +288,11 @@ def compute_assistant_dashboard_data(
         .select_related("course_class")
         .annotate(
             avg_score=Avg("grades__score"),
+            min_score=Min("grades__score"),
+            max_score=Max("grades__score"),
             graded_count=Count("grades", distinct=True),
         )
-        .order_by("date", "id")
+        .order_by("course_class__class_name", "date", "id")
     )
     assessments = list(assessments_qs)
 
@@ -323,6 +325,18 @@ def compute_assistant_dashboard_data(
 
     recent_grades = list(grades_qs.order_by("-updated_at")[:10])
 
+    spread_groups, pending_total, most_pending = _build_component_spread(assessments, scoped_classes)
+    grade_bands = _build_grade_bands(all_scores)
+    graded_rows = [r for g in spread_groups for r in g["rows"] if r["avg"] is not None]
+    component_extremes = (
+        {
+            "best": max(graded_rows, key=lambda r: r["avg"]),
+            "worst": min(graded_rows, key=lambda r: r["avg"]),
+        }
+        if len(graded_rows) >= 2
+        else None
+    )
+
     return {
         "assigned_classes": assigned_classes,
         "available_semesters": available_semesters,
@@ -330,6 +344,10 @@ def compute_assistant_dashboard_data(
         "selected_class_id": selected_class_id,
         "assessments": assessments,
         "recent_grades": recent_grades,
+        "spread_groups": spread_groups,
+        "grade_bands": grade_bands,
+        "component_extremes": component_extremes,
+        "most_pending": most_pending,
         "stats": {
             "total_classes": len(assigned_classes),
             "total_students": len(unique_student_ids),
@@ -340,9 +358,81 @@ def compute_assistant_dashboard_data(
             "median_score": median_score,
             "max_score": max_score,
             "min_score": min_score,
+            "pending_total": pending_total,
         },
         "chart_payload": chart_payload,
     }
+
+
+# Range plot runs from 40 to 100 so typical score spreads stay readable.
+SPREAD_FLOOR = 40.0
+
+
+def _spread_pct(score: float | None) -> float:
+    if score is None:
+        return 0.0
+    pct = (float(score) - SPREAD_FLOOR) / (100.0 - SPREAD_FLOOR) * 100.0
+    return round(max(0.0, min(100.0, pct)), 1)
+
+
+def _build_component_spread(assessments, scoped_classes):
+    """Group assessments per class with min/avg/max positions and grading completeness."""
+    expected_by_class = {c.id: getattr(c, "student_count", 0) or 0 for c in scoped_classes}
+    groups: dict[int, dict] = {}
+    pending_total = 0
+    most_pending = None
+
+    for a in assessments:
+        expected = expected_by_class.get(a.course_class_id, 0)
+        missing = max(0, expected - a.graded_count)
+        pending_total += missing
+        if missing and (most_pending is None or missing > most_pending["missing"]):
+            most_pending = {"assessment": a, "missing": missing}
+
+        avg = float(a.avg_score) if a.avg_score is not None else None
+        lo = float(a.min_score) if a.min_score is not None else None
+        hi = float(a.max_score) if a.max_score is not None else None
+        row = {
+            "assessment": a,
+            "avg": round(avg, 2) if avg is not None else None,
+            "min": lo,
+            "max": hi,
+            "letter": _letter_from_score(avg),
+            "graded": a.graded_count,
+            "expected": expected,
+            "missing": missing,
+            "avg_pct": _spread_pct(avg),
+            "min_pct": _spread_pct(lo),
+            "range_pct": round(max(0.0, _spread_pct(hi) - _spread_pct(lo)), 1),
+            "above_a": avg is not None and avg >= 85,
+        }
+        group = groups.setdefault(
+            a.course_class_id,
+            {"course_class": a.course_class, "rows": []},
+        )
+        group["rows"].append(row)
+
+    return list(groups.values()), pending_total, most_pending
+
+
+def _build_grade_bands(scores: list[float]) -> dict:
+    """UI letter-grade bands (best first) with counts and share of all entries."""
+    counts = _score_bucket_counts(scores)  # <55, 55-64, 65-74, 75-84, 85-100
+    total = sum(counts)
+    spec = [
+        (4, "A", "85–100", "band-a"),
+        (3, "A- / B+", "75–84", "band-b-plus"),
+        (2, "B / B-", "65–74", "band-b"),
+        (1, "C+ / C", "55–64", "band-c"),
+        (0, "D / E", "< 55", "band-d"),
+    ]
+    bands = []
+    for idx, label, range_text, css in spec:
+        count = counts[idx]
+        pct = round(count * 100.0 / total, 1) if total else 0.0
+        bands.append({"label": label, "range": range_text, "css": css, "count": count, "pct": pct})
+    a_share = bands[0]["pct"] if total else None
+    return {"total": total, "bands": bands, "a_share": a_share}
 
 
 def _evaluate_plan_status(required_score: float) -> tuple[str, str, str]:

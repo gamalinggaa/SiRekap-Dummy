@@ -117,86 +117,155 @@
   </div>
 </section>
 
-<!-- Row 1: Elevated Bento KPI Cards -->
-<div class="row g-3 mb-4">
-  <div class="col-md-4">
-    <section class="csui-bento-card">
-      <div class="sr-kpi-head">
-        <span class="sr-kpi-label">Kelas Diampu</span>
-        <span class="sr-kpi-icon sr-kpi-icon-blue" aria-hidden="true"><i class="bi bi-easel2"></i></span>
-      </div>
-      <div class="sr-kpi-num my-2">{{ stats.total_classes }}</div>
-      <div class="d-flex justify-content-between align-items-center">
-        <span class="sr-kpi-sub mt-0">Penugasan aktif Anda</span>
-        <a href="{% url 'grades:assistant_classes' %}" class="csui-bento-link mt-0">Kelola Kelas <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
-      </div>
-    </section>
-  </div>
+<!-- Row 1: Teaching ledger strip -->
+<section class="asd-ledger mb-4" aria-label="Ringkasan pengajaran">
+  <a href="{% url 'grades:assistant_classes' %}" class="asd-ledger-cell">
+    <span class="asd-ledger-num">{{ stats.total_classes }}</span>
+    <span class="asd-ledger-label">Kelas diampu</span>
+  </a>
+  <a href="{% url 'grades:grade_list' %}" class="asd-ledger-cell">
+    <span class="asd-ledger-num">{{ stats.total_students }}</span>
+    <span class="asd-ledger-label">Mahasiswa terdaftar</span>
+  </a>
+  <a href="{% url 'grades:assistant_classes' %}" class="asd-ledger-cell">
+    <span class="asd-ledger-num">{{ stats.total_assessments }}</span>
+    <span class="asd-ledger-label">Komponen penilaian</span>
+  </a>
+  {% if stats.pending_total %}
+    <a href="{% url 'grades:grade_batch_input' most_pending.assessment.id %}" class="asd-ledger-cell asd-ledger-alert">
+      <span class="asd-ledger-num">{{ stats.pending_total }}</span>
+      <span class="asd-ledger-label">Nilai belum diinput</span>
+      <span class="asd-ledger-hint">Mulai dari {{ most_pending.assessment.title }} ({{ most_pending.assessment.course_class.class_name }})</span>
+    </a>
+  {% else %}
+    <div class="asd-ledger-cell asd-ledger-ok">
+      <span class="asd-ledger-num"><i class="bi bi-check2" aria-hidden="true"></i></span>
+      <span class="asd-ledger-label">Semua nilai sudah masuk</span>
+    </div>
+  {% endif %}
+</section>
 
-  <div class="col-md-4">
-    <section class="csui-bento-card">
-      <div class="sr-kpi-head">
-        <span class="sr-kpi-label">Mahasiswa Terdaftar</span>
-        <span class="sr-kpi-icon sr-kpi-icon-green" aria-hidden="true"><i class="bi bi-people"></i></span>
-      </div>
-      <div class="sr-kpi-num my-2">{{ stats.total_students }}</div>
-      <div class="d-flex justify-content-between align-items-center">
-        <span class="sr-kpi-sub mt-0">Peserta unik pada kelas</span>
-        <a href="{% url 'grades:grade_list' %}" class="csui-bento-link mt-0">Daftar Nilai <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
-      </div>
-    </section>
-  </div>
-
-  <div class="col-md-4">
-    <section class="csui-bento-card">
-      <div class="sr-kpi-head">
-        <span class="sr-kpi-label">Komponen Penilaian</span>
-        <span class="sr-kpi-icon sr-kpi-icon-amber" aria-hidden="true"><i class="bi bi-clipboard2-data"></i></span>
-      </div>
-      <div class="sr-kpi-num my-2">{{ stats.total_assessments }}</div>
-      <div class="d-flex justify-content-between align-items-center">
-        <span class="sr-kpi-sub mt-0">Kuis, UTS, UAS, Tugas</span>
-        <a href="{% url 'dashboard:import_grades_excel' %}" class="csui-bento-link mt-0">Impor Nilai <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
-      </div>
-    </section>
-  </div>
-</div>
-
-<!-- Row 2: Charts -->
+<!-- Row 2: Component spread (range plot) + letter-grade distribution -->
 <div class="row g-4 mb-4">
   <div class="col-lg-8">
     <section class="sr-panel h-100">
       <div class="sr-panel-header">
         <div>
-          <h2 class="sr-section-title">Rata-Rata Nilai per Komponen</h2>
-          <p class="sr-section-sub">Capaian kelas per komponen. Garis merah putus-putus menandai batas A (85).</p>
+          <h2 class="sr-section-title">Sebaran Nilai per Komponen</h2>
+          <p class="sr-section-sub">Batang menunjukkan nilai terendah sampai tertinggi, titik adalah rata-rata kelas.</p>
+        </div>
+        <div class="asd-legend" aria-hidden="true">
+          <span><i class="asd-legend-range"></i>Rentang</span>
+          <span><i class="asd-legend-dot"></i>Rata-rata</span>
+          <span><i class="asd-legend-line"></i>Batas A</span>
         </div>
       </div>
-      <div class="sr-panel-body">
-        {% if assessments %}
-          <div class="sr-chart-wrap">
-            <canvas id="assistantAssessmentChart"></canvas>
+
+      {% if spread_groups %}
+        <div class="asd-spread">
+          <div class="asd-row asd-axis" aria-hidden="true">
+            <span></span>
+            <div class="asd-axis-ticks">
+              <span style="left: 0%;">40</span>
+              <span style="left: 25%;">55</span>
+              <span style="left: 50%;">70</span>
+              <span style="left: 75%;">85</span>
+              <span style="left: 100%;">100</span>
+            </div>
+            <span class="asd-col-head">Rata-rata</span>
+            <span class="asd-col-head">Dinilai</span>
           </div>
-        {% else %}
-          <div class="py-5 text-center text-muted small">Belum ada komponen penilaian pada kelas Anda.</div>
-        {% endif %}
-      </div>
+
+          {% for group in spread_groups %}
+            <div class="asd-group-head">
+              <span class="fw-semibold">{{ group.course_class.class_name }}</span>
+              <span class="text-muted">{{ group.course_class.name }}</span>
+            </div>
+            {% for row in group.rows %}
+              <a href="{% url 'grades:grade_batch_input' row.assessment.id %}" class="asd-row asd-item">
+                <span class="asd-item-title">
+                  <span class="text-truncate">{{ row.assessment.title }}</span>
+                  <span class="sr-tag {{ row.assessment.type_badge_class }}">{{ row.assessment.short_type_label }}</span>
+                </span>
+
+                <span class="asd-track" role="img" aria-label="{{ row.assessment.title }}: rentang {% if row.min is not None %}{{ row.min|floatformat:1 }} sampai {{ row.max|floatformat:1 }}, rata-rata {{ row.avg|floatformat:2 }}{% else %}belum ada nilai{% endif %}">
+                  <span class="asd-track-band" aria-hidden="true"></span>
+                  <span class="asd-track-a" aria-hidden="true"></span>
+                  {% if row.avg is not None %}
+                    <span class="asd-track-range" style="left: {{ row.min_pct|stringformat:'0.1f' }}%; width: {{ row.range_pct|stringformat:'0.1f' }}%;" aria-hidden="true"></span>
+                    <span class="asd-track-dot {% if row.above_a %}is-a{% endif %}" style="left: {{ row.avg_pct|stringformat:'0.1f' }}%;" aria-hidden="true"></span>
+                  {% endif %}
+                </span>
+
+                <span class="asd-item-avg sr-num">
+                  {% if row.avg is not None %}{{ row.avg|floatformat:2 }} <span class="asd-item-letter">{{ row.letter }}</span>{% else %}<span class="text-muted">—</span>{% endif %}
+                </span>
+                <span class="asd-item-graded sr-num {% if row.missing %}is-missing{% endif %}" title="{% if row.missing %}{{ row.missing }} mahasiswa belum dinilai{% else %}Lengkap{% endif %}">
+                  {{ row.graded }}/{{ row.expected }}
+                </span>
+              </a>
+            {% endfor %}
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="sr-panel-body py-5 text-center">
+          <p class="text-muted small mb-3">Belum ada komponen penilaian pada kelas Anda.</p>
+          <a href="{% url 'grades:assistant_classes' %}" class="btn btn-sr-primary btn-sm">Tambah Komponen</a>
+        </div>
+      {% endif %}
     </section>
   </div>
 
   <div class="col-lg-4">
-    <section class="sr-panel h-100">
+    <section class="sr-panel h-100" id="assistantDistributionChart">
       <div class="sr-panel-header">
         <div>
-          <h2 class="sr-section-title">Distribusi Nilai</h2>
-          <p class="sr-section-sub">Sebaran rentang huruf mutu peserta.</p>
+          <h2 class="sr-section-title">Distribusi Huruf Mutu</h2>
+          <p class="sr-section-sub">Dari {{ grade_bands.total }} entri nilai pada kelas Anda.</p>
         </div>
       </div>
       <div class="sr-panel-body">
-        {% if stats.total_grades %}
-          <div class="sr-chart-wrap">
-            <canvas id="assistantDistributionChart"></canvas>
+        {% if grade_bands.total %}
+          <p class="asd-dist-headline">
+            <span class="sr-num">{{ grade_bands.a_share|floatformat:0 }}%</span>
+            nilai mencapai huruf A
+          </p>
+
+          <div class="asd-stack" role="img" aria-label="{% for b in grade_bands.bands %}{{ b.label }} {{ b.pct|floatformat:0 }} persen{% if not forloop.last %}, {% endif %}{% endfor %}">
+            {% for b in grade_bands.bands %}
+              {% if b.count %}
+                <span class="asd-stack-seg {{ b.css }}" style="width: {{ b.pct|stringformat:'0.1f' }}%;" title="{{ b.label }}: {{ b.count }} nilai"></span>
+              {% endif %}
+            {% endfor %}
           </div>
+
+          <table class="asd-dist-table">
+            <tbody>
+              {% for b in grade_bands.bands %}
+                <tr class="{% if not b.count %}is-empty{% endif %}">
+                  <td><span class="asd-swatch {{ b.css }}" aria-hidden="true"></span>{{ b.label }}</td>
+                  <td class="text-muted sr-num">{{ b.range }}</td>
+                  <td class="text-end sr-num fw-semibold">{{ b.count }}</td>
+                  <td class="text-end sr-num text-muted">{{ b.pct|floatformat:0 }}%</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+
+          {% if component_extremes %}
+            <div class="asd-extremes">
+              <a href="{% url 'grades:grade_batch_input' component_extremes.best.assessment.id %}" class="asd-extreme">
+                <span class="asd-extreme-label">Rata-rata tertinggi</span>
+                <span class="asd-extreme-title">{{ component_extremes.best.assessment.title }}</span>
+                <span class="asd-extreme-meta">{{ component_extremes.best.assessment.course_class.class_name }} · <strong class="sr-num">{{ component_extremes.best.avg|floatformat:2 }}</strong></span>
+              </a>
+              <a href="{% url 'grades:grade_batch_input' component_extremes.worst.assessment.id %}" class="asd-extreme">
+                <span class="asd-extreme-label">Perlu perhatian</span>
+                <span class="asd-extreme-title">{{ component_extremes.worst.assessment.title }}</span>
+                <span class="asd-extreme-meta">{{ component_extremes.worst.assessment.course_class.class_name }} · <strong class="sr-num">{{ component_extremes.worst.avg|floatformat:2 }}</strong></span>
+              </a>
+            </div>
+          {% endif %}
         {% else %}
           <div class="py-5 text-center text-muted small">Belum ada data nilai.</div>
         {% endif %}
@@ -270,7 +339,4 @@
 {{ chart_payload|json_script:"assistant-chart-data" }}
 {% endblock %}
 
-{% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="{% static 'js/charts.js' %}?v=4"></script>
-{% endblock %}
+
