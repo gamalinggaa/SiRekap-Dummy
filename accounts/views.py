@@ -158,7 +158,6 @@ def register_view(request):
 def logout_view(request):
     """CSRF-protected POST logout."""
     logout(request)
-    messages.info(request, "Anda telah keluar dari SiRekap.")
     return redirect("accounts:login")
 
 
