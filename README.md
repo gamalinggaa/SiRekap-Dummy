@@ -23,21 +23,21 @@ Mahasiswa sering kali harus mengambil lembar kuis secara fisik di sekretariat ha
 ### Fitur Utama
 1. **Login (NPM / Username / Email) & Registrasi Terverifikasi Peran**
    - Login langsung menggunakan **NPM, Username, atau Email + Kata Sandi** (100% mandiri tanpa ketergantungan SSO/Google OAuth eksternal).
-   - **Registrasi Mahasiswa** (`/accounts/register/`): Wajib mengisi NPM agar otomatis terdeteksi **Angkatan** (`26...` → `2026`, `24...` → `2024`, dst.) dan langsung dicocokkan dengan seluruh **Roster SIAK NG** di Fasilkom UI. Opsional memasukkan **Kode Kelas** (mis. `DDP1A-2026`) atau bergabung kapan saja lewat fitur **Gabung Kelas**.
+   - **Registrasi Mahasiswa** (`/accounts/register/`): Wajib mengisi NPM agar otomatis terdeteksi **Angkatan** (`26...` → `2026`, `24...` → `2024`, dst.) dan langsung dicocokkan dengan seluruh **Roster SATU UI / SLCM** di Fasilkom UI. Opsional memasukkan **Kode Kelas** (mis. `DDP1A-2026`) atau bergabung kapan saja lewat menu khusus **Gabung Kelas**.
    - **Registrasi Asisten Dosen**: Dilindungi dengan **Kode Verifikasi Asisten** unik per kelas (mis. `ASDOS-DDP1A-2026`) yang dikelola di Panel Admin — mencegah mahasiswa mendaftar sendiri sebagai asisten dosen tanpa izin.
-2. **Auto-Catch Roster SIAK NG & Nilai Pra-Registrasi (Skala 1 Fasilkom + Kating)**
-   - Admin atau Asisten Dosen cukup mengunggah daftar peserta kelas dari SIAK NG (`.xlsx` berisi `NPM` & `Nama`) atau menambah NPM satuan di halaman **Roster SIAK NG** per kelas.
+2. **Auto-Catch Roster SATU UI / SLCM & Nilai Pra-Registrasi (Skala 1 Fasilkom + Kating)**
+   - Admin atau Asisten Dosen cukup mengunggah daftar peserta kelas dari SATU UI / SLCM (`.xlsx` berisi `NPM` & `Nama`) atau menambah NPM satuan di halaman **Roster SATU UI / SLCM** per kelas.
    - Begitu mahasiswa baru maupun kakak tingkat (kating) mendaftar atau login dengan NPM tersebut, sistem **otomatis memasukkan mereka ke seluruh kelas yang cocok** sekaligus **mengklaim seluruh nilai pra-registrasi** (`PendingGrade`) yang sudah diinput asisten sebelumnya.
    - **Dual-Mode Kating (`Asisten` ↔ `Mahasiswa`)**: Kating yang mengampu mata kuliah (mis. Asdos `DDP1 A`) sekaligus mengambil mata kuliah tingkat lanjut (mis. Mahasiswa `Basdat A`) mendapat tombol ganti mode cepat di top navbar, disertai proteksi ketat **anti self-grading** (asisten tidak pernah bisa mendaftar/dinilai sebagai mahasiswa di kelas yang diampunya sendiri).
    - **Filter Semester Lintas Angkatan**: Dashboard dan rekap nilai otomatis menampilkan filter semester terbaru-ke-lama (`Gasal 2026/2027`, `Genap 2025/2026`, dst.) untuk mahasiswa/kating yang memiliki kelas di lebih dari satu semester.
 3. **Dashboard Berbasis Peran & Panel Admin Terintegrasi**
    - Desain terang & lapang bergaya situs resmi **Fasilkom UI (`cs.ui.ac.id`)** dengan **Top Navigation Bar** putih, logo resmi Fasilkom UI, serta palet **Biru (`#163269`) & Merah (`#D61B23`)**.
    - **Dashboard Mahasiswa**: Cincin skor SVG, rata-rata kuis vs ujian, grafik tren terhadap rata-rata kelas, progres per kelas, filter semester & kelas, gabung kelas cepat, dan nilai terbaru.
-   - **Dashboard Asisten Dosen**: Ringkasan rata-rata kelas, grafik per komponen & distribusi nilai, salin kode gabung mahasiswa 1 klik, serta pengelolaan Roster SIAK NG & kuis/UTS/UAS.
-   - **Panel Admin Terintegrasi (`/panel-admin/`)**: Kelola pengguna, ubah peran, buat/edit kelas beserta kode gabung, kode undangan asisten, Roster SIAK NG, serta pantau nilai lintas kelas tanpa perlu membuka Django Admin.
+   - **Dashboard Asisten Dosen**: Ringkasan rata-rata kelas, grafik per komponen & distribusi nilai, salin kode gabung mahasiswa 1 klik, serta pengelolaan Roster SATU UI / SLCM & kuis/UTS/UAS.
+   - **Panel Admin Terintegrasi (`/panel-admin/`)**: Kelola pengguna, ubah peran, buat/edit kelas beserta kode gabung, kode undangan asisten, Roster SATU UI / SLCM, serta pantau nilai lintas kelas tanpa perlu membuka Django Admin.
 4. **Pengelolaan & Input Nilai Kuis oleh Asisten Dosen**
    - Tambah, edit, dan hapus komponen penilaian per kelas.
-   - Input nilai massal satu kuis untuk seluruh mahasiswa (termasuk peserta **Roster SIAK NG** yang belum registrasi!) maupun edit satuan, disertai pencatatan **Riwayat Perubahan Nilai** (*audit trail*).
+   - Input nilai massal satu kuis untuk seluruh mahasiswa (termasuk peserta **Roster SATU UI / SLCM** yang belum registrasi!) maupun edit satuan, disertai pencatatan **Riwayat Perubahan Nilai** (*audit trail*).
    - Pencarian & filter nilai berdasarkan nama mahasiswa, NPM, kelas, dan jenis komponen.
 5. **Pemantauan Nilai oleh Mahasiswa**
    - Halaman rekap nilai pribadi dengan filter semester/kelas/komponen, pencarian, konversi huruf mutu UI (`A` hingga `E`), catatan asisten, dan riwayat pembaruan nilai.
@@ -47,7 +47,7 @@ Mahasiswa sering kali harus mengambil lembar kuis secara fisik di sekretariat ha
 - **Perencanaan & Target Nilai**: Membantu mahasiswa mensimulasikan nilai minimal yang perlu dicapai pada kuis/komponen berikutnya (mode rata-rata maupun bobot nilai akhir `%`) lengkap dengan tabel acuan huruf mutu UI (`A`, `A-`, `B+`, `B`).
 - **Pengelolaan Nilai Ujian (UTS, UAS, & Tugas)**: Cakupan komponen penilaian tidak terbatas pada Kuis, melainkan juga UTS, UAS, dan Tugas/Lab beserta bobot masing-masing.
 - **Ekspor Nilai Pribadi ke Excel (`openpyxl`) & Cetak PDF**: Mahasiswa dapat mengunduh rekap nilai pribadi berformat `.xlsx` rapi (sinkron dengan filter **Semester** & **Kelas**, termasuk ringkasan per kelas & proteksi *Excel formula injection*) atau langsung klik **Cetak / PDF** dengan kop resmi Fasilkom UI (`@media print`). Asisten dosen juga dapat mengekspor matriks rekap satu kelas penuh.
-- **Notifikasi Nilai Ringan**: Indikator lonceng di navbar yang memberi tahu mahasiswa setiap kali ada nilai baru dipublikasikan, nilai diperbarui, atau kelas/nilai pra-registrasi otomatis terhubung dari Roster SIAK NG.
+- **Notifikasi Nilai Ringan**: Indikator lonceng di navbar yang memberi tahu mahasiswa setiap kali ada nilai baru dipublikasikan, nilai diperbarui, atau kelas/nilai pra-registrasi otomatis terhubung dari Roster SATU UI / SLCM.
 - **Impor Nilai dari Excel (`openpyxl`)**: Asisten dosen dapat mengunduh template `.xlsx` yang sudah berisi daftar NPM mahasiswa di kelasnya, lalu mengunggah file nilai dengan validasi otomatis rentang `0–100`, cek keanggotaan kelas/roster, dan laporan detail baris berhasil/gagal.
 
 ### Batasan & Keamanan Sistem
@@ -115,13 +115,13 @@ Buka browser dan kunjungi `http://127.0.0.1:8000/`.
 | **Asisten Dosen (2022)** | `asdos_basdat` | `2206112233` | `sirekap123` | Mengampu Basdat A & Matdis1 A |
 | **Admin (Panel Terintegrasi)** | `admin` | — | `admin123` | `/panel-admin/` (Kelola Pengguna, Peran, Kelas, Roster & Monitoring) |
 
-> **Uji Coba Auto-Catch Roster SIAK NG:** Coba daftar akun Mahasiswa baru di `/accounts/register/` menggunakan NPM **`2406556677`** (kosongkan Kode Kelas). Akun baru tersebut akan langsung terdeteksi sebagai **Angkatan 2024**, otomatis masuk ke **Basdat A & DDP1 A**, dan langsung menerima **3 nilai pra-registrasi** yang sudah diinput asisten!
+> **Uji Coba Auto-Catch Roster SATU UI / SLCM:** Coba daftar akun Mahasiswa baru di `/accounts/register/` menggunakan NPM **`2406556677`** (kosongkan Kode Kelas). Akun baru tersebut akan langsung terdeteksi sebagai **Angkatan 2024**, otomatis masuk ke **Basdat A & DDP1 A**, dan langsung menerima **3 nilai pra-registrasi** yang sudah diinput asisten!
 
 ---
 
 ## Pengujian Otomatis
 
-Jalankan seluruh unit & integration tests (autentikasi, RBAC, Roster SIAK NG auto-catch, dual-mode kating, validasi `0–100`, notifikasi, target planner, impor/ekspor Excel, dan security headers):
+Jalankan seluruh unit & integration tests (autentikasi, RBAC, Roster SATU UI / SLCM auto-catch, dual-mode kating, validasi `0–100`, notifikasi, target planner, impor/ekspor Excel, dan security headers):
 
 ```bash
 python manage.py test -v 2

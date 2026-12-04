@@ -230,7 +230,7 @@ def add_roster_entry(
     student_name: str = "",
 ) -> tuple[ClassRoster, bool, bool]:
     """
-    Add or update a student NPM in a class's pre-enrollment roster (from SIAK NG).
+    Add or update a student NPM in a class's pre-enrollment roster (from SATU UI / SLCM).
     If a User with that NPM already exists (and is not an assistant of this class),
     immediately enrolls them and claims any pending grades.
     Returns (roster_entry, created, linked_to_existing_user).
@@ -347,7 +347,7 @@ def sync_user_enrollments_and_pending_grades(user: User) -> dict:
         Notification.objects.create(
             recipient=user,
             category=Notification.Category.CLASS_ENROLLED,
-            title="Sinkronisasi Roster SIAK NG",
+            title="Sinkronisasi Roster SATU UI / SLCM",
             message=" · ".join(summary_parts),
             target_url="/grades/my-grades/",
         )

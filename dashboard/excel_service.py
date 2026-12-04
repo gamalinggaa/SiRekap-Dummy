@@ -395,7 +395,7 @@ class RosterImportResult:
 
 
 def generate_roster_template_xlsx(course_class: CourseClass) -> BytesIO:
-    """Generate a clean SIAK NG-compatible .xlsx roster template (NPM, Nama Mahasiswa)."""
+    """Generate a clean SATU UI / SLCM-compatible .xlsx roster template (NPM, Nama Mahasiswa)."""
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "Daftar Peserta"
@@ -420,7 +420,7 @@ def generate_roster_template_xlsx(course_class: CourseClass) -> BytesIO:
 
     guide = wb.create_sheet(title="Petunjuk")
     guide_rows = [
-        ("Panduan Impor Roster Peserta Kelas (SIAK NG)", ""),
+        ("Panduan Impor Roster Peserta Kelas (SATU UI / SLCM)", ""),
         ("Kelas", course_class.full_label),
         ("Format Kolom", "Wajib memiliki kolom 'NPM' (8–20 digit angka). Kolom 'Nama' bersifat opsional."),
         ("Cara Kerja Auto-Catch", "Mahasiswa/kating yang NPM-nya tercantum di sini akan OTOMATIS masuk ke kelas ini begitu mereka mendaftar atau login di SiRekap."),
@@ -439,7 +439,7 @@ def generate_roster_template_xlsx(course_class: CourseClass) -> BytesIO:
 
 
 def import_roster_from_xlsx(*, uploaded_file, course_class: CourseClass) -> RosterImportResult:
-    """Import pre-enrollment student NPM list from a SIAK NG Excel (.xlsx) sheet."""
+    """Import pre-enrollment student NPM list from a SATU UI / SLCM Excel (.xlsx) sheet."""
     ext = Path(getattr(uploaded_file, "name", "")).suffix.lower()
     if ext != ".xlsx":
         raise ValidationError("Format file tidak didukung. Unggah file Excel berformat .xlsx.")
@@ -608,7 +608,7 @@ def import_grades_from_xlsx(
         notes_str = "" if raw_notes is None else str(raw_notes).strip()
         student = by_npm.get(npm_str) or by_username.get(npm_str.lower())
         if student is None:
-            # Support pre-registration grading if NPM exists in ClassRoster (SIAK NG list)
+            # Support pre-registration grading if NPM exists in ClassRoster (SATU UI / SLCM list)
             if npm_str in rostered_npms:
                 try:
                     upsert_pending_grade(

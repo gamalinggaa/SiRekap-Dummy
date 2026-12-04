@@ -7,7 +7,7 @@ app_name = "grades"
 urlpatterns = [
     # Mahasiswa
     path("my-grades/", views.student_grades_view, name="student_grades"),
-    # Asisten Dosen — Kelas, Roster SIAK NG & Komponen Penilaian (Kuis, UTS, UAS, Tugas)
+    # Asisten Dosen — Kelas, Roster SATU UI / SLCM & Komponen Penilaian (Kuis, UTS, UAS, Tugas)
     path("classes/", views.assistant_class_list_view, name="assistant_classes"),
     path("classes/<int:class_id>/", views.class_detail_view, name="class_detail"),
     path("classes/<int:class_id>/roster/", views.class_roster_view, name="class_roster"),

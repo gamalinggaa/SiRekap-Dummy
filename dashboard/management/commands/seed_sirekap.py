@@ -431,7 +431,7 @@ class Command(BaseCommand):
                 notify=False,
             )
 
-        # 9. Seed SIAK NG ClassRoster entries (including an unclaimed kating demo NPM 2406556677 with PendingGrades)
+        # 9. Seed SATU UI / SLCM ClassRoster entries (including an unclaimed kating demo NPM 2406556677 with PendingGrades)
         for cls in (ddp1_a, psd_a, basdat_a, matdis1_a):
             for st in cls.students.all():
                 if st.npm:
@@ -474,7 +474,7 @@ class Command(BaseCommand):
                     npm=demo_unclaimed_npm,
                     raw_score="90.00",
                     actor=asdos_a,
-                    notes="Nilai pra-registrasi dari roster SIAK NG.",
+                    notes="Nilai pra-registrasi dari roster SATU UI / SLCM.",
                 )
 
         # 10. Seed sample unread grade notifications (idempotent: only if user has none yet)

@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Q
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -103,7 +104,7 @@ def register_view(request):
             elif added_n or claimed_n:
                 messages.success(
                     request,
-                    f"Akun berhasil dibuat! Sistem otomatis mendeteksi {added_n} kelas dari roster SIAK NG dan menghubungkan {claimed_n} nilai untuk NPM {user.npm}.",
+                    f"Akun berhasil dibuat! Sistem otomatis mendeteksi {added_n} kelas dari roster SATU UI / SLCM dan menghubungkan {claimed_n} nilai untuk NPM {user.npm}.",
                 )
             elif form.matched_student_class:
                 messages.success(
@@ -152,73 +153,120 @@ def logout_view(request):
 
 
 @login_required
-@require_POST
 def join_class_view(request):
-    """Allow logged-in users to join a class as student (join_code) or as assistant (assistant_invite_code for Asisten Dosen)."""
-    form = JoinClassForm(request.POST)
-    active_mode = request.session.get("active_mode")
-    fallback = (
-        "grades:assistant_classes"
-        if (request.user.is_asisten_dosen and active_mode != "student")
-        else "dashboard:student"
-    )
-    if not form.is_valid():
-        messages.error(request, "Masukkan kode kelas yang valid.")
-        return redirect(fallback)
+    """Dedicated Gabung Kelas page (GET) and code enrollment handler (POST)."""
+    if request.user.is_admin_panel:
+        messages.info(request, "Administrator mengelola seluruh kelas langsung dari Panel Admin.")
+        return redirect("dashboard:admin_classes")
 
-    raw_code = form.cleaned_data["code"].strip().upper()
+    if request.method == "POST":
+        form = JoinClassForm(request.POST)
+        if not form.is_valid():
+            messages.error(request, "Masukkan kode kelas yang valid.")
+            return redirect("accounts:join_class")
 
-    # 1. Assistant invite code — strictly restricted to Asisten Dosen accounts
-    if request.user.is_asisten_dosen:
-        asst_cls = CourseClass.objects.filter(assistant_invite_code__iexact=raw_code).first()
-        if asst_cls is not None:
-            if asst_cls.students.filter(pk=request.user.pk).exists():
+        raw_code = form.cleaned_data["code"].strip().upper()
+
+        # 1. Assistant invite code — strictly restricted to Asisten Dosen accounts
+        if request.user.is_asisten_dosen:
+            asst_cls = CourseClass.objects.filter(assistant_invite_code__iexact=raw_code).first()
+            if asst_cls is not None:
+                if asst_cls.students.filter(pk=request.user.pk).exists():
+                    messages.error(
+                        request,
+                        f"Anda sudah terdaftar sebagai mahasiswa di kelas {asst_cls.class_name}, sehingga tidak dapat menjadi asisten pada kelas yang sama.",
+                    )
+                    return redirect("accounts:join_class")
+                if asst_cls.assistants.filter(pk=request.user.pk).exists():
+                    messages.info(
+                        request,
+                        f"Anda sudah terdaftar sebagai asisten pada kelas {asst_cls.class_name}.",
+                    )
+                else:
+                    asst_cls.assistants.add(request.user)
+                    messages.success(
+                        request,
+                        f"Berhasil bergabung mengampu kelas {asst_cls.class_name} ({asst_cls.name}).",
+                    )
+                return redirect("grades:class_detail", class_id=asst_cls.id)
+
+        # 2. Student join_code — allowed for Mahasiswa AND kating Asisten Dosen taking other courses
+        cls = CourseClass.objects.filter(join_code__iexact=raw_code).first()
+        if cls is None:
+            if request.user.is_asisten_dosen:
                 messages.error(
                     request,
-                    f"Anda sudah terdaftar sebagai mahasiswa di kelas {asst_cls.class_name}, sehingga tidak dapat menjadi asisten pada kelas yang sama.",
+                    f"Kode '{raw_code}' tidak ditemukan. Gunakan kode asisten untuk mengampu kelas, atau kode kelas mahasiswa untuk mengambil mata kuliah lain.",
                 )
-                return redirect(fallback)
-            if asst_cls.assistants.filter(pk=request.user.pk).exists():
-                messages.info(request, f"Anda sudah terdaftar sebagai asisten pada kelas {asst_cls.class_name}.")
             else:
-                asst_cls.assistants.add(request.user)
-                messages.success(
+                messages.error(
                     request,
-                    f"Berhasil bergabung mengampu kelas {asst_cls.class_name} ({asst_cls.name}).",
+                    f"Kode kelas '{raw_code}' tidak ditemukan. Periksa kembali kode dari asisten dosen Anda.",
                 )
-            return redirect("grades:class_detail", class_id=asst_cls.id)
+            return redirect("accounts:join_class")
 
-    # 2. Student join_code — allowed for Mahasiswa AND kating Asisten Dosen taking other courses
-    cls = CourseClass.objects.filter(join_code__iexact=raw_code).first()
-    if cls is None:
-        if request.user.is_asisten_dosen:
+        if cls.assistants.filter(pk=request.user.pk).exists():
             messages.error(
                 request,
-                f"Kode '{raw_code}' tidak ditemukan. Gunakan kode asisten untuk mengampu kelas, atau kode kelas mahasiswa untuk mengambil mata kuliah lain.",
+                f"Anda adalah asisten dosen di kelas {cls.class_name} sehingga tidak dapat bergabung sebagai mahasiswa di kelas yang sama.",
             )
+            return redirect("accounts:join_class")
+
+        if cls.students.filter(pk=request.user.pk).exists():
+            messages.info(request, f"Anda sudah terdaftar pada kelas {cls.class_name}.")
         else:
-            messages.error(
-                request,
-                f"Kode kelas '{raw_code}' tidak ditemukan. Periksa kembali kode dari asisten dosen Anda.",
-            )
-        return redirect(fallback)
+            cls.students.add(request.user)
+            sync_user_enrollments_and_pending_grades(request.user)
+            messages.success(request, f"Berhasil bergabung ke kelas {cls.class_name} ({cls.name}).")
+            if request.user.is_dual_role:
+                request.session["active_mode"] = "student"
+        return redirect("dashboard:student")
 
-    if cls.assistants.filter(pk=request.user.pk).exists():
-        messages.error(
-            request,
-            f"Anda adalah asisten dosen di kelas {cls.class_name} sehingga tidak dapat bergabung sebagai mahasiswa di kelas yang sama.",
+    # GET: Display dedicated Gabung Kelas page with searchable Fasilkom class directory
+    query = request.GET.get("q", "").strip()
+    classes_qs = CourseClass.objects.all().annotate(
+        student_count=Count("students", distinct=True)
+    ).order_by("-semester", "code", "class_name")
+    if query:
+        classes_qs = classes_qs.filter(
+            Q(code__icontains=query)
+            | Q(name__icontains=query)
+            | Q(class_name__icontains=query)
+            | Q(lecturer__icontains=query)
+            | Q(semester__icontains=query)
         )
-        return redirect(fallback)
 
-    if cls.students.filter(pk=request.user.pk).exists():
-        messages.info(request, f"Anda sudah terdaftar pada kelas {cls.class_name}.")
-    else:
-        cls.students.add(request.user)
-        sync_user_enrollments_and_pending_grades(request.user)
-        messages.success(request, f"Berhasil bergabung ke kelas {cls.class_name} ({cls.name}).")
-        if request.user.is_dual_role:
-            request.session["active_mode"] = "student"
-    return redirect("dashboard:student")
+    enrolled_ids = set(request.user.enrolled_classes.values_list("id", flat=True))
+    assisted_ids = set(request.user.assisted_classes.values_list("id", flat=True))
+
+    catalog_rows = []
+    for cls in classes_qs:
+        if cls.id in assisted_ids:
+            relation = "assistant"
+        elif cls.id in enrolled_ids:
+            relation = "student"
+        else:
+            relation = "available"
+        catalog_rows.append({"course_class": cls, "relation": relation})
+
+    demo_codes = []
+    if settings.DEBUG:
+        demo_codes = list(
+            CourseClass.objects.all()
+            .order_by("code", "class_name")
+            .values("class_name", "join_code", "assistant_invite_code")[:5]
+        )
+
+    return render(
+        request,
+        "accounts/join_class.html",
+        {
+            "form": JoinClassForm(),
+            "catalog_rows": catalog_rows,
+            "query": query,
+            "demo_codes": demo_codes,
+        },
+    )
 
 
 @login_required

@@ -231,7 +231,7 @@ def import_grades_excel_view(request):
                 )
             else:
                 pending_part = (
-                    f", serta {import_result.pending_count} nilai pra-registrasi (roster SIAK NG)"
+                    f", serta {import_result.pending_count} nilai pra-registrasi (roster SATU UI / SLCM)"
                     if import_result.pending_count
                     else ""
                 )

@@ -27,9 +27,10 @@ _NAV_SECTION_BY_URL = {
     "grade_list": "grades",
     "grade_edit": "grades",
     "student_grades": "grades",
-    # Import Excel & Planner
+    # Import Excel, Planner & Join Class
     "import_grades_excel": "import",
     "target_planner": "planner",
+    "join_class": "join_class",
     # History / Audit
     "grade_history": "history",
 }

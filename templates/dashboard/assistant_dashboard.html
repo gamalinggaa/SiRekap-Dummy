@@ -30,6 +30,7 @@
         {% endfor %}
       </select>
     </form>
+    <a href="{% url 'accounts:join_class' %}" class="btn btn-sr-secondary btn-sm">Gabung kelas</a>
     <a href="{% url 'dashboard:import_grades_excel' %}" class="btn btn-sr-secondary btn-sm">Impor Excel</a>
     <a href="{% url 'grades:assistant_classes' %}" class="btn btn-sr-primary btn-sm">Kelola kuis &amp; nilai</a>
   </div>

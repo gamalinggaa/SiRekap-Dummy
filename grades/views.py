@@ -1,4 +1,4 @@
-"""Views for Quiz/Exam management, Grade input/update, Roster SIAK NG, Search, and Audit History."""
+"""Views for Quiz/Exam management, Grade input/update, Roster SATU UI / SLCM, Search, and Audit History."""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -188,7 +188,7 @@ def class_detail_view(request, class_id: int):
 
 @asisten_or_admin_required
 def class_roster_view(request, class_id: int):
-    """Manage pre-enrollment SIAK NG NPM roster for auto-catching students & kating on register/login."""
+    """Manage pre-enrollment SATU UI / SLCM NPM roster for auto-catching students & kating on register/login."""
     course_class = get_assistant_class_or_403(request.user, class_id)
     upload_form = RosterUploadForm()
     single_form = RosterSingleAddForm()
@@ -213,7 +213,7 @@ def class_roster_view(request, class_id: int):
                     else:
                         messages.success(
                             request,
-                            f"Roster SIAK NG berhasil diimpor! {import_result.added_count} NPM baru ditambahkan, "
+                            f"Roster SATU UI / SLCM berhasil diimpor! {import_result.added_count} NPM baru ditambahkan, "
                             f"{import_result.updated_count} diperbarui, dan {import_result.auto_linked_count} akun aktif langsung masuk ke kelas.",
                         )
                 except ValidationError as exc:
@@ -296,7 +296,7 @@ def class_roster_view(request, class_id: int):
 
 @asisten_or_admin_required
 def class_roster_template_view(request, class_id: int):
-    """Download a SIAK NG-compatible .xlsx roster template for a class."""
+    """Download a SATU UI / SLCM-compatible .xlsx roster template for a class."""
     course_class = get_assistant_class_or_403(request.user, class_id)
     buffer = generate_roster_template_xlsx(course_class)
     filename = f"Template_Roster_{slugify(course_class.class_name)}.xlsx"

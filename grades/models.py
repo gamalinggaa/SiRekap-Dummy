@@ -366,7 +366,7 @@ class GradeHistory(models.Model):
 
 class ClassRoster(models.Model):
     """
-    Pre-enrollment student roster per class (typically imported from SIAK NG Excel).
+    Pre-enrollment student roster per class (typically imported from SATU UI / SLCM Excel).
     Enables automatic class enrollment ('auto-catch') the moment a student or kating
     registers or logs in with a matching NPM.
     """
@@ -385,7 +385,7 @@ class ClassRoster(models.Model):
     student_name = models.CharField(
         max_length=150,
         blank=True,
-        verbose_name="Nama Sesuai SIAK NG",
+        verbose_name="Nama Sesuai SATU UI / SLCM",
     )
     claimed_user = models.ForeignKey(
         settings.AUTH_USER_MODEL,

@@ -163,7 +163,7 @@ class GradeSearchForm(forms.Form):
 
 
 class RosterUploadForm(forms.Form):
-    """Upload SIAK NG student list (.xlsx) to pre-enroll NPMs into a class."""
+    """Upload SATU UI / SLCM student list (.xlsx) to pre-enroll NPMs into a class."""
 
     excel_file = forms.FileField(
         label="File Excel Daftar Peserta (.xlsx)",
@@ -206,7 +206,7 @@ class RosterSingleAddForm(forms.Form):
         widget=forms.TextInput(
             attrs={
                 "class": "form-control",
-                "placeholder": "Nama sesuai SIAK NG",
+                "placeholder": "Nama sesuai SATU UI / SLCM",
             }
         ),
     )

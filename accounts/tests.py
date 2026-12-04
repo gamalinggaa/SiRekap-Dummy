@@ -135,8 +135,16 @@ class AccountsAuthAndSecurityTests(TestCase):
         self.assertTrue(self.course.assistants.filter(pk=asdos.pk).exists())
 
     def test_join_class_enforces_student_vs_assistant_codes(self):
-        # Student cannot use assistant invite code to escalate or join
+        # Dedicated GET page renders catalog and sets exact NAV_SECTION
         self.client.force_login(self.student)
+        page_resp = self.client.get(reverse("accounts:join_class"))
+        self.assertEqual(page_resp.status_code, 200)
+        self.assertEqual(page_resp.context["NAV_SECTION"], "join_class")
+        self.assertContains(page_resp, "DDP1 A")
+        # Secret assistant invite code must NEVER be exposed to Mahasiswa
+        self.assertNotContains(page_resp, "ASDOS-DDP1A-2026")
+
+        # Student cannot use assistant invite code to escalate or join
         self.client.post(reverse("accounts:join_class"), {"code": "ASDOS-DDP1A-2026"})
         self.assertFalse(self.course.assistants.filter(pk=self.student.pk).exists())
         self.assertFalse(self.course.students.filter(pk=self.student.pk).exists())

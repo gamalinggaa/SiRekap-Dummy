@@ -8,9 +8,14 @@
     <h1 class="sr-page-title">Kelas tanggung jawab saya</h1>
     <p class="sr-page-subtitle">Pilih kelas untuk menambah komponen kuis/ujian, menginput nilai mahasiswa, atau mengekspor rekap.</p>
   </div>
-  <a href="{% url 'dashboard:import_grades_excel' %}" class="btn btn-sr-secondary btn-sm">
-    <i class="bi bi-upload me-1" aria-hidden="true"></i>Impor nilai Excel
-  </a>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'accounts:join_class' %}" class="btn btn-sr-secondary btn-sm">
+      <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Gabung kelas
+    </a>
+    <a href="{% url 'dashboard:import_grades_excel' %}" class="btn btn-sr-primary btn-sm">
+      <i class="bi bi-upload me-1" aria-hidden="true"></i>Impor nilai Excel
+    </a>
+  </div>
 </div>
 
 <section class="sr-panel">

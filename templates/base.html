@@ -86,6 +86,9 @@
                   <a class="csui-nav-link {% if NAV_SECTION == 'planner' %}active{% endif %}" href="{% url 'dashboard:target_planner' %}">Target Nilai</a>
                 </li>
                 <li class="nav-item">
+                  <a class="csui-nav-link {% if NAV_SECTION == 'join_class' %}active{% endif %}" href="{% url 'accounts:join_class' %}">Gabung Kelas</a>
+                </li>
+                <li class="nav-item">
                   <a class="csui-nav-link {% if NAV_SECTION == 'history' %}active{% endif %}" href="{% url 'grades:grade_history' %}">Riwayat</a>
                 </li>
               {% endif %}
@@ -181,9 +184,16 @@
                       <div class="small text-muted sr-mono" translate="no">{{ user.npm }}</div>
                     {% endif %}
                   </li>
+                  {% if not user.is_admin_panel %}
+                    <li>
+                      <a class="dropdown-item small py-2" href="{% url 'accounts:join_class' %}">
+                        <i class="bi bi-plus-circle me-2 text-muted" aria-hidden="true"></i>Gabung Kelas
+                      </a>
+                    </li>
+                  {% endif %}
                   <li>
                     <a class="dropdown-item small py-2" href="{% url 'accounts:profile' %}">
-                      <i class="bi bi-person me-2 text-muted" aria-hidden="true"></i>Profil &amp; Gabung Kelas
+                      <i class="bi bi-person me-2 text-muted" aria-hidden="true"></i>Profil &amp; Kata Sandi
                     </a>
                   </li>
                   {% if user.is_dual_role %}
